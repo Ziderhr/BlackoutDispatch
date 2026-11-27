@@ -1,0 +1,335 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/interactables/door.tscn" id="1_door"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/light_switch.tscn" id="2_switch"]
+[ext_resource type="Script" path="res://scripts/flickering_light.gd" id="3_flicker"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_concrete"]
+albedo_color = Color(0.160784, 0.160784, 0.172549, 1)
+metallic = 0.0
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ceiling"]
+albedo_color = Color(0.105882, 0.105882, 0.113725, 1)
+metallic = 0.0
+roughness = 1.0
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_extraction"]
+size = Vector3(20, 4, 10)
+
+[node name="LevelGreybox" type="Node3D"]
+
+[node name="Geometry" type="Node3D" parent="."]
+
+[node name="ReceptionSouthWest" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 1.8, 5)
+use_collision = true
+size = Vector3(5.8, 3.6, 0.3)
+material = SubResource("StandardMaterial3D_concrete")
+
+[node name="ReceptionSouthEast" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 1.8, 5)
+use_collision = true
+size = Vector3(5.8, 3.6, 0.3)
+material = SubResource("StandardMaterial3D_concrete")
+
+[node name="MainDoorLintel" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9, 5)
+use_collision = true
+size = Vector3(1, 1.4, 0.3)
+material = SubResource("StandardMaterial3D_concrete")
+
+[node name="ReceptionWest" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 1.8, 1)
+use_collision = true
+size = Vector3(0.3, 3.6, 8.3)
+material = SubResource("StandardMaterial3D_concrete")
+
+[node name="ReceptionEastSouth" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1.8, -1.3)
+use_collision = true
+size = Vector3(0.3, 3.6, 3.4)
+material = SubResource("StandardMaterial3D_concrete")
+
+[node name="ReceptionEastNorth" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1.8, 3.3)
+use_collision = true
+size = Vector3(0.3, 3.6, 3.4)
+material = SubResource("StandardMaterial3D_concrete")
+
+[node name="ReceptionNorthWest" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.55, 1.8, -3)
+use_collision = true
+size = Vector3(4.9, 3.6, 0.3)
+material = SubResource("StandardMaterial3D_concrete")
+
+[node name="ReceptionNorthEast" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.55, 1.8, -3)
+use_collision = true
+size = Vector3(4.9, 3.6, 0.3)
+material = SubResource("StandardMaterial3D_concrete")
+
+[node name="ReceptionCeiling" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.7, 1)
+use_collision = true
+size = Vector3(12.6, 0.2, 8.3)
+material = SubResource("StandardMaterial3D_ceiling")
+
+[node name="CorridorAWest" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.25, 1.8, -6.95)
+use_collision = true
+size = Vector3(0.3, 3.6, 7.9)
+material = SubResource("StandardMaterial3D_concrete")
+
+[node name="CorridorAEast" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.25, 1.8, -6.95)
+use_collision = true
+size = Vector3(0.3, 3.6, 7.9)
+material = SubResource("StandardMaterial3D_concrete")
+
+[node name="CorridorACeiling" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.7, -6.95)
+use_collision = true
+size = Vector3(2.5, 0.2, 7.9)
+material = SubResource("StandardMaterial3D_ceiling")
+
+[node name="CorridorBNorthWest" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.55, 1.8, -13.25)
+use_collision = true
+size = Vector3(5.9, 3.6, 0.3)
+material = SubResource("StandardMaterial3D_concrete")
+
+[node name="CorridorBNorthEast" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.25, 1.8, -13.25)
+use_collision = true
+size = Vector3(3.5, 3.6, 0.3)
+material = SubResource("StandardMaterial3D_concrete")
+
+[node name="CorridorBSouth" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.125, 1.8, -10.75)
+use_collision = true
+size = Vector3(7.75, 3.6, 0.3)
+material = SubResource("StandardMaterial3D_concrete")
+
+[node name="CorridorBWest" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.25, 1.8, -12)
+use_collision = true
+size = Vector3(0.3, 3.6, 2.2)
+material = SubResource("StandardMaterial3D_concrete")
+
+[node name="CorridorBEast" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 1.8, -12)
+use_collision = true
+size = Vector3(0.3, 3.6, 2.2)
+material = SubResource("StandardMaterial3D_concrete")
+
+[node name="CorridorBCeiling" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8, 3.7, -12)
+use_collision = true
+size = Vector3(10.4, 0.2, 2.5)
+material = SubResource("StandardMaterial3D_ceiling")
+
+[node name="GeneratorDoorLintel" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 2.9, -13.25)
+use_collision = true
+size = Vector3(1, 1.4, 0.3)
+material = SubResource("StandardMaterial3D_concrete")
+
+[node name="GeneratorWest" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 1.8, -15.55)
+use_collision = true
+size = Vector3(0.3, 3.6, 4.9)
+material = SubResource("StandardMaterial3D_concrete")
+
+[node name="GeneratorEast" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 1.8, -15.55)
+use_collision = true
+size = Vector3(0.3, 3.6, 4.9)
+material = SubResource("StandardMaterial3D_concrete")
+
+[node name="GeneratorNorth" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 1.8, -18)
+use_collision = true
+size = Vector3(5.3, 3.6, 0.3)
+material = SubResource("StandardMaterial3D_concrete")
+
+[node name="GeneratorCeiling" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 3.7, -15.55)
+use_collision = true
+size = Vector3(5.3, 0.2, 4.9)
+material = SubResource("StandardMaterial3D_ceiling")
+
+[node name="OfficeEast" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 1.8, 0.5)
+use_collision = true
+size = Vector3(0.3, 3.6, 5.3)
+material = SubResource("StandardMaterial3D_concrete")
+
+[node name="OfficeNorth" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 1.8, -2)
+use_collision = true
+size = Vector3(5.3, 3.6, 0.3)
+material = SubResource("StandardMaterial3D_concrete")
+
+[node name="OfficeSouth" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 1.8, 3)
+use_collision = true
+size = Vector3(5.3, 3.6, 0.3)
+material = SubResource("StandardMaterial3D_concrete")
+
+[node name="OfficeCeiling" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 3.7, 0.5)
+use_collision = true
+size = Vector3(5.3, 0.2, 5.3)
+material = SubResource("StandardMaterial3D_ceiling")
+
+[node name="OfficeDoorLintel" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2.9, 1)
+use_collision = true
+size = Vector3(0.3, 1.4, 1.2)
+material = SubResource("StandardMaterial3D_concrete")
+
+[node name="ExtractionZone" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 12)
+collision_layer = 2
+collision_mask = 2
+
+[node name="ExtractionShape" type="CollisionShape3D" parent="ExtractionZone"]
+shape = SubResource("BoxShape3D_extraction")
+
+[node name="Waypoint1" type="Marker3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+groups = ["entity_waypoints"]
+
+[node name="Waypoint2" type="Marker3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -6)
+groups = ["entity_waypoints"]
+
+[node name="Waypoint3" type="Marker3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -12)
+groups = ["entity_waypoints"]
+
+[node name="Waypoint4" type="Marker3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, -15.5)
+groups = ["entity_waypoints"]
+
+[node name="Waypoint5" type="Marker3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, 0.5)
+groups = ["entity_waypoints"]
+
+[node name="Waypoint6" type="Marker3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -9)
+groups = ["entity_waypoints"]
+
+[node name="YardNorthWest" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.65, 0.6, 5)
+use_collision = true
+size = Vector3(8.7, 1.2, 0.3)
+material = SubResource("StandardMaterial3D_concrete")
+
+[node name="YardNorthEast" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.65, 0.6, 5)
+use_collision = true
+size = Vector3(8.7, 1.2, 0.3)
+material = SubResource("StandardMaterial3D_concrete")
+
+[node name="YardWest" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0.6, 12.5)
+use_collision = true
+size = Vector3(0.3, 1.2, 15)
+material = SubResource("StandardMaterial3D_concrete")
+
+[node name="YardEast" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0.6, 12.5)
+use_collision = true
+size = Vector3(0.3, 1.2, 15)
+material = SubResource("StandardMaterial3D_concrete")
+
+[node name="YardSouth" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 20)
+use_collision = true
+size = Vector3(30.3, 1.2, 0.3)
+material = SubResource("StandardMaterial3D_concrete")
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="EmergencyLightCorridor" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -7)
+script = ExtResource("3_flicker")
+base_energy = 1.3
+flicker_amount = 0.35
+light_color = Color(1, 0.55, 0.2, 1)
+light_energy = 1.3
+omni_range = 5.5
+
+[node name="EmergencyLightCorner" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 3, -12)
+script = ExtResource("3_flicker")
+base_energy = 1.1
+flicker_amount = 0.4
+light_color = Color(1, 0.28, 0.16, 1)
+light_energy = 1.1
+omni_range = 5.0
+
+[node name="EmergencyLightOffice" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 3, 0.5)
+script = ExtResource("3_flicker")
+base_energy = 0.9
+flicker_amount = 0.3
+light_color = Color(1, 0.62, 0.28, 1)
+light_energy = 0.9
+omni_range = 5.0
+
+[node name="GeneratorLight" type="OmniLight3D" parent="Lights"]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 3, -15.5)
+light_color = Color(1, 0.85, 0.6, 1)
+light_energy = 0.0
+omni_range = 7.0
+
+[node name="PorchLight" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0, 6.1)
+light_color = Color(1, 0.78, 0.5, 1)
+light_energy = 1.0
+omni_range = 6.0
+
+[node name="HallwayBreakerLight" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0, -6.0)
+visible = false
+light_color = Color(1, 0.85, 0.6, 1)
+light_energy = 0.0
+omni_range = 7.0
+
+[node name="OfficeBreakerLight" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 3.0, 0.5)
+visible = false
+light_color = Color(1, 0.78, 0.5, 1)
+light_energy = 0.0
+omni_range = 6.0
+
+[node name="GeneratorDoor" parent="." instance=ExtResource("1_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -13.1)
+
+[node name="MainEntranceDoor" parent="." instance=ExtResource("1_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5)
+
+[node name="Breaker" parent="." instance=ExtResource("2_switch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1.4, -17.79)
+light_path = NodePath("../Lights/GeneratorLight")
+on_energy = 2.0
+off_energy = 0.0
+groups = ["breakers"]
+
+[node name="BreakerHallway" parent="." instance=ExtResource("2_switch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 1.4, -2.8)
+light_path = NodePath("../Lights/HallwayBreakerLight")
+on_energy = 2.0
+off_energy = 0.0
+groups = ["breakers"]
+
+[node name="BreakerOffice" parent="." instance=ExtResource("2_switch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 1.4, -1.8)
+light_path = NodePath("../Lights/OfficeBreakerLight")
+on_energy = 2.0
+off_energy = 0.0
+groups = ["breakers"]

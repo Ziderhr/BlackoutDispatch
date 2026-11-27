@@ -1,0 +1,56 @@
+[gd_scene format=3 uid="uid://blocto0wma5ao"]
+
+[ext_resource type="Script" uid="uid://cko8duqy3elf3" path="res://scripts/entity.gd" id="1_entity"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape_ent"]
+radius = 0.35
+height = 2.2
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_body"]
+albedo_color = Color(0.05, 0.05, 0.06, 1)
+roughness = 0.9
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_ent"]
+material = SubResource("StandardMaterial3D_body")
+radius = 0.35
+height = 2.2
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_eye"]
+albedo_color = Color(1, 0, 0, 1)
+emission_enabled = true
+emission = Color(1, 0, 0, 1)
+emission_energy_multiplier = 6.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_eye"]
+material = SubResource("StandardMaterial3D_eye")
+size = Vector3(0.1, 0.1, 0.1)
+
+[node name="Entity" type="CharacterBody3D" unique_id=58552437]
+script = ExtResource("1_entity")
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=1799214835]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=456117670]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("CapsuleShape_ent")
+
+[node name="Body" type="MeshInstance3D" parent="." unique_id=110194586]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("CapsuleMesh_ent")
+
+[node name="Eyes" type="Node3D" parent="." unique_id=2004061568]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 0)
+
+[node name="LeftEye" type="MeshInstance3D" parent="Eyes" unique_id=317653608]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, 0, 0)
+mesh = SubResource("BoxMesh_eye")
+
+[node name="RightEye" type="MeshInstance3D" parent="Eyes" unique_id=1440361769]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 0, 0)
+mesh = SubResource("BoxMesh_eye")
+
+[node name="Light" type="OmniLight3D" parent="." unique_id=350574411]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+light_color = Color(1, 0.1, 0, 1)
+light_energy = 0.8
+omni_range = 4.5

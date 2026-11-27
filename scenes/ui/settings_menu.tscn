@@ -1,0 +1,341 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/settings_menu.gd" id="1_settings"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0, 0, 0, 0.85)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tab"]
+bg_color = Color(0.15, 0.15, 0.16, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 0
+corner_radius_bottom_right = 0
+border_width_bottom = 2
+border_color = Color(0.4, 0.35, 0.3, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tab_selected"]
+bg_color = Color(0.1, 0.1, 0.11, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 0
+corner_radius_bottom_right = 0
+border_width_bottom = 2
+border_color = Color(0.7, 0.6, 0.4, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button"]
+bg_color = Color(0.18, 0.18, 0.19, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
+[node name="SettingsMenu" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1_settings")
+
+[node name="PanelBg" type="ColorRect" parent="."]
+anchors_preset = 15
+color = Color(0, 0, 0, 0.5)
+mouse_filter = 1
+
+[node name="Panel" type="Panel" parent="."]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -350.0
+offset_right = 350.0
+offset_top = -300.0
+offset_bottom = 300.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Panel"]
+anchors_preset = 15
+offset_left = 16.0
+offset_right = -16.0
+offset_top = 16.0
+offset_bottom = -16.0
+
+[node name="Title" type="Label" parent="Panel/VBoxContainer"]
+text = "AJUSTES"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.95, 0.85, 0.7, 1)
+custom_constants/v_separation = 20
+
+[node name="TabContainer" type="TabContainer" parent="Panel/VBoxContainer"]
+v_size_flags = 3
+theme_override_styles/tab_fg = SubResource("StyleBoxFlat_tab")
+theme_override_styles/tab_bg = SubResource("StyleBoxFlat_tab_selected")
+
+[node name="GraphicsTab" type="VBoxContainer" parent="Panel/VBoxContainer/TabContainer"]
+name = "Gráficos"
+custom_constants/v_separation = 12
+
+[node name="WindowModeRow" type="HBoxContainer" parent="Panel/VBoxContainer/TabContainer/GraphicsTab"]
+custom_constants/h_separation = 12
+
+[node name="WindowModeLabel" type="Label" parent="Panel/VBoxContainer/TabContainer/GraphicsTab/WindowModeRow"]
+custom_minimum_size = Vector2(180, 0)
+theme_override_colors/font_color = Color(0.9, 0.9, 0.9, 1)
+text = "Modo de ventana:"
+
+[node name="WindowModeOption" type="OptionButton" parent="Panel/VBoxContainer/TabContainer/GraphicsTab/WindowModeRow"]
+custom_minimum_size = Vector2(200, 0)
+items = ["Ventana", "Pantalla completa", "Sin bordes"]
+
+[node name="ResolutionRow" type="HBoxContainer" parent="Panel/VBoxContainer/TabContainer/GraphicsTab"]
+custom_constants/h_separation = 12
+
+[node name="ResolutionLabel" type="Label" parent="Panel/VBoxContainer/TabContainer/GraphicsTab/ResolutionRow"]
+custom_minimum_size = Vector2(180, 0)
+theme_override_colors/font_color = Color(0.9, 0.9, 0.9, 1)
+text = "Resolución:"
+
+[node name="ResolutionOption" type="OptionButton" parent="Panel/VBoxContainer/TabContainer/GraphicsTab/ResolutionRow"]
+custom_minimum_size = Vector2(200, 0)
+items = ["1280x720", "1600x900", "1920x1080"]
+
+[node name="VSyncRow" type="HBoxContainer" parent="Panel/VBoxContainer/TabContainer/GraphicsTab"]
+custom_constants/h_separation = 12
+
+[node name="VSyncLabel" type="Label" parent="Panel/VBoxContainer/TabContainer/GraphicsTab/VSyncRow"]
+custom_minimum_size = Vector2(180, 0)
+theme_override_colors/font_color = Color(0.9, 0.9, 0.9, 1)
+text = "V-Sync:"
+
+[node name="VSyncCheck" type="CheckButton" parent="Panel/VBoxContainer/TabContainer/GraphicsTab/VSyncRow"]
+text = ""
+
+[node name="FPSLimitRow" type="HBoxContainer" parent="Panel/VBoxContainer/TabContainer/GraphicsTab"]
+custom_constants/h_separation = 12
+
+[node name="FPSLimitLabel" type="Label" parent="Panel/VBoxContainer/TabContainer/GraphicsTab/FPSLimitRow"]
+custom_minimum_size = Vector2(180, 0)
+theme_override_colors/font_color = Color(0.9, 0.9, 0.9, 1)
+text = "Límite FPS:"
+
+[node name="FPSLimitOption" type="OptionButton" parent="Panel/VBoxContainer/TabContainer/GraphicsTab/FPSLimitRow"]
+custom_minimum_size = Vector2(200, 0)
+items = ["60", "120", "0 (Ilimitado)"]
+
+[node name="ShadowQualityRow" type="HBoxContainer" parent="Panel/VBoxContainer/TabContainer/GraphicsTab"]
+custom_constants/h_separation = 12
+
+[node name="ShadowQualityLabel" type="Label" parent="Panel/VBoxContainer/TabContainer/GraphicsTab/ShadowQualityRow"]
+custom_minimum_size = Vector2(180, 0)
+theme_override_colors/font_color = Color(0.9, 0.9, 0.9, 1)
+text = "Calidad de sombras:"
+
+[node name="ShadowQualityOption" type="OptionButton" parent="Panel/VBoxContainer/TabContainer/GraphicsTab/ShadowQualityRow"]
+custom_minimum_size = Vector2(200, 0)
+items = ["Baja", "Media", "Alta"]
+
+[node name="FOVRow" type="HBoxContainer" parent="Panel/VBoxContainer/TabContainer/GraphicsTab"]
+custom_constants/h_separation = 12
+
+[node name="FOVLabel" type="Label" parent="Panel/VBoxContainer/TabContainer/GraphicsTab/FOVRow"]
+custom_minimum_size = Vector2(180, 0)
+theme_override_colors/font_color = Color(0.9, 0.9, 0.9, 1)
+text = "Campo de visión (FOV):"
+
+[node name="FOVSlider" type="HSlider" parent="Panel/VBoxContainer/TabContainer/GraphicsTab/FOVRow"]
+custom_minimum_size = Vector2(200, 0)
+min_value = 65.0
+max_value = 100.0
+step = 1.0
+
+[node name="FOVValue" type="Label" parent="Panel/VBoxContainer/TabContainer/GraphicsTab/FOVRow"]
+custom_minimum_size = Vector2(50, 0)
+theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
+text = "75"
+
+[node name="BrightnessRow" type="HBoxContainer" parent="Panel/VBoxContainer/TabContainer/GraphicsTab"]
+custom_constants/h_separation = 12
+
+[node name="BrightnessLabel" type="Label" parent="Panel/VBoxContainer/TabContainer/GraphicsTab/BrightnessRow"]
+custom_minimum_size = Vector2(180, 0)
+theme_override_colors/font_color = Color(0.9, 0.9, 0.9, 1)
+text = "Brillo:"
+
+[node name="BrightnessSlider" type="HSlider" parent="Panel/VBoxContainer/TabContainer/GraphicsTab/BrightnessRow"]
+custom_minimum_size = Vector2(200, 0)
+min_value = 0.7
+max_value = 1.5
+step = 0.05
+
+[node name="BrightnessValue" type="Label" parent="Panel/VBoxContainer/TabContainer/GraphicsTab/BrightnessRow"]
+custom_minimum_size = Vector2(50, 0)
+theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
+text = "1.0"
+
+[node name="AudioTab" type="VBoxContainer" parent="Panel/VBoxContainer/TabContainer"]
+name = "Audio"
+custom_constants/v_separation = 12
+
+[node name="MasterVolumeRow" type="HBoxContainer" parent="Panel/VBoxContainer/TabContainer/AudioTab"]
+custom_constants/h_separation = 12
+
+[node name="MasterVolumeLabel" type="Label" parent="Panel/VBoxContainer/TabContainer/AudioTab/MasterVolumeRow"]
+custom_minimum_size = Vector2(180, 0)
+theme_override_colors/font_color = Color(0.9, 0.9, 0.9, 1)
+text = "Volumen maestro:"
+
+[node name="MasterVolumeSlider" type="HSlider" parent="Panel/VBoxContainer/TabContainer/AudioTab/MasterVolumeRow"]
+custom_minimum_size = Vector2(200, 0)
+min_value = 0.0
+max_value = 1.0
+step = 0.05
+
+[node name="MasterVolumeValue" type="Label" parent="Panel/VBoxContainer/TabContainer/AudioTab/MasterVolumeRow"]
+custom_minimum_size = Vector2(50, 0)
+theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
+text = "0.8"
+
+[node name="SFXVolumeRow" type="HBoxContainer" parent="Panel/VBoxContainer/TabContainer/AudioTab"]
+custom_constants/h_separation = 12
+
+[node name="SFXVolumeLabel" type="Label" parent="Panel/VBoxContainer/TabContainer/AudioTab/SFXVolumeRow"]
+custom_minimum_size = Vector2(180, 0)
+theme_override_colors/font_color = Color(0.9, 0.9, 0.9, 1)
+text = "Volumen efectos:"
+
+[node name="SFXVolumeSlider" type="HSlider" parent="Panel/VBoxContainer/TabContainer/AudioTab/SFXVolumeRow"]
+custom_minimum_size = Vector2(200, 0)
+min_value = 0.0
+max_value = 1.0
+step = 0.05
+
+[node name="SFXVolumeValue" type="Label" parent="Panel/VBoxContainer/TabContainer/AudioTab/SFXVolumeRow"]
+custom_minimum_size = Vector2(50, 0)
+theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
+text = "0.8"
+
+[node name="AmbientVolumeRow" type="HBoxContainer" parent="Panel/VBoxContainer/TabContainer/AudioTab"]
+custom_constants/h_separation = 12
+
+[node name="AmbientVolumeLabel" type="Label" parent="Panel/VBoxContainer/TabContainer/AudioTab/AmbientVolumeRow"]
+custom_minimum_size = Vector2(180, 0)
+theme_override_colors/font_color = Color(0.9, 0.9, 0.9, 1)
+text = "Volumen ambiente:"
+
+[node name="AmbientVolumeSlider" type="HSlider" parent="Panel/VBoxContainer/TabContainer/AudioTab/AmbientVolumeRow"]
+custom_minimum_size = Vector2(200, 0)
+min_value = 0.0
+max_value = 1.0
+step = 0.05
+
+[node name="AmbientVolumeValue" type="Label" parent="Panel/VBoxContainer/TabContainer/AudioTab/AmbientVolumeRow"]
+custom_minimum_size = Vector2(50, 0)
+theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
+text = "0.7"
+
+[node name="VoiceVolumeRow" type="HBoxContainer" parent="Panel/VBoxContainer/TabContainer/AudioTab"]
+custom_constants/h_separation = 12
+
+[node name="VoiceVolumeLabel" type="Label" parent="Panel/VBoxContainer/TabContainer/AudioTab/VoiceVolumeRow"]
+custom_minimum_size = Vector2(180, 0)
+theme_override_colors/font_color = Color(0.9, 0.9, 0.9, 1)
+text = "Volumen voces:"
+
+[node name="VoiceVolumeSlider" type="HSlider" parent="Panel/VBoxContainer/TabContainer/AudioTab/VoiceVolumeRow"]
+custom_minimum_size = Vector2(200, 0)
+min_value = 0.0
+max_value = 1.0
+step = 0.05
+
+[node name="VoiceVolumeValue" type="Label" parent="Panel/VBoxContainer/TabContainer/AudioTab/VoiceVolumeRow"]
+custom_minimum_size = Vector2(50, 0)
+theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
+text = "1.0"
+
+[node name="ControlsTab" type="VBoxContainer" parent="Panel/VBoxContainer/TabContainer"]
+name = "Controles"
+custom_constants/v_separation = 12
+
+[node name="MouseSensitivityRow" type="HBoxContainer" parent="Panel/VBoxContainer/TabContainer/ControlsTab"]
+custom_constants/h_separation = 12
+
+[node name="MouseSensitivityLabel" type="Label" parent="Panel/VBoxContainer/TabContainer/ControlsTab/MouseSensitivityRow"]
+custom_minimum_size = Vector2(180, 0)
+theme_override_colors/font_color = Color(0.9, 0.9, 0.9, 1)
+text = "Sensibilidad ratón:"
+
+[node name="MouseSensitivitySlider" type="HSlider" parent="Panel/VBoxContainer/TabContainer/ControlsTab/MouseSensitivityRow"]
+custom_minimum_size = Vector2(200, 0)
+min_value = 0.05
+max_value = 1.0
+step = 0.01
+
+[node name="MouseSensitivityValue" type="Label" parent="Panel/VBoxContainer/TabContainer/ControlsTab/MouseSensitivityRow"]
+custom_minimum_size = Vector2(50, 0)
+theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
+text = "0.25"
+
+[node name="InvertYRow" type="HBoxContainer" parent="Panel/VBoxContainer/TabContainer/ControlsTab"]
+custom_constants/h_separation = 12
+
+[node name="InvertYLabel" type="Label" parent="Panel/VBoxContainer/TabContainer/ControlsTab/InvertYRow"]
+custom_minimum_size = Vector2(180, 0)
+theme_override_colors/font_color = Color(0.9, 0.9, 0.9, 1)
+text = "Invertir eje Y:"
+
+[node name="InvertYCheck" type="CheckButton" parent="Panel/VBoxContainer/TabContainer/ControlsTab/InvertYRow"]
+text = ""
+
+[node name="HeadBobRow" type="HBoxContainer" parent="Panel/VBoxContainer/TabContainer/ControlsTab"]
+custom_constants/h_separation = 12
+
+[node name="HeadBobLabel" type="Label" parent="Panel/VBoxContainer/TabContainer/ControlsTab/HeadBobRow"]
+custom_minimum_size = Vector2(180, 0)
+theme_override_colors/font_color = Color(0.9, 0.9, 0.9, 1)
+text = "Balanceo de cámara:"
+
+[node name="HeadBobCheck" type="CheckButton" parent="Panel/VBoxContainer/TabContainer/ControlsTab/HeadBobRow"]
+text = ""
+
+[node name="LanguageTab" type="VBoxContainer" parent="Panel/VBoxContainer/TabContainer"]
+name = "Idioma"
+custom_constants/v_separation = 12
+
+[node name="LanguageRow" type="HBoxContainer" parent="Panel/VBoxContainer/TabContainer/LanguageTab"]
+custom_constants/h_separation = 12
+
+[node name="LanguageLabel" type="Label" parent="Panel/VBoxContainer/TabContainer/LanguageTab/LanguageRow"]
+custom_minimum_size = Vector2(180, 0)
+theme_override_colors/font_color = Color(0.9, 0.9, 0.9, 1)
+text = "Idioma:"
+
+[node name="LanguageOption" type="OptionButton" parent="Panel/VBoxContainer/TabContainer/LanguageTab/LanguageRow"]
+custom_minimum_size = Vector2(200, 0)
+items = ["Español", "English", "Português", "Français"]
+
+[node name="ButtonContainer" type="HBoxContainer" parent="Panel/VBoxContainer"]
+custom_constants/h_separation = 16
+alignment = 2
+
+[node name="ApplyButton" type="Button" parent="Panel/VBoxContainer/ButtonContainer"]
+theme_override_styles/normal = SubResource("StyleBoxFlat_button")
+theme_override_colors/font_color = Color(0.9, 0.9, 0.9, 1)
+theme_override_font_sizes/font_size = 14
+text = "Aplicar"
+
+[node name="SaveButton" type="Button" parent="Panel/VBoxContainer/ButtonContainer"]
+theme_override_styles/normal = SubResource("StyleBoxFlat_button")
+theme_override_colors/font_color = Color(0.9, 0.9, 0.9, 1)
+theme_override_font_sizes/font_size = 14
+text = "Guardar"
+
+[node name="BackButton" type="Button" parent="Panel/VBoxContainer/ButtonContainer"]
+theme_override_styles/normal = SubResource("StyleBoxFlat_button")
+theme_override_colors/font_color = Color(0.9, 0.9, 0.9, 1)
+theme_override_font_sizes/font_size = 14
+text = "Volver"

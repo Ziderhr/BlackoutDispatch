@@ -1,0 +1,188 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/main_menu.gd" id="1_menu"]
+[ext_resource type="PackedScene" path="res://scenes/ui/settings_menu.tscn" id="2_settings"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_btn"]
+content_margin_top = 8
+content_margin_bottom = 8
+content_margin_left = 16
+content_margin_right = 16
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_join_panel"]
+bg_color = Color(0, 0, 0, 0.8)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+border_width = 1
+border_color = Color(0.4, 0.35, 0.3, 0.5)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lineedit"]
+bg_color = Color(0.1, 0.1, 0.11, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+border_width = 1
+border_color = Color(0.3, 0.28, 0.25, 1)
+
+[node name="MainMenu" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1_menu")
+
+[node name="Vignette" type="ColorRect" parent="."]
+anchors_preset = 15
+color = Color(0, 0, 0, 0.35)
+mouse_filter = 0
+
+[node name="MenuContainer" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 40.0
+offset_right = -40.0
+offset_top = 40.0
+offset_bottom = -40.0
+
+[node name="TitleContainer" type="VBoxContainer" parent="MenuContainer"]
+anchors_preset = 9
+anchor_left = 0.0
+anchor_right = 0.0
+anchor_top = 0.0
+anchor_bottom = 0.0
+offset_left = 0.0
+offset_right = 500.0
+offset_top = 0.0
+offset_bottom = 120.0
+
+[node name="TitleLine1" type="Label" parent="MenuContainer/TitleContainer"]
+theme_override_font_sizes/font_size = 56
+theme_override_colors/font_color = Color(0.85, 0.8, 0.72, 1)
+text = "BLACKOUT"
+horizontal_alignment = 0
+
+[node name="TitleLine2" type="Label" parent="MenuContainer/TitleContainer"]
+theme_override_font_sizes/font_size = 56
+theme_override_colors/font_color = Color(0.85, 0.8, 0.72, 1)
+text = "DISPATCH"
+horizontal_alignment = 0
+
+[node name="ButtonsVBox" type="VBoxContainer" parent="MenuContainer"]
+anchors_preset = 1
+anchor_left = 0.0
+anchor_right = 0.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_right = 300.0
+offset_top = -320.0
+offset_bottom = -20.0
+custom_constants/v_separation = 16
+
+[node name="SinglePlayerButton" type="Button" parent="MenuContainer/ButtonsVBox"]
+theme_override_styles/normal = SubResource("StyleBoxEmpty_btn")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_btn")
+theme_override_colors/font_color = Color(0.65, 0.6, 0.55, 1)
+theme_override_colors/font_hover_color = Color(1, 0.85, 0.65, 1)
+theme_override_font_sizes/font_size = 22
+text = "Un jugador"
+horizontal_alignment = 0
+
+[node name="HostButton" type="Button" parent="MenuContainer/ButtonsVBox"]
+theme_override_styles/normal = SubResource("StyleBoxEmpty_btn")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_btn")
+theme_override_colors/font_color = Color(0.65, 0.6, 0.55, 1)
+theme_override_colors/font_hover_color = Color(1, 0.85, 0.65, 1)
+theme_override_font_sizes/font_size = 22
+text = "Crear partida"
+horizontal_alignment = 0
+
+[node name="JoinButton" type="Button" parent="MenuContainer/ButtonsVBox"]
+theme_override_styles/normal = SubResource("StyleBoxEmpty_btn")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_btn")
+theme_override_colors/font_color = Color(0.65, 0.6, 0.55, 1)
+theme_override_colors/font_hover_color = Color(1, 0.85, 0.65, 1)
+theme_override_font_sizes/font_size = 22
+text = "Unirse a partida"
+horizontal_alignment = 0
+
+[node name="SettingsButton" type="Button" parent="MenuContainer/ButtonsVBox"]
+theme_override_styles/normal = SubResource("StyleBoxEmpty_btn")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_btn")
+theme_override_colors/font_color = Color(0.65, 0.6, 0.55, 1)
+theme_override_colors/font_hover_color = Color(1, 0.85, 0.65, 1)
+theme_override_font_sizes/font_size = 22
+text = "Ajustes"
+horizontal_alignment = 0
+
+[node name="QuitButton" type="Button" parent="MenuContainer/ButtonsVBox"]
+theme_override_styles/normal = SubResource("StyleBoxEmpty_btn")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_btn")
+theme_override_colors/font_color = Color(0.65, 0.6, 0.55, 1)
+theme_override_colors/font_hover_color = Color(1, 0.85, 0.65, 1)
+theme_override_font_sizes/font_size = 22
+text = "Salir"
+horizontal_alignment = 0
+
+[node name="JoinPanel" type="Panel" parent="MenuContainer"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -220.0
+offset_right = 220.0
+offset_top = -150.0
+offset_bottom = 150.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_join_panel")
+visible = false
+
+[node name="JoinVBox" type="VBoxContainer" parent="MenuContainer/JoinPanel"]
+anchors_preset = 15
+offset_left = 20.0
+offset_right = -20.0
+offset_top = 20.0
+offset_bottom = -20.0
+custom_constants/v_separation = 16
+
+[node name="JoinTitle" type="Label" parent="MenuContainer/JoinPanel/JoinVBox"]
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.95, 0.85, 0.7, 1)
+horizontal_alignment = 1
+text = "Unirse a partida"
+
+[node name="IPLabel" type="Label" parent="MenuContainer/JoinPanel/JoinVBox"]
+theme_override_colors/font_color = Color(0.9, 0.9, 0.9, 1)
+text = "IP del servidor:"
+
+[node name="IPEdit" type="LineEdit" parent="MenuContainer/JoinPanel/JoinVBox"]
+theme_override_styles/normal = SubResource("StyleBoxFlat_lineedit")
+theme_override_styles/focus = SubResource("StyleBoxFlat_lineedit")
+placeholder_text = "127.0.0.1"
+text = "127.0.0.1"
+
+[node name="PortLabel" type="Label" parent="MenuContainer/JoinPanel/JoinVBox"]
+theme_override_colors/font_color = Color(0.9, 0.9, 0.9, 1)
+text = "Puerto:"
+
+[node name="PortEdit" type="LineEdit" parent="MenuContainer/JoinPanel/JoinVBox"]
+theme_override_styles/normal = SubResource("StyleBoxFlat_lineedit")
+theme_override_styles/focus = SubResource("StyleBoxFlat_lineedit")
+placeholder_text = "7777"
+text = "7777"
+
+[node name="ConnectButton" type="Button" parent="MenuContainer/JoinPanel/JoinVBox"]
+theme_override_colors/font_color = Color(0.9, 0.9, 0.9, 1)
+theme_override_font_sizes/font_size = 16
+text = "Conectar"
+
+[node name="BackButton" type="Button" parent="MenuContainer/JoinPanel/JoinVBox"]
+theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
+theme_override_font_sizes/font_size = 16
+text = "Volver"
+
+[node name="SettingsMenu" parent="." instance=ExtResource("2_settings")]
+visible = false

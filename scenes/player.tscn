@@ -1,0 +1,187 @@
+[gd_scene load_steps=5 format=3 uid="uid://dhq2emghijol"]
+
+[ext_resource type="Script" uid="uid://canu64owhhpfr" path="res://scripts/player.gd" id="1_3vyb7"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_6urnd"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_6urnd"]
+
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_u8vuu"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 2
+properties/1/path = NodePath(".:rotation")
+properties/1/spawn = true
+properties/1/replication_mode = 1
+properties/2/path = NodePath("Head:rotation")
+properties/2/spawn = true
+properties/2/replication_mode = 1
+properties/3/path = NodePath("Head/Flashlight:visible")
+properties/3/spawn = true
+properties/3/replication_mode = 1
+
+[node name="Player" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("1_3vyb7")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("CapsuleShape3D_6urnd")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+mesh = SubResource("CapsuleMesh_6urnd")
+
+[node name="Head" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+
+[node name="Camera3D" type="Camera3D" parent="Head"]
+
+[node name="InteractRay" type="RayCast3D" parent="Head/Camera3D"]
+target_position = Vector3(0, 0, -2.5)
+collision_mask = 1
+collide_with_areas = false
+collide_with_bodies = true
+
+[node name="Flashlight" type="SpotLight3D" parent="Head"]
+light_energy = 3.5
+shadow_enabled = true
+spot_range = 18.0
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="."]
+replication_config = SubResource("SceneReplicationConfig_u8vuu")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Root" type="Control" parent="HUD"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Crosshair" type="ColorRect" parent="HUD/Root"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -2.0
+offset_right = 2.0
+offset_top = -2.0
+offset_bottom = 2.0
+mouse_filter = 2
+color = Color(1, 1, 1, 0.55)
+pivot_offset = Vector2(2, 2)
+
+[node name="Prompt" type="Label" parent="HUD/Root"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -200.0
+offset_right = 200.0
+offset_top = -44.0
+offset_bottom = -18.0
+mouse_filter = 2
+horizontal_alignment = 1
+text = ""
+modulate = Color(1, 1, 1, 0.85)
+
+[node name="StaminaBar" type="Control" parent="HUD/Root"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -60.0
+offset_right = 60.0
+offset_top = -16.0
+offset_bottom = -12.0
+mouse_filter = 2
+visible = false
+
+[node name="Background" type="ColorRect" parent="HUD/Root/StaminaBar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_left = 0.0
+anchor_right = 1.0
+anchor_top = 0.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_right = 0.0
+offset_top = 0.0
+offset_bottom = 0.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0.45)
+
+[node name="Fill" type="ColorRect" parent="HUD/Root/StaminaBar"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 0.0
+anchor_right = 0.0
+anchor_top = 0.0
+anchor_bottom = 0.0
+offset_left = 0.0
+offset_right = 120.0
+offset_top = 0.0
+offset_bottom = 4.0
+mouse_filter = 2
+color = Color(0.75, 0.78, 0.85, 0.9)
+
+[node name="ObjectivePanel" type="VBoxContainer" parent="HUD/Root"]
+layout_mode = 1
+anchors_preset = 0
+offset_left = 16.0
+offset_top = 16.0
+mouse_filter = 2
+
+[node name="PanelBg" type="ColorRect" parent="HUD/Root/ObjectivePanel"]
+layout_mode = 2
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_right = 0.0
+offset_top = 0.0
+offset_bottom = 0.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0.28)
+
+[node name="Transmission" type="Label" parent="HUD/Root/ObjectivePanel"]
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.85, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 14
+text = ""
+autowrap_mode = 3
+
+[node name="Objective" type="Label" parent="HUD/Root/ObjectivePanel"]
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.8, 0.55, 1)
+theme_override_font_sizes/font_size = 13
+text = "Objetivo: Restaurar energía (0/3 interruptores)"
+
+[node name="TransmissionTimer" type="Timer" parent="HUD/Root/ObjectivePanel"]
+wait_time = 8.0
+one_shot = true
+
+[node name="DeathLabel" type="Label" parent="HUD/Root"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_right = 200.0
+offset_top = -24.0
+offset_bottom = 24.0
+mouse_filter = 2
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(1, 0.2, 0.2, 1)
+text = "ABATIDO - Esperando al equipo..."
+visible = false
