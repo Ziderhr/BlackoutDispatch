@@ -23,9 +23,23 @@ BD-006 consolida el árbol funcional auditado en BD-003 y añade la documentaci�
 - La Entidad usa `NavigationAgent3D` y regiones manuales para patrulla, investigación, persecución, búsqueda, ataque y regreso. [Entidad](../scripts/entity.gd) · [Regiones de navegación](../scripts/level_navigation.gd)
 - `PacingDirector` activa la Entidad según la calma, los hitos y el ruido de jugadores y puertas. Mantiene la gracia de entrada, el respiro y el balance solo/cooperativo. También quedan incorporados los eventos ambientales, los registros y sus recursos de audio. [Director de ritmo](../scripts/pacing_director.gd) · [Ruido](../scripts/noise_system.gd) · [Eventos ambientales](../scripts/ambient_event_director.gd)
 
+## BD-007 · Correcciones para revisión de Producción y QA
+
+Rama `fase2/bd-007`, a partir de la línea base oficial `5fe7fec54df15630ad52d49d0a1298d4bfb08e7c`. Las correcciones y sus pruebas están en la rama de trabajo para la validación independiente de Antigravity.
+
+| Incidencia | Reproducción previa a la corrección | Comportamiento en BD-007 |
+|---|---|---|
+| INC-01 | Con UDP 7777 reservado, **Un jugador** intentaba abrir un host ENet y la partida quedaba sin jugador. | **Un jugador** usa `OfflineMultiplayerPeer` con autoridad local `peer 1`. El anfitrión cooperativo sigue usando ENet. [Prueba de modo solo](../tests/test_solo_regression.gd) |
+| INC-03 | El director ambiental se programaba en el menú inicial y mantenía efectos activos al regresar al menú. | Volver al menú cancela los temporizadores, el audio, el segundo golpe, el parpadeo de evento y la silueta. La partida siguiente empieza un calendario nuevo. [Prueba de eventos ambientales](../tests/test_ambient_regression.gd) |
+| NAV-01 | En BD-006, el extremo de una ruta parcial hacia una región aislada contaba como llegada. Una ruta vacía tampoco agotaba los reintentos de retirada. | La IA comprueba el extremo de la ruta y la cercanía al destino real. Reintenta dos veces por destino antes de avanzar, buscar o retirarse según el estado. Sigue usando `NavigationAgent3D` y las regiones existentes. [Prueba de navegación](../tests/test_navigation_regression.gd) |
+| AI-01 | En BD-006, una pared cortaba la visión, pero The Relay seguía actualizando el destino con la posición del jugador detrás de ella. | La persecución usa la última posición observada durante el plazo previo a `SEARCH`. Recuperar la visión permite actualizarla. Los ruidos siguen proporcionando pistas. [Prueba de percepción](../tests/test_perception_regression.gd) |
+| INC-04 | Al vencer el límite de retirada, The Relay desaparecía aunque un jugador lo tuviera delante. | El host comprueba si algún jugador vivo ve el cuerpo. Requiere 0,2 s fuera de vista para ocultarlo. En una salida alcanzada, una ruta agotada o al vencer el plazo, una retirada observada reduce la opacidad y la luz durante 0,9 s antes del respiro. El efecto se replica a los clientes. [Prueba de retirada](../tests/test_retreat_regression.gd) · [Prueba ENet](../tests/network_sync.gd) |
+
 ## Verificación
 
 En BD-006, la copia restaurada del árbol original pasó la importación y el arranque con cero errores y advertencias. Las pruebas de IA, movimiento, ritmo y ENet local reportaron `failures=0`. Se comprobó también que los archivos fuente conservaron sus sumas SHA-256 después de las pruebas.
+
+En BD-007, la importación y el arranque headless terminaron con cero errores y advertencias en Godot 4.7.2. Las cinco regresiones nuevas, las pruebas existentes de IA, movimiento y ritmo, y los dos procesos de ENet local reportaron `failures=0`. UDP 7777 se reservó durante la regresión de solo. El host y el cliente de la prueba cooperativa se ejecutaron en un espacio de red aislado.
 
 Ejecuta estos comandos desde una copia aislada del proyecto. Importa antes de ejecutar las escenas o pruebas para reconstruir la caché de Godot.
 
@@ -35,6 +49,11 @@ godot --headless --quit
 godot --headless --script tests/test_ai_headless.gd
 godot --headless --script tests/test_entity_motion.gd
 godot --headless --script tests/test_pacing_headless.gd
+godot --headless --script tests/test_solo_regression.gd
+godot --headless --script tests/test_ambient_regression.gd
+godot --headless --script tests/test_navigation_regression.gd
+godot --headless --script tests/test_perception_regression.gd
+godot --headless --script tests/test_retreat_regression.gd
 ```
 
 Para la prueba ENet, inicia primero el host y luego el cliente en otro proceso de la misma copia. La prueba usa `127.0.0.1:7777`.
@@ -44,7 +63,17 @@ godot --headless --script tests/network_sync.gd -- host
 godot --headless --script tests/network_sync.gd -- client
 ```
 
-Cada prueba reporta `failures=0` cuando pasa. La cobertura headless incluye rutas del greybox, el paso por la puerta del generador, estados de IA y ritmo, y replicación ENet de objetivos, Entidad y extracción. La revisión gráfica de una partida completa en solo y cooperativo sigue pendiente. BD-003 dejó pendientes los destinos sin ruta, la persecución tras perder de vista al objetivo y las incorporaciones o desconexiones durante una cacería.
+La prueba de modo solo reserva UDP 7777 para reproducir la incidencia. Ejecuta esa prueba antes del host ENet o en otro espacio de red.
+
+Cada prueba reporta `failures=0` cuando pasa. La cobertura incluye el paso por la puerta del generador, estados de IA y ritmo, inicio y cancelación de efectos ambientales, y replicación ENet de objetivos, Entidad, retirada y extracción.
+
+### Validación independiente de Antigravity
+
+1. En solo, abre una partida con UDP 7777 ocupado, interactúa con una puerta, usa **Reiniciar Partida** y vuelve al menú durante un efecto ambiental. Comprueba que el efecto se detiene y que puedes empezar otra partida.
+2. Durante una cacería, corta la visión en una esquina y desplázate en silencio. Comprueba que The Relay va hacia el último punto visible, busca alrededor y vuelve a seguirte cuando recupera la visión.
+3. En dos ventanas, mantén a The Relay a la vista de un jugador durante la retirada aunque el otro se gire. Comprueba el desvanecimiento si al menos uno sigue observando hasta el plazo o hasta una salida. Repite perdiendo la vista en ambas ventanas para comprobar la retirada fuera de cámara.
+
+Quedan pendientes la validación gráfica de una partida completa en solo y cooperativo, y las incorporaciones y desconexiones durante una cacería o una retirada.
 
 ## Respaldo y siguiente tarea
 
@@ -54,4 +83,4 @@ Desde el directorio del respaldo, valida los artefactos con `sha256sum -c SHA256
 
 Queda pendiente registrar la procedencia y las licencias de los recursos de audio antes de su publicación.
 
-La rama `fase2/bd-007` debe partir del commit de BD-006. El trabajo de BD-007 queda pendiente de autorización de Producción.
+La integración de BD-007 queda pendiente de revisión de Producción y validación de QA.
