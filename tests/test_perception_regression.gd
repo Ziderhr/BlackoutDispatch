@@ -26,9 +26,7 @@ func _run() -> void:
 	wall.position = Vector3(0.0, 1.5, -8.0)
 	wall.add_child(shape)
 	main.add_child(wall)
-	await physics_frame
-	await physics_frame
-	await physics_frame
+	await create_timer(0.2).timeout
 
 	var entity := main.get_node("Entity") as Entity
 	var last_seen := Vector3(0.0, 0.0, -7.4)

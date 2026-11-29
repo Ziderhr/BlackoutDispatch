@@ -5,6 +5,9 @@ enum State { PATROL, INVESTIGATE, CHASE, SEARCH, ATTACK, RETURN }
 enum PacingMode { DORMANT, STALKING, HUNTING, RETREAT }
 
 const DORMANT_POSITION := Vector3(0.0, -10.0, 0.0)
+const ROUTE_RETRY_LIMIT := 2
+const NAV_VERTICAL_TOLERANCE := 1.8
+const SEARCH_PROJECTION_TOLERANCE := 2.0
 
 @export_group("Movement")
 @export var patrol_speed := 2.4
@@ -52,7 +55,7 @@ var _route_refresh_elapsed := 0.0
 var _stuck_check_elapsed := 0.0
 var _stuck_elapsed := 0.0
 var _last_stuck_position := Vector3.ZERO
-var _last_progress_distance := INF
+var _route_retries := 0
 var _current_destination := Vector3.ZERO
 var _has_destination := false
 var _door_approach_elapsed := 0.0
@@ -237,7 +240,7 @@ func _update_state(delta: float) -> void:
 		STATE_PATROL:
 			if _patrol_pause > 0.0:
 				_patrol_pause = maxf(0.0, _patrol_pause - delta)
-			elif _at_destination():
+			elif not _has_destination or _at_destination():
 				_advance_patrol()
 		STATE_INVESTIGATE:
 			if _at_destination():
@@ -249,7 +252,7 @@ func _update_state(delta: float) -> void:
 			elif _at_destination():
 				_advance_search()
 		STATE_RETURN:
-			if _at_destination():
+			if not _has_destination or _at_destination():
 				_set_state(STATE_PATROL)
 				_select_nearest_patrol_point()
 				_set_patrol_destination()
@@ -277,18 +280,29 @@ func _update_destination() -> void:
 func _set_destination(destination: Vector3) -> void:
 	if not navigation_agent:
 		return
+	if not _has_destination or not _is_near_navigation_point(_current_destination, destination, navigation_agent.target_desired_distance):
+		_route_retries = 0
+		_stuck_elapsed = 0.0
 	_current_destination = destination
 	_has_destination = true
 	_route_refresh_elapsed = 0.0
-	_last_progress_distance = global_position.distance_to(destination)
 	navigation_agent.target_position = destination
 
 func _at_destination() -> bool:
 	if not _has_destination:
-		return true
-	if navigation_agent:
-		return navigation_agent.is_navigation_finished()
-	return global_position.distance_to(_current_destination) <= 0.5
+		return false
+	var tolerance := navigation_agent.target_desired_distance
+	if not _is_near_navigation_point(global_position, _current_destination, tolerance):
+		return false
+	# An exhausted route can end far from the requested destination.
+	if not navigation_agent.is_navigation_finished():
+		return false
+	var path := navigation_agent.get_current_navigation_path()
+	return not path.is_empty() and _is_near_navigation_point(path[-1], _current_destination, tolerance)
+
+func _is_near_navigation_point(from: Vector3, to: Vector3, tolerance: float) -> bool:
+	var offset := from - to
+	return absf(offset.y) <= NAV_VERTICAL_TOLERANCE and Vector2(offset.x, offset.z).length() <= tolerance
 
 func _move_along_path(delta: float) -> void:
 	var speed := patrol_speed
@@ -303,7 +317,7 @@ func _move_along_path(delta: float) -> void:
 			if _patrol_pause > 0.0:
 				speed = 0.0
 	var desired := Vector3.ZERO
-	if speed > 0.0 and navigation_agent and not navigation_agent.is_navigation_finished():
+	if speed > 0.0 and _has_destination and not navigation_agent.is_navigation_finished():
 		var next_position := navigation_agent.get_next_path_position()
 		var direction := next_position - global_position
 		direction.y = 0.0
@@ -350,9 +364,13 @@ func _begin_search() -> void:
 	_search_elapsed = 0.0
 	_search_points.clear()
 	_search_index = 0
+	var map := navigation_agent.get_navigation_map()
 	var offsets := [Vector3(2.2, 0, 0), Vector3(0, 0, 2.2), Vector3(-2.2, 0, 0), Vector3(0, 0, -2.2)]
 	for offset in offsets:
-		_search_points.append(_navigation_closest_point(_last_known_position + offset))
+		var sample: Vector3 = _last_known_position + offset
+		var path := NavigationServer3D.map_get_path(map, global_position, sample, true, navigation_agent.navigation_layers)
+		if not path.is_empty() and _is_near_navigation_point(path[-1], sample, SEARCH_PROJECTION_TOLERANCE):
+			_search_points.append(path[-1])
 	if _search_points.is_empty():
 		_begin_return()
 	else:
@@ -376,7 +394,7 @@ func _begin_return() -> void:
 	var home := start_position
 	if _patrol_points.size() > 0:
 		home = _patrol_points[_patrol_index].global_position
-	_set_destination(_navigation_closest_point(home))
+	_set_destination(home)
 
 func _advance_patrol() -> void:
 	if _patrol_points.is_empty():
@@ -406,19 +424,6 @@ func _select_nearest_patrol_point() -> void:
 			nearest_distance = distance
 			nearest_index = i
 	_patrol_index = nearest_index
-
-func _navigation_closest_point(point: Vector3) -> Vector3:
-	if navigation_agent:
-		var map := navigation_agent.get_navigation_map()
-		if map.is_valid():
-			# A direct closest-point query can return the zero vector for points
-			# outside the currently synchronized region. A path query returns the
-			# reachable projected endpoint and keeps search targets on this map.
-			var path := NavigationServer3D.map_get_path(map, global_position, point, true, navigation_agent.navigation_layers)
-			if not path.is_empty():
-				return path[path.size() - 1]
-			return NavigationServer3D.map_get_closest_point(map, point)
-	return point
 
 func _update_door_approach(delta: float) -> void:
 	if not _has_destination or _at_destination() or _state == STATE_ATTACK:
@@ -487,23 +492,37 @@ func _update_stuck_recovery(delta: float) -> void:
 		return
 	_stuck_check_elapsed = 0.0
 	var moved := global_position.distance_to(_last_stuck_position)
-	var remaining_distance := global_position.distance_to(_current_destination)
-	var progress_toward_target := _last_progress_distance - remaining_distance
-	var failed_to_advance := moved < stuck_distance or progress_toward_target < stuck_distance
-	if _has_destination and not _at_destination() and failed_to_advance:
-		_stuck_elapsed += stuck_check_interval
-		if _stuck_elapsed >= stuck_timeout:
-			if _try_open_nearby_door():
-				_stuck_elapsed = 0.0
-				_set_destination(_current_destination)
-			else:
-				var offset := Vector3(_rng.randf_range(-0.8, 0.8), 0, _rng.randf_range(-0.8, 0.8))
-				_set_destination(_navigation_closest_point(_current_destination + offset))
-				_stuck_elapsed = 0.0
-	else:
-		_stuck_elapsed = 0.0
 	_last_stuck_position = global_position
-	_last_progress_distance = remaining_distance
+	if not _has_destination or _at_destination():
+		_stuck_elapsed = 0.0
+		return
+	var route_ended := navigation_agent.is_navigation_finished()
+	var no_route := navigation_agent.get_current_navigation_path().is_empty()
+	if not route_ended and not no_route and moved >= stuck_distance:
+		_stuck_elapsed = 0.0
+		return
+	_stuck_elapsed += stuck_check_interval
+	if _stuck_elapsed < stuck_timeout:
+		return
+	_stuck_elapsed = 0.0
+	if _route_retries < ROUTE_RETRY_LIMIT:
+		_route_retries += 1
+		if not route_ended and not no_route:
+			_try_open_nearby_door()
+		_set_destination(_current_destination)
+		return
+	_has_destination = false
+	if _pacing_mode == PacingMode.RETREAT:
+		return
+	match _state:
+		STATE_PATROL:
+			_advance_patrol()
+		STATE_INVESTIGATE:
+			_begin_search()
+		STATE_SEARCH:
+			_advance_search()
+		STATE_CHASE:
+			_begin_return()
 
 func _try_open_nearby_door() -> bool:
 	for node in get_tree().get_nodes_in_group("doors"):
@@ -543,7 +562,7 @@ func start_hunting(target_pos: Vector3, spawn_pos := Vector3.INF) -> void:
 	var toward := target_pos - origin
 	_publish_pacing(PacingMode.HUNTING, origin, atan2(-toward.x, -toward.z), STATE_INVESTIGATE)
 	_last_known_position = target_pos
-	_set_destination(_navigation_closest_point(target_pos))
+	_set_destination(target_pos)
 
 func start_retreat(exit_pos := Vector3.INF) -> void:
 	if not _is_authoritative_server():
@@ -579,6 +598,7 @@ func _publish_pacing(mode: PacingMode, world_pos: Vector3, yaw: float, state: St
 	_patrol_pause = 0.0
 	_stuck_check_elapsed = 0.0
 	_stuck_elapsed = 0.0
+	_route_retries = 0
 	_last_stuck_position = world_pos
 	_door_approach_elapsed = 0.0
 	_has_destination = false

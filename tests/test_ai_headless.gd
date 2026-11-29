@@ -15,8 +15,7 @@ func _check(condition: bool, description: String) -> void:
 func _run() -> void:
 	var main_scene := load("res://scenes/main.tscn").instantiate() as Node3D
 	root.add_child(main_scene)
-	await physics_frame
-	await physics_frame
+	await create_timer(0.2).timeout
 	var entity := main_scene.get_node("Entity") as Entity
 	var players := main_scene.get_node("Players") as Node3D
 	var player := load("res://scenes/player.tscn").instantiate() as CharacterBody3D
@@ -44,7 +43,7 @@ func _run() -> void:
 	await physics_frame
 	await physics_frame
 	entity._begin_search()
-	_check(entity._state == Entity.STATE_SEARCH and entity._search_points.size() == 4, "búsqueda crea puntos alrededor de la última ubicación conocida")
+	_check(entity._state == Entity.STATE_SEARCH and not entity._search_points.is_empty(), "búsqueda crea puntos alcanzables alrededor de la última ubicación conocida")
 	var search_points_near_last_seen := true
 	for point in entity._search_points:
 		if point.distance_to(entity._last_known_position) > 4.0:
@@ -65,7 +64,8 @@ func _run() -> void:
 	entity._last_stuck_position = entity.global_position
 	entity._update_stuck_recovery(entity.stuck_check_interval)
 	entity._update_stuck_recovery(entity.stuck_check_interval)
-	_check(entity._stuck_elapsed == 0.0 and entity._current_destination != Vector3(5.5, 0.0, -15.5), "detector de atasco recalcula el destino tras la inactividad")
+	_check(entity._stuck_elapsed == 0.0 and entity._route_retries == 1
+		and entity._current_destination == Vector3(5.5, 0.0, -15.5), "detector de atasco reintenta la ruta al destino original")
 
 	var wall := StaticBody3D.new()
 	var wall_shape := CollisionShape3D.new()
