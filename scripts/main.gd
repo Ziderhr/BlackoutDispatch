@@ -1,9 +1,17 @@
 extends Node3D
 
+signal client_connection_status_changed(pending: bool, message_key: String)
+
 const PORT = 7777
 const DEFAULT_IP = "127.0.0.1"
 
 @export var player_scene: PackedScene = preload("res://scenes/player.tscn")
+@export_range(0.1, 60.0, 0.1) var client_connection_timeout := 10.0
+
+var _client_connecting := false
+var _client_deadline_msec := 0
+var _client_resolve_id := IP.RESOLVER_INVALID_ID
+var _client_port := 0
 
 @onready var players_container: Node3D = $Players
 @onready var main_menu: Control = $UI/MainMenu
@@ -23,6 +31,29 @@ func _input(event: InputEvent) -> void:
 		if _on_pause_toggled():
 			get_viewport().set_input_as_handled()
 
+func _process(_delta: float) -> void:
+	if not _client_connecting:
+		return
+	if Time.get_ticks_msec() >= _client_deadline_msec:
+		_finish_client_attempt("menu.connection_timeout")
+		return
+	if _client_resolve_id != IP.RESOLVER_INVALID_ID:
+		var status := IP.get_resolve_item_status(_client_resolve_id)
+		if status == IP.RESOLVER_STATUS_DONE:
+			var address := IP.get_resolve_item_address(_client_resolve_id)
+			IP.erase_resolve_item(_client_resolve_id)
+			_client_resolve_id = IP.RESOLVER_INVALID_ID
+			_connect_client(address)
+		elif status == IP.RESOLVER_STATUS_ERROR or status == IP.RESOLVER_STATUS_NONE:
+			_finish_client_attempt("menu.connection_address_failed")
+		return
+	var peer := multiplayer.multiplayer_peer
+	if peer is ENetMultiplayerPeer and peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
+		if players_container.has_node(str(multiplayer.get_unique_id())):
+			_client_connecting = false
+			client_connection_status_changed.emit(false, "")
+			_hide_menus()
+
 func _is_authoritative_server() -> bool:
 	var peer := multiplayer.multiplayer_peer
 	if peer == null or peer is OfflineMultiplayerPeer:
@@ -32,6 +63,8 @@ func _is_authoritative_server() -> bool:
 	return multiplayer.is_server()
 
 func _on_pause_toggled() -> bool:
+	if main_menu.handle_join_cancel():
+		return true
 	var settings_menu := get_node_or_null("UI/SettingsMenu") as Control
 	if settings_menu and settings_menu.visible:
 		settings_menu.hide()
@@ -73,24 +106,46 @@ func _start_local_round() -> void:
 	_switch_to_player_camera()
 
 func start_client(ip: String, port: int) -> void:
+	if _client_connecting:
+		return
+	var address := ip.strip_edges()
+	if address.is_empty() or port < 1 or port > 65535:
+		client_connection_status_changed.emit(false, "menu.connection_invalid")
+		return
+	cleanup_session()
+	_client_connecting = true
+	_client_port = port
+	_client_deadline_msec = Time.get_ticks_msec() + roundi(client_connection_timeout * 1000.0)
+	client_connection_status_changed.emit(true, "menu.connection_pending")
+	if address.is_valid_ip_address():
+		_connect_client(address)
+	else:
+		_client_resolve_id = IP.resolve_hostname_queue_item(address)
+		if _client_resolve_id == IP.RESOLVER_INVALID_ID:
+			_finish_client_attempt("menu.connection_address_failed")
+
+func _connect_client(address: String) -> void:
 	var peer := ENetMultiplayerPeer.new()
-	var error := peer.create_client(ip, port)
-	if error != OK:
-		push_error("Error al conectar al servidor: %s" % error)
+	if peer.create_client(address, _client_port) != OK:
+		_finish_client_attempt("menu.connection_failed")
 		return
 
-	cleanup_session()
 	multiplayer.connection_failed.connect(_on_client_connection_lost)
 	multiplayer.server_disconnected.connect(_on_client_connection_lost)
 	multiplayer.multiplayer_peer = peer
 	_ambient_director.start_schedule()
-	_hide_menus()
-	# Camera will be activated by player's _ready()
+
+func cancel_client_connection() -> void:
+	if _client_connecting:
+		_finish_client_attempt("menu.connection_cancelled")
 
 func _on_client_connection_lost() -> void:
+	var message := "menu.connection_failed" if _client_connecting else "menu.connection_lost"
+	_finish_client_attempt(message)
+
+func _finish_client_attempt(message: String) -> void:
 	cleanup_session()
-	if main_menu and main_menu.has_method("show_menu"):
-		main_menu.show_menu()
+	client_connection_status_changed.emit(false, message)
 
 func cleanup_session() -> void:
 	_ambient_director.stop_schedule()
@@ -106,6 +161,10 @@ func cleanup_session() -> void:
 		multiplayer.multiplayer_peer.close()
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 	_clear_players()
+	_client_connecting = false
+	if _client_resolve_id != IP.RESOLVER_INVALID_ID:
+		IP.erase_resolve_item(_client_resolve_id)
+		_client_resolve_id = IP.RESOLVER_INVALID_ID
 	var game_manager := get_node_or_null("GameManager") as GameManager
 	if game_manager:
 		game_manager.reset_local_state()

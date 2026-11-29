@@ -16,7 +16,20 @@ extends Control
 @onready var menu_container: Control = $MenuContainer
 @onready var buttons_vbox: Control = $MenuContainer/ButtonsVBox
 
+var _connection_status: Label
+var _connection_pending := false
+var _connection_message := ""
+
 func _ready() -> void:
+	_connection_status = Label.new()
+	_connection_status.name = "ConnectionStatus"
+	_connection_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_connection_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var join_fields := join_connect.get_parent()
+	join_fields.add_child(_connection_status)
+	join_fields.move_child(_connection_status, join_connect.get_index())
+	main_script.client_connection_status_changed.connect(_on_connection_status_changed)
+
 	single_player_btn.pressed.connect(_on_single_player)
 	host_btn.pressed.connect(_on_host)
 	join_btn.pressed.connect(_on_join)
@@ -44,8 +57,7 @@ func _translate_ui(_lang_code: String = "") -> void:
 	join_btn.text = tr.translate("menu.join")
 	settings_btn.text = tr.translate("menu.settings")
 	quit_btn.text = tr.translate("menu.quit")
-	join_connect.text = tr.translate("menu.connect")
-	join_back.text = tr.translate("menu.back")
+	_refresh_connection_controls()
 
 	join_panel.get_node("JoinVBox/JoinTitle").text = tr.translate("menu.join_title")
 	join_panel.get_node("JoinVBox/IPLabel").text = tr.translate("menu.ip_label")
@@ -71,25 +83,55 @@ func _on_host() -> void:
 		main_script.start_host(4)
 
 func _on_join() -> void:
+	_show_join_panel()
+	_on_connection_status_changed(false, "")
+
+func _show_join_panel() -> void:
 	menu_container.visible = true
 	buttons_vbox.visible = false
 	join_panel.visible = true
-	join_ip.text = "127.0.0.1"
-	join_port.text = "7777"
 
 func _on_join_connect() -> void:
-	var ip := join_ip.text.strip_edges()
-	var port := join_port.text.to_int()
-	if ip.is_empty() or port <= 0:
-		return
-	if main_script:
-		main_script.start_client(ip, port)
-	hide_menu()
+	var port_text := join_port.text.strip_edges()
+	main_script.start_client(join_ip.text, port_text.to_int() if port_text.is_valid_int() else -1)
 
 func _on_join_back() -> void:
+	if _connection_pending:
+		main_script.cancel_client_connection()
+		return
 	join_panel.visible = false
 	buttons_vbox.visible = true
 	menu_container.visible = true
+	_on_connection_status_changed(false, "")
+
+func handle_join_cancel() -> bool:
+	if not join_panel.is_visible_in_tree():
+		return false
+	_on_join_back()
+	return true
+
+func _on_connection_status_changed(pending: bool, message_key: String) -> void:
+	_connection_pending = pending
+	_connection_message = message_key
+	if not message_key.is_empty():
+		if not visible:
+			show_menu()
+		_show_join_panel()
+	_refresh_connection_controls()
+	if pending:
+		join_back.grab_focus()
+	elif not message_key.is_empty():
+		join_connect.grab_focus()
+
+func _refresh_connection_controls() -> void:
+	_connection_status.visible = not _connection_message.is_empty()
+	_connection_status.text = TranslationServer.translate(_connection_message) if _connection_status.visible else ""
+	join_connect.disabled = _connection_pending
+	join_ip.editable = not _connection_pending
+	join_port.editable = not _connection_pending
+	var retry := not _connection_pending and not _connection_message.is_empty()
+	join_connect.text = TranslationServer.translate("menu.connect_retry" if retry else "menu.connect")
+	join_back.text = TranslationServer.translate("menu.connect_cancel" if _connection_pending else "menu.back")
 
 func _on_settings() -> void:
 	settings_menu.show_menu()
