@@ -46,3 +46,6 @@ func _process(delta: float) -> void:
 
 func trigger_event_flicker(duration: float = 1.4) -> void:
 	_event_flicker_remaining = maxf(_event_flicker_remaining, duration)
+
+func cancel_event_flicker() -> void:
+	_event_flicker_remaining = 0.0

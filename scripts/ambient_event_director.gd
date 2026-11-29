@@ -43,6 +43,7 @@ var _event_timer: Timer
 var _knock_timer: Timer            # delay entre golpes
 var _silhouette: MeshInstance3D    # nodo silueta reutilizable
 var _silhouette_tween: Tween
+var _schedule_active := false
 
 func _ready() -> void:
 	_rng.randomize()
@@ -62,6 +63,7 @@ func _ready() -> void:
 	_knock_timer = Timer.new()
 	_knock_timer.name = "KnockDelay"
 	_knock_timer.one_shot = true
+	_knock_timer.timeout.connect(_play_second_knock)
 	add_child(_knock_timer)
 	# Nodo silueta (cápsula oscura semitransparente)
 	_silhouette = MeshInstance3D.new()
@@ -86,8 +88,6 @@ func _ready() -> void:
 	_event_timer.one_shot = true
 	_event_timer.timeout.connect(_on_event_timer_timeout)
 	add_child(_event_timer)
-	if _is_authoritative_server():
-		_schedule_next_event.call_deferred()
 
 func _is_authoritative_server() -> bool:
 	var peer := multiplayer.multiplayer_peer
@@ -98,19 +98,31 @@ func _is_authoritative_server() -> bool:
 	return multiplayer.is_server()
 
 func _schedule_next_event() -> void:
-	if is_inside_tree() and _is_authoritative_server() and _event_timer:
+	if _schedule_active and _is_authoritative_server():
 		_event_timer.start(_rng.randf_range(minimum_interval, maximum_interval))
 
-func reset_schedule() -> void:
-	if _event_timer:
-		_event_timer.stop()
-	if _is_authoritative_server():
-		_schedule_next_event()
+func start_schedule() -> void:
+	_schedule_active = true
+	_schedule_next_event()
+
+func stop_schedule() -> void:
+	_schedule_active = false
+	_event_timer.stop()
+	_knock_timer.stop()
+	_audio.stop()
+	_audio2.stop()
+	if _silhouette_tween and _silhouette_tween.is_valid():
+		_silhouette_tween.kill()
+	_hide_silhouette()
+	for path in LIGHT_PATHS:
+		var light := get_node_or_null(path) as Light3D
+		if light and light.has_method("cancel_event_flicker"):
+			light.cancel_event_flicker()
 
 ## Selecciona un evento según pesos (LIGHT_DIP/METAL_IMPACT/RADIO_STATIC/DOOR_KNOCK).
 ## Con 20 % de probabilidad adicional independiente, lanza también SHADOW_PASS.
 func _on_event_timer_timeout() -> void:
-	if not _is_authoritative_server():
+	if not _schedule_active or not _is_authoritative_server():
 		return
 	# Elegir evento principal por peso
 	var roll := _rng.randi_range(0, 99)
@@ -154,6 +166,8 @@ func _on_event_timer_timeout() -> void:
 
 @rpc("authority", "call_local", "reliable")
 func _play_event(kind: int, light_path: NodePath, event_position: Vector3) -> void:
+	if not _schedule_active:
+		return
 	match kind:
 		EventKind.LIGHT_DIP:
 			var light := get_node_or_null(light_path) as Light3D
@@ -176,18 +190,16 @@ func _play_event(kind: int, light_path: NodePath, event_position: Vector3) -> vo
 			_audio.position = event_position
 			_audio.volume_db = -10.0
 			_audio.play()
-			# Segundo golpe con delay 0.45–0.65 s
-			var delay := _rng.randf_range(0.45, 0.65)
-			_knock_timer.stop()
-			_knock_timer.start(delay)
-			await _knock_timer.timeout
-			if is_inside_tree():
-				_audio2.stream = KNOCK_SOUND
-				_audio2.position = event_position
-				_audio2.volume_db = -13.0  # un poco más suave
-				_audio2.play()
+			_audio2.position = event_position
+			_knock_timer.start(_rng.randf_range(0.45, 0.65))
 		EventKind.SHADOW_PASS:
 			_play_shadow_pass(event_position)
+
+func _play_second_knock() -> void:
+	if _schedule_active:
+		_audio2.stream = KNOCK_SOUND
+		_audio2.volume_db = -13.0
+		_audio2.play()
 
 ## Anima la silueta: aparece en event_position, se mueve ~1.6 m en 0.55 s y desaparece.
 func _play_shadow_pass(event_position: Vector3) -> void:

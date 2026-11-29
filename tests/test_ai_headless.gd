@@ -105,6 +105,7 @@ func _run() -> void:
 	door._apply_state(true, 1)
 	_check(door.is_open(), "puerta sincroniza el estado abierto y reproduce feedback")
 	var event_director := main_scene.get_node("AmbientEventDirector") as Node3D
+	event_director.start_schedule()
 	event_director._play_event(0, NodePath("../LevelGreybox/Lights/EmergencyLightCorridor"), Vector3.ZERO)
 	var emergency_light := main_scene.get_node("LevelGreybox/Lights/EmergencyLightCorridor") as Light3D
 	_check(float(emergency_light.get("_event_flicker_remaining")) > 0.0, "evento de tensión activa el parpadeo sincronizado")

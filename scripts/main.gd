@@ -9,6 +9,7 @@ const DEFAULT_IP = "127.0.0.1"
 @onready var main_menu: Control = $UI/MainMenu
 @onready var pause_menu: Control = $UI/PauseMenu
 @onready var menu_camera: Camera3D = $MenuCamera
+@onready var _ambient_director: Node3D = $AmbientEventDirector
 
 func _ready() -> void:
 	# Menu buttons are now handled by MainMenu UI
@@ -64,13 +65,10 @@ func start_host(max_clients: int) -> void:
 
 func _start_local_round() -> void:
 	var game_manager := get_node_or_null("GameManager") as GameManager
-	var director := get_node_or_null("AmbientEventDirector")
-	if director and director.has_method("reset_schedule"):
-		director.reset_schedule()
-
 	_spawn_player(1)
 	if game_manager:
 		game_manager.start_round()
+	_ambient_director.start_schedule()
 	_hide_menus()
 	_switch_to_player_camera()
 
@@ -85,6 +83,7 @@ func start_client(ip: String, port: int) -> void:
 	multiplayer.connection_failed.connect(_on_client_connection_lost)
 	multiplayer.server_disconnected.connect(_on_client_connection_lost)
 	multiplayer.multiplayer_peer = peer
+	_ambient_director.start_schedule()
 	_hide_menus()
 	# Camera will be activated by player's _ready()
 
@@ -94,6 +93,7 @@ func _on_client_connection_lost() -> void:
 		main_menu.show_menu()
 
 func cleanup_session() -> void:
+	_ambient_director.stop_schedule()
 	if multiplayer.connection_failed.is_connected(_on_client_connection_lost):
 		multiplayer.connection_failed.disconnect(_on_client_connection_lost)
 	if multiplayer.server_disconnected.is_connected(_on_client_connection_lost):
@@ -109,9 +109,6 @@ func cleanup_session() -> void:
 	var game_manager := get_node_or_null("GameManager") as GameManager
 	if game_manager:
 		game_manager.reset_local_state()
-	var director := get_node_or_null("AmbientEventDirector")
-	if director and director.has_method("reset_schedule"):
-		director.reset_schedule()
 	if menu_camera:
 		menu_camera.current = true
 		menu_camera.make_current()
