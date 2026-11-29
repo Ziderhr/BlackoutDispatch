@@ -168,6 +168,8 @@ func _update_perception(delta: float) -> void:
 		return
 	if _state == STATE_CHASE or _state == STATE_ATTACK:
 		if _target != null and is_instance_valid(_target) and _target.is_alive:
+			if _lost_sight_elapsed == 0.0:
+				_route_refresh_elapsed = route_refresh_interval
 			_lost_sight_elapsed += delta
 			if _lost_sight_elapsed >= lose_sight_time:
 				_begin_search()
@@ -256,17 +258,17 @@ func _update_state(delta: float) -> void:
 		STATE_ATTACK:
 			if _target == null or not is_instance_valid(_target) or not _target.is_alive:
 				_begin_search()
-			elif not _in_attack_range(_target) and _horizontal_distance_to(_target.global_position) > attack_range * 1.35:
+			elif _lost_sight_elapsed > 0.0:
 				_set_state(STATE_CHASE)
 
 func _update_destination() -> void:
 	if not navigation_agent:
 		return
-	if _state == STATE_CHASE and _target != null and is_instance_valid(_target) and _route_refresh_elapsed >= route_refresh_interval:
-		_last_known_position = _target.global_position
-		_set_destination(_last_known_position)
-	elif _state == STATE_ATTACK and _target != null and is_instance_valid(_target):
-		var to_target := _target.global_position - global_position
+	if _state == STATE_CHASE and _route_refresh_elapsed >= route_refresh_interval:
+		if not _has_destination or not _current_destination.is_equal_approx(_last_known_position):
+			_set_destination(_last_known_position)
+	elif _state == STATE_ATTACK:
+		var to_target := _last_known_position - global_position
 		to_target.y = 0.0
 		if to_target.length_squared() > 0.001:
 			var look_yaw := atan2(-to_target.x, -to_target.z)
