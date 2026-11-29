@@ -63,15 +63,12 @@ func _process(delta: float) -> void:
 	menu_camera.rotation.x = cos(time * 0.2) * sway_amount * 0.3
 
 func _on_single_player() -> void:
-	_start_game(1)
+	if main_script:
+		main_script.start_single_player()
 
 func _on_host() -> void:
-	_start_game(4)
-
-func _start_game(max_clients: int) -> void:
 	if main_script:
-		main_script.start_host(max_clients)
-	hide_menu()
+		main_script.start_host(4)
 
 func _on_join() -> void:
 	menu_container.visible = true

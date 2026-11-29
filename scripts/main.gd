@@ -46,26 +46,24 @@ func _on_pause_toggled() -> bool:
 		return true
 	return false
 
+func start_single_player() -> void:
+	cleanup_session()
+	_start_local_round()
+
 func start_host(max_clients: int) -> void:
-	_clear_players()
-	if multiplayer.connection_failed.is_connected(_on_client_connection_lost):
-		multiplayer.connection_failed.disconnect(_on_client_connection_lost)
-	if multiplayer.server_disconnected.is_connected(_on_client_connection_lost):
-		multiplayer.server_disconnected.disconnect(_on_client_connection_lost)
 	var peer := ENetMultiplayerPeer.new()
 	var err := peer.create_server(PORT, max_clients)
 	if err != OK:
 		push_error("Error al crear servidor ENet en puerto %d: %s" % [PORT, err])
 		return
+	cleanup_session()
 	multiplayer.multiplayer_peer = peer
-	if not multiplayer.peer_connected.is_connected(_spawn_player):
-		multiplayer.peer_connected.connect(_spawn_player)
-	if not multiplayer.peer_disconnected.is_connected(_remove_player):
-		multiplayer.peer_disconnected.connect(_remove_player)
+	multiplayer.peer_connected.connect(_spawn_player)
+	multiplayer.peer_disconnected.connect(_remove_player)
+	_start_local_round()
 
+func _start_local_round() -> void:
 	var game_manager := get_node_or_null("GameManager") as GameManager
-	if game_manager:
-		game_manager.reset_local_state()
 	var director := get_node_or_null("AmbientEventDirector")
 	if director and director.has_method("reset_schedule"):
 		director.reset_schedule()
@@ -77,17 +75,15 @@ func start_host(max_clients: int) -> void:
 	_switch_to_player_camera()
 
 func start_client(ip: String, port: int) -> void:
-	_clear_players()
 	var peer := ENetMultiplayerPeer.new()
 	var error := peer.create_client(ip, port)
 	if error != OK:
 		push_error("Error al conectar al servidor: %s" % error)
 		return
 
-	if not multiplayer.connection_failed.is_connected(_on_client_connection_lost):
-		multiplayer.connection_failed.connect(_on_client_connection_lost)
-	if not multiplayer.server_disconnected.is_connected(_on_client_connection_lost):
-		multiplayer.server_disconnected.connect(_on_client_connection_lost)
+	cleanup_session()
+	multiplayer.connection_failed.connect(_on_client_connection_lost)
+	multiplayer.server_disconnected.connect(_on_client_connection_lost)
 	multiplayer.multiplayer_peer = peer
 	_hide_menus()
 	# Camera will be activated by player's _ready()
@@ -102,9 +98,13 @@ func cleanup_session() -> void:
 		multiplayer.connection_failed.disconnect(_on_client_connection_lost)
 	if multiplayer.server_disconnected.is_connected(_on_client_connection_lost):
 		multiplayer.server_disconnected.disconnect(_on_client_connection_lost)
-	if multiplayer.has_multiplayer_peer():
+	if multiplayer.peer_connected.is_connected(_spawn_player):
+		multiplayer.peer_connected.disconnect(_spawn_player)
+	if multiplayer.peer_disconnected.is_connected(_remove_player):
+		multiplayer.peer_disconnected.disconnect(_remove_player)
+	if multiplayer.has_multiplayer_peer() and not multiplayer.multiplayer_peer is OfflineMultiplayerPeer:
 		multiplayer.multiplayer_peer.close()
-		multiplayer.multiplayer_peer = null
+	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 	_clear_players()
 	var game_manager := get_node_or_null("GameManager") as GameManager
 	if game_manager:
