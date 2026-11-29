@@ -62,6 +62,9 @@ var _door_approach_elapsed := 0.0
 var _rng := RandomNumberGenerator.new()
 var _brain_ready := false
 var _pacing_mode := PacingMode.DORMANT
+var _retreat_fade: Tween
+var _retreat_fade_duration := 0.0
+var _retreat_opacity := 1.0
 
 @onready var navigation_agent: NavigationAgent3D = get_node_or_null("NavigationAgent3D") as NavigationAgent3D
 @onready var synchronizer: MultiplayerSynchronizer = get_node_or_null("MultiplayerSynchronizer") as MultiplayerSynchronizer
@@ -69,6 +72,7 @@ var _pacing_mode := PacingMode.DORMANT
 @onready var _aura_light: OmniLight3D = get_node_or_null("Light") as OmniLight3D
 @onready var _left_eye: MeshInstance3D = get_node_or_null("Body/HeadMesh/Eyes/LeftEye") as MeshInstance3D
 @onready var _head_mesh: Node3D = get_node_or_null("Body/HeadMesh") as Node3D
+@onready var _body_meshes := find_children("*", "MeshInstance3D", true, false)
 
 func _enter_tree() -> void:
 	set_multiplayer_authority(1)
@@ -473,7 +477,10 @@ func _update_visual_feedback(delta: float) -> void:
 			target_emission = 10.0
 			target_color = Color(1.0, 0.05, 0.02, 1.0)
 	if _aura_light:
-		_aura_light.light_energy = lerpf(_aura_light.light_energy, target_energy, clampf(delta * 6.0, 0.0, 1.0))
+		if is_retreat_fading():
+			_aura_light.light_energy = target_energy * _retreat_opacity
+		else:
+			_aura_light.light_energy = lerpf(_aura_light.light_energy, target_energy, clampf(delta * 6.0, 0.0, 1.0))
 		_aura_light.light_color = _aura_light.light_color.lerp(target_color, clampf(delta * 6.0, 0.0, 1.0))
 	if _left_eye and _left_eye.mesh and _left_eye.mesh.surface_get_material(0) is StandardMaterial3D:
 		var mat := _left_eye.mesh.surface_get_material(0) as StandardMaterial3D
@@ -579,9 +586,39 @@ func finished_search() -> bool:
 func reached_retreat_exit() -> bool:
 	return _pacing_mode == PacingMode.RETREAT and _at_destination()
 
+func retreat_route_failed() -> bool:
+	return _pacing_mode == PacingMode.RETREAT and not _has_destination
+
+func is_retreat_fading() -> bool:
+	return _retreat_fade != null
+
+func retreat_fade_finished() -> bool:
+	return _retreat_opacity <= 0.0
+
+func start_retreat_fade(duration: float) -> void:
+	if not _is_authoritative_server() or _pacing_mode != PacingMode.RETREAT or is_retreat_fading():
+		return
+	_retreat_fade_duration = duration
+	_sync_retreat_fade.rpc(1.0, duration)
+
 func sync_pacing_to_peer(peer_id: int) -> void:
 	if _is_authoritative_server():
 		_sync_pacing.rpc_id(peer_id, _pacing_mode, global_position, rotation.y, _state)
+		if is_retreat_fading():
+			_sync_retreat_fade.rpc_id(peer_id, _retreat_opacity, _retreat_fade_duration * _retreat_opacity)
+
+@rpc("authority", "call_local", "reliable")
+func _sync_retreat_fade(opacity: float, duration: float) -> void:
+	if _pacing_mode != PacingMode.RETREAT:
+		return
+	_set_retreat_opacity(opacity)
+	_retreat_fade = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_retreat_fade.tween_method(_set_retreat_opacity, opacity, 0.0, duration)
+
+func _set_retreat_opacity(opacity: float) -> void:
+	_retreat_opacity = opacity
+	for mesh: MeshInstance3D in _body_meshes:
+		mesh.transparency = 1.0 - opacity
 
 func _publish_pacing(mode: PacingMode, world_pos: Vector3, yaw: float, state: State) -> void:
 	if multiplayer.has_multiplayer_peer():
@@ -611,6 +648,10 @@ func _sync_pacing(mode: PacingMode, world_pos: Vector3, yaw: float, state: State
 	rotation.y = yaw
 	velocity = Vector3.ZERO
 	visible = mode != PacingMode.DORMANT
+	if is_retreat_fading():
+		_retreat_fade.kill()
+		_retreat_fade = null
+		_set_retreat_opacity(1.0)
 	_collision.set_deferred("disabled", not visible)
 	set_physics_process(_is_authoritative_server() and (mode == PacingMode.HUNTING or mode == PacingMode.RETREAT))
 	if _aura_light:

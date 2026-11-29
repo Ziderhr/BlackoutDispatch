@@ -46,6 +46,16 @@ func _run() -> void:
 		entity._state = Entity.STATE_CHASE
 		await create_timer(1.0).timeout
 		_check((main.get_node("Players") as Node3D).get_child_count() == 2, "host crea la réplica del jugador cliente")
+		var host_player := main.get_node("Players/1") as CharacterBody3D
+		entity.start_stalking(Vector3(10.0, 0.0, 12.0), host_player.global_position)
+		host_player.head.look_at(entity.global_position + Vector3.UP * 1.65)
+		director._start_cooldown()
+		director._phase_elapsed = PacingDirector.RETREAT_LIMIT
+		var ambient := main.get_node("AmbientEventDirector") as Node3D
+		ambient._play_event.rpc(0, NodePath("../LevelGreybox/Lights/EmergencyLightCorridor"), Vector3.ZERO)
+		await create_timer(1.2).timeout
+		_check(director.phase == PacingDirector.Phase.DORMANT and not entity.visible,
+			"la autoridad completa la retirada con desvanecimiento")
 		var game_manager := main.get_node("GameManager") as GameManager
 		game_manager.set_process(false)
 		game_manager.extraction_duration = 0.3
@@ -56,7 +66,6 @@ func _run() -> void:
 		_check(game_manager.breakers_activated == 3 and game_manager.extraction_enabled, "host cuenta y activa los tres generadores")
 		var generator_door := main.get_node("LevelGreybox/GeneratorDoor") as Door
 		generator_door._apply_state.rpc(true, 1)
-		var host_player := (main.get_node("Players") as Node3D).get_node("1") as CharacterBody3D
 		host_player.global_position = Vector3(0.0, 1.5, 12.0)
 		await physics_frame
 		await physics_frame
@@ -97,6 +106,13 @@ func _run() -> void:
 			sync_elapsed += 1.0 / 60.0
 		_check(entity._state == Entity.STATE_CHASE, "estado de la entidad se replica del host al cliente")
 		_check(entity.global_position.distance_to(Vector3(2.0, 0.0, -7.0)) <= 0.2, "posición de la entidad se replica del host al cliente")
+		var fade_deadline := Time.get_ticks_msec() + 3500
+		while (not entity.is_retreat_fading() or entity._retreat_opacity >= 1.0) and Time.get_ticks_msec() < fade_deadline:
+			await physics_frame
+		_check(entity.visible and entity._retreat_opacity > 0.0 and entity._retreat_opacity < 1.0,
+			"el desvanecimiento de la retirada se replica antes de ocultar la Entidad")
+		var light := main.get_node("LevelGreybox/Lights/EmergencyLightCorridor") as Light3D
+		_check(light.get("_event_flicker_remaining") > 0.0, "el cliente recibe eventos ambientales durante la partida")
 		await create_timer(2.0).timeout
 		var game_manager := main.get_node("GameManager") as GameManager
 		_check(game_manager.breakers_activated == 3 and game_manager.extraction_enabled, "objetivo de energía se replica en el cliente")

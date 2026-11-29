@@ -51,7 +51,7 @@ func _run() -> void:
 	await create_timer(2.15).timeout
 	_check(director.phase == Phase.COOLDOWN, "mirar fijamente provoca retirada")
 	player.rotation.y += PI
-	await create_timer(0.15).timeout
+	await create_timer(0.3).timeout
 	_check(director.phase == Phase.DORMANT and not entity.visible and collision.disabled
 		and director._dormant_lock >= 34.8 and director._dormant_lock <= 45.0,
 		"perderla de vista tras la retirada inicia el respiro solo")

@@ -12,6 +12,9 @@ const GAZE_DURATION := 2.0
 const GAZE_DOT := 0.92
 const SPRINT_APPROACH_DOT := 0.8
 const RETREAT_LIMIT := 8.0
+const RETREAT_FADE_DURATION := 0.9
+const RETREAT_OCCLUSION_DURATION := 0.2
+const RETREAT_VISIBILITY_HEIGHTS := [0.35, 1.0, 1.65]
 const HEAT_DECAY := 0.55
 const SOLO_NOISE_THRESHOLD := 8.0
 const COOP_NOISE_THRESHOLD := 5.0
@@ -29,6 +32,7 @@ var _active := false
 var _waiting_for_entry := false
 var _phase_elapsed := 0.0
 var _phase_duration := 0.0
+var _retreat_unseen_elapsed := 0.0
 var _dormant_lock := 0.0
 var _calm_elapsed := 0.0
 var _pending_milestone := 0
@@ -114,7 +118,7 @@ func _physics_process(delta: float) -> void:
 		Phase.HUNTING:
 			_tick_hunting()
 		Phase.COOLDOWN:
-			_tick_cooldown(players)
+			_tick_cooldown(delta, players)
 
 func _tick_dormant(delta: float, players: Array[CharacterBody3D]) -> void:
 	if _waiting_for_entry:
@@ -187,12 +191,28 @@ func _tick_hunting() -> void:
 	if _entity.finished_search() or (_phase_elapsed >= _phase_duration and not sees_player):
 		_start_cooldown()
 
-func _tick_cooldown(players: Array[CharacterBody3D]) -> void:
-	var eye := _entity.global_position + ENTITY_EYE_HEIGHT
-	if _phase_elapsed < RETREAT_LIMIT and not _entity.reached_retreat_exit():
-		for player in players:
-			if _can_see_position(player, eye):
-				return
+func _tick_cooldown(delta: float, players: Array[CharacterBody3D]) -> void:
+	if _entity.is_retreat_fading():
+		if _entity.retreat_fade_finished():
+			_finish_cooldown()
+		return
+	if _is_retreat_visible(players):
+		_retreat_unseen_elapsed = 0.0
+		if _phase_elapsed >= RETREAT_LIMIT or _entity.reached_retreat_exit() or _entity.retreat_route_failed():
+			_entity.start_retreat_fade(RETREAT_FADE_DURATION)
+		return
+	_retreat_unseen_elapsed += delta
+	if _retreat_unseen_elapsed >= RETREAT_OCCLUSION_DURATION:
+		_finish_cooldown()
+
+func _is_retreat_visible(players: Array[CharacterBody3D]) -> bool:
+	for player in players:
+		for height: float in RETREAT_VISIBILITY_HEIGHTS:
+			if _can_see_position(player, _entity.global_position + Vector3.UP * height):
+				return true
+	return false
+
+func _finish_cooldown() -> void:
 	_entity.enter_dormant()
 	_dormant_lock = randf_range(20.0, 30.0) if player_count > 1 else randf_range(35.0, 45.0)
 	_calm_elapsed = 0.0
@@ -207,6 +227,7 @@ func _start_cooldown() -> void:
 			distance = candidate_distance
 			exit_position = marker.global_position
 	_clear_noise()
+	_retreat_unseen_elapsed = 0.0
 	_entity.start_retreat(exit_position)
 	_set_phase(Phase.COOLDOWN)
 
