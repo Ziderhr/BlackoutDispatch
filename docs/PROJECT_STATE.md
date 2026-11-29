@@ -23,9 +23,9 @@ BD-006 consolida el árbol funcional auditado en BD-003 y añade la documentaci�
 - La Entidad usa `NavigationAgent3D` y regiones manuales para patrulla, investigación, persecución, búsqueda, ataque y regreso. [Entidad](../scripts/entity.gd) · [Regiones de navegación](../scripts/level_navigation.gd)
 - `PacingDirector` activa la Entidad según la calma, los hitos y el ruido de jugadores y puertas. Mantiene la gracia de entrada, el respiro y el balance solo/cooperativo. También quedan incorporados los eventos ambientales, los registros y sus recursos de audio. [Director de ritmo](../scripts/pacing_director.gd) · [Ruido](../scripts/noise_system.gd) · [Eventos ambientales](../scripts/ambient_event_director.gd)
 
-## BD-007 · Correcciones para revisión de Producción y QA
+## BD-007 · Integrada en master
 
-Rama `fase2/bd-007`, a partir de la línea base oficial `5fe7fec54df15630ad52d49d0a1298d4bfb08e7c`. Las correcciones y sus pruebas están en la rama de trabajo para la validación independiente de Antigravity.
+Producción autorizó la integración tras informar que Antigravity completó la validación técnica independiente de BD-008 Etapa B. `master` avanzó por fast-forward desde la línea base oficial `5fe7fec54df15630ad52d49d0a1298d4bfb08e7c` hasta el commit aprobado `4887e10eaa0992342773c5605cf508944f5a3d31`. La rama `fase2/bd-007` conserva ese punto de referencia.
 
 | Incidencia | Reproducción previa a la corrección | Comportamiento en BD-007 |
 |---|---|---|
@@ -40,6 +40,8 @@ Rama `fase2/bd-007`, a partir de la línea base oficial `5fe7fec54df15630ad52d49
 En BD-006, la copia restaurada del árbol original pasó la importación y el arranque con cero errores y advertencias. Las pruebas de IA, movimiento, ritmo y ENet local reportaron `failures=0`. Se comprobó también que los archivos fuente conservaron sus sumas SHA-256 después de las pruebas.
 
 En BD-007, la importación y el arranque headless terminaron con cero errores y advertencias en Godot 4.7.2. Las cinco regresiones nuevas, las pruebas existentes de IA, movimiento y ritmo, y los dos procesos de ENet local reportaron `failures=0`. UDP 7777 se reservó durante la regresión de solo. El host y el cliente de la prueba cooperativa se ejecutaron en un espacio de red aislado.
+
+Tras el fast-forward a `master`, se repitió la suite desde una copia aislada del commit integrado con Godot 4.7.2. La importación y el arranque headless terminaron con cero errores y advertencias. Las ocho pruebas individuales y ambos procesos ENet reportaron `failures=0`.
 
 Ejecuta estos comandos desde una copia aislada del proyecto. Importa antes de ejecutar las escenas o pruebas para reconstruir la caché de Godot.
 
@@ -67,13 +69,19 @@ La prueba de modo solo reserva UDP 7777 para reproducir la incidencia. Ejecuta e
 
 Cada prueba reporta `failures=0` cuando pasa. La cobertura incluye el paso por la puerta del generador, estados de IA y ritmo, inicio y cancelación de efectos ambientales, y replicación ENet de objetivos, Entidad, retirada y extracción.
 
-### Validación independiente de Antigravity
+### Casos de comprobación para QA
 
 1. En solo, abre una partida con UDP 7777 ocupado, interactúa con una puerta, usa **Reiniciar Partida** y vuelve al menú durante un efecto ambiental. Comprueba que el efecto se detiene y que puedes empezar otra partida.
 2. Durante una cacería, corta la visión en una esquina y desplázate en silencio. Comprueba que The Relay va hacia el último punto visible, busca alrededor y vuelve a seguirte cuando recupera la visión.
 3. En dos ventanas, mantén a The Relay a la vista de un jugador durante la retirada aunque el otro se gire. Comprueba el desvanecimiento si al menos uno sigue observando hasta el plazo o hasta una salida. Repite perdiendo la vista en ambas ventanas para comprobar la retirada fuera de cámara.
 
-Quedan pendientes la validación gráfica de una partida completa en solo y cooperativo, y las incorporaciones y desconexiones durante una cacería o una retirada.
+### Pendientes registrados por Producción
+
+- **INC-06** — Indicador de conexión y timeout.
+- **INC-07** — Errores de sincronización durante el cierre de clientes.
+- **T-14 y T-15** — Pruebas gráficas manuales.
+
+También queda por comprobar la incorporación y desconexión durante una cacería o una retirada.
 
 ## Respaldo y siguiente tarea
 
@@ -82,5 +90,3 @@ El respaldo de BD-006 se guarda fuera del repositorio. Contiene el historial y l
 Desde el directorio del respaldo, valida los artefactos con `sha256sum -c SHA256SUMS`. Restaura la línea base con `git clone linea-base.bundle /ruta/aislada`. Para restaurar el estado previo, clona `historial-original.bundle` y extrae `estado-original.tar.gz` en esa copia. Desde la copia original restaurada, comprueba los archivos con `sha256sum -c /ruta/del/respaldo/archivos-originales.sha256`.
 
 Queda pendiente registrar la procedencia y las licencias de los recursos de audio antes de su publicación.
-
-La integración de BD-007 queda pendiente de revisión de Producción y validación de QA.
