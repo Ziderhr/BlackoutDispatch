@@ -308,11 +308,13 @@ func _sync_objective_state(breakers_on: int, power_restored: bool) -> void:
 			pl.set_objective_state(breakers_on, power_restored)
 
 func sync_player_state(peer_id: int) -> void:
-	if not _is_authoritative_server():
+	if not multiplayer.has_multiplayer_peer() or not _is_authoritative_server():
 		return
 	if multiplayer.get_unique_id() == peer_id:
 		_sync_objective_state(breakers_activated, extraction_enabled)
 		_sync_level_power(extraction_enabled)
+		return
+	if not multiplayer.get_peers().has(peer_id):
 		return
 	_sync_objective_state.rpc_id(peer_id, breakers_activated, extraction_enabled)
 	_sync_level_power.rpc_id(peer_id, extraction_enabled)

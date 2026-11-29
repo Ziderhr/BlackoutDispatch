@@ -143,7 +143,7 @@ func _on_settings_visibility_changed() -> void:
 		buttons_vbox.visible = true
 
 func _on_quit() -> void:
-	get_tree().quit()
+	main_script.quit_game()
 
 func hide_menu() -> void:
 	visible = false

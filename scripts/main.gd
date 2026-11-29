@@ -19,12 +19,26 @@ var _client_port := 0
 @onready var menu_camera: Camera3D = $MenuCamera
 @onready var _ambient_director: Node3D = $AmbientEventDirector
 
+var _client_disconnect_handler: Callable
+
 func _ready() -> void:
+	get_tree().auto_accept_quit = false
 	# Menu buttons are now handled by MainMenu UI
 	# Ensure menu camera starts active
 	if menu_camera:
 		menu_camera.current = true
 		menu_camera.make_current()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		quit_game()
+
+func quit_game() -> void:
+	_quit_after_cleanup.call_deferred()
+
+func _quit_after_cleanup() -> void:
+	cleanup_session()
+	get_tree().quit()
 
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
@@ -130,8 +144,9 @@ func _connect_client(address: String) -> void:
 		_finish_client_attempt("menu.connection_failed")
 		return
 
-	multiplayer.connection_failed.connect(_on_client_connection_lost)
-	multiplayer.server_disconnected.connect(_on_client_connection_lost)
+	_client_disconnect_handler = _handle_client_disconnect.bind(peer)
+	multiplayer.connection_failed.connect(_client_disconnect_handler, CONNECT_DEFERRED)
+	multiplayer.server_disconnected.connect(_client_disconnect_handler, CONNECT_DEFERRED)
 	multiplayer.multiplayer_peer = peer
 	_ambient_director.start_schedule()
 
@@ -148,18 +163,24 @@ func _finish_client_attempt(message: String) -> void:
 	client_connection_status_changed.emit(false, message)
 
 func cleanup_session() -> void:
+	# A synchronizer signal can run while Godot is still decoding a packet.
+	var peer := multiplayer.multiplayer_peer
+	if multiplayer.get_remote_sender_id() != 0:
+		_cleanup_after_replication.call_deferred(peer)
+		return
 	_ambient_director.stop_schedule()
-	if multiplayer.connection_failed.is_connected(_on_client_connection_lost):
-		multiplayer.connection_failed.disconnect(_on_client_connection_lost)
-	if multiplayer.server_disconnected.is_connected(_on_client_connection_lost):
-		multiplayer.server_disconnected.disconnect(_on_client_connection_lost)
+	if _client_disconnect_handler.is_valid():
+		multiplayer.connection_failed.disconnect(_client_disconnect_handler)
+		multiplayer.server_disconnected.disconnect(_client_disconnect_handler)
+		_client_disconnect_handler = Callable()
 	if multiplayer.peer_connected.is_connected(_spawn_player):
 		multiplayer.peer_connected.disconnect(_spawn_player)
 	if multiplayer.peer_disconnected.is_connected(_remove_player):
 		multiplayer.peer_disconnected.disconnect(_remove_player)
-	if multiplayer.has_multiplayer_peer() and not multiplayer.multiplayer_peer is OfflineMultiplayerPeer:
-		multiplayer.multiplayer_peer.close()
-	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+	if not peer is OfflineMultiplayerPeer:
+		multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+		if peer:
+			peer.close()
 	_clear_players()
 	_client_connecting = false
 	if _client_resolve_id != IP.RESOLVER_INVALID_ID:
@@ -172,6 +193,14 @@ func cleanup_session() -> void:
 		menu_camera.current = true
 		menu_camera.make_current()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+func _cleanup_after_replication(peer: MultiplayerPeer) -> void:
+	if multiplayer.multiplayer_peer == peer:
+		cleanup_session()
+
+func _handle_client_disconnect(peer: ENetMultiplayerPeer) -> void:
+	if multiplayer.multiplayer_peer == peer:
+		_on_client_connection_lost()
 
 func _clear_players() -> void:
 	if players_container == null:
