@@ -35,6 +35,15 @@ Producción autorizó la integración tras informar que Antigravity completó la
 | AI-01 | En BD-006, una pared cortaba la visión, pero The Relay seguía actualizando el destino con la posición del jugador detrás de ella. | La persecución usa la última posición observada durante el plazo previo a `SEARCH`. Recuperar la visión permite actualizarla. Los ruidos siguen proporcionando pistas. [Prueba de percepción](../tests/test_perception_regression.gd) |
 | INC-04 | Al vencer el límite de retirada, The Relay desaparecía aunque un jugador lo tuviera delante. | El host comprueba si algún jugador vivo ve el cuerpo. Requiere 0,2 s fuera de vista para ocultarlo. En una salida alcanzada, una ruta agotada o al vencer el plazo, una retirada observada reduce la opacidad y la luz durante 0,9 s antes del respiro. El efecto se replica a los clientes. [Prueba de retirada](../tests/test_retreat_regression.gd) · [Prueba ENet](../tests/network_sync.gd) |
 
+## BD-020 y BD-021 · Integradas en master
+
+Producción aceptó la validación independiente de Antigravity y autorizó el fast-forward de `master` desde `a14ddc438e6f5dccd688a5349e45fd095ff29067` hasta `bc72d2ce4ce7f558ce0f60ef79ccdbb5b086b00b`. La rama `integracion/bd-020-bd-021` conserva el candidato validado.
+
+- **BD-020** incorpora el indicador de conexión, la cancelación, el tiempo de espera y los errores traducidos. El formulario conserva la dirección y el puerto para reintentar.
+- **BD-021** difiere el cierre durante la replicación y comprueba que el destinatario sigue conectado antes de enviarle el estado inicial.
+
+La revisión previa a la integración confirmó que **Salir** y el cierre de ventana ejecutan `cleanup_session()` antes de terminar el juego. Volver al menú también limpia la sesión y mantiene `Main` en el árbol. La regresión con dos clientes confirmó que el cierre de ventana detiene la red antes de destruir la escena. [Cierre de sesión](../scripts/main.gd) · [Regresión de cierre](../tests/test_session_shutdown.gd)
+
 ## Verificación
 
 En BD-006, la copia restaurada del árbol original pasó la importación y el arranque con cero errores y advertencias. Las pruebas de IA, movimiento, ritmo y ENet local reportaron `failures=0`. Se comprobó también que los archivos fuente conservaron sus sumas SHA-256 después de las pruebas.
@@ -42,6 +51,8 @@ En BD-006, la copia restaurada del árbol original pasó la importación y el ar
 En BD-007, la importación y el arranque headless terminaron con cero errores y advertencias en Godot 4.7.2. Las cinco regresiones nuevas, las pruebas existentes de IA, movimiento y ritmo, y los dos procesos de ENet local reportaron `failures=0`. UDP 7777 se reservó durante la regresión de solo. El host y el cliente de la prueba cooperativa se ejecutaron en un espacio de red aislado.
 
 Tras el fast-forward a `master`, se repitió la suite desde una copia aislada del commit integrado con Godot 4.7.2. La importación y el arranque headless terminaron con cero errores y advertencias. Las ocho pruebas individuales y ambos procesos ENet reportaron `failures=0`.
+
+Tras integrar BD-020 y BD-021 se ejecutó la suite completa desde una copia aislada del commit integrado en `master`. Los 20 resultados de la suite anterior y de las nuevas regresiones reportaron `failures=0`. La importación y el arranque headless terminaron con cero errores y advertencias en Godot 4.7.2.
 
 Ejecuta estos comandos desde una copia aislada del proyecto. Importa antes de ejecutar las escenas o pruebas para reconstruir la caché de Godot.
 
@@ -67,6 +78,14 @@ godot --headless --script tests/network_sync.gd -- client
 
 La prueba de modo solo reserva UDP 7777 para reproducir la incidencia. Ejecuta esa prueba antes del host ENet o en otro espacio de red.
 
+Ejecuta `godot --headless --script tests/test_client_connection.gd -- ui` sin anfitrión para comprobar cancelación, timeout y traducciones. Para comprobar la conexión y el aviso al desconectarse, ejecuta el mismo script con los roles `host` y `client` en procesos separados.
+
+La prueba `godot --headless --script tests/test_session_shutdown.gd -- <rol>` usa tres escenarios. Inicia los roles de cada escenario en procesos separados y en este orden:
+
+- Cierre y reconexión con dos clientes mediante `host`, `client` y `observer`.
+- Cierre durante la replicación mediante `delta-host` y `delta-client`.
+- Cierre durante la incorporación mediante `early-host` y `early-client`.
+
 Cada prueba reporta `failures=0` cuando pasa. La cobertura incluye el paso por la puerta del generador, estados de IA y ritmo, inicio y cancelación de efectos ambientales, y replicación ENet de objetivos, Entidad, retirada y extracción.
 
 ### Casos de comprobación para QA
@@ -75,11 +94,13 @@ Cada prueba reporta `failures=0` cuando pasa. La cobertura incluye el paso por l
 2. Durante una cacería, corta la visión en una esquina y desplázate en silencio. Comprueba que The Relay va hacia el último punto visible, busca alrededor y vuelve a seguirte cuando recupera la visión.
 3. En dos ventanas, mantén a The Relay a la vista de un jugador durante la retirada aunque el otro se gire. Comprueba el desvanecimiento si al menos uno sigue observando hasta el plazo o hasta una salida. Repite perdiendo la vista en ambas ventanas para comprobar la retirada fuera de cámara.
 
-### Pendientes registrados por Producción
+### Estado registrado por Producción
 
-- **INC-06** — Indicador de conexión y timeout.
-- **INC-07** — Errores de sincronización durante el cierre de clientes.
-- **T-14 y T-15** — Pruebas gráficas manuales.
+- **INC-06** — Corregida. Indicador de conexión y timeout incluidos en BD-020.
+- **INC-07** — Corregida en los flujos normales de cierre de clientes.
+- **INC-08** — Pendiente. Limpieza residual durante la destrucción directa de `Main`.
+- **T-15** — Aprobada gráficamente por QA.
+- **T-14** — Pendiente de prueba gráfica manual.
 
 También queda por comprobar la incorporación y desconexión durante una cacería o una retirada.
 
