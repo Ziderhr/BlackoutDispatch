@@ -6,12 +6,21 @@ signal language_changed(lang_code: String)
 
 func _ready() -> void:
 	_register_translations()
+	var settings_manager := get_node_or_null("/root/SettingsManager")
+	if settings_manager:
+		settings_manager.language_changed.connect(_on_language_changed)
+		_on_language_changed(settings_manager.get_language())
+
+func _on_language_changed(lang_code: String) -> void:
+	TranslationServer.set_locale(lang_code)
+	language_changed.emit(lang_code)
 
 func _register_translations() -> void:
 	var ts := TranslationServer
 
 	# Español (base)
 	var tr_es := Translation.new()
+	tr_es.locale = "es"
 	tr_es.add_message("menu.single_player", "Un jugador")
 	tr_es.add_message("menu.host", "Crear partida")
 	tr_es.add_message("menu.join", "Unirse a partida")
@@ -55,6 +64,12 @@ func _register_translations() -> void:
 	tr_es.add_message("settings.language_select", "Idioma")
 	tr_es.add_message("hud.objective_pending", "Objetivo: Restaurar energía (%d/3 interruptores)")
 	tr_es.add_message("hud.objective_done", "Objetivo: ¡Energía restaurada! Regresa al patio exterior para escapar")
+	tr_es.add_message("hud.extraction_hold", "MANTÉNGANSE EN LA ZONA DE EXTRACCIÓN: %d s")
+	tr_es.add_message("hud.prompt_read_record", "[E] Escuchar registro")
+	tr_es.add_message("lore.facility", "ARCHIVO SECTOR B — 1989\nEl ala norte almacenaba muestras térmicas para la red eléctrica regional. Tras el cierre, el personal de mantenimiento siguió usando el sector como subestación auxiliar.")
+	tr_es.add_message("lore.blackout", "ORDEN DE MANTENIMIENTO — 02:13\nEl generador no falló solo: alguien puenteó el regulador desde dentro. Si vuelve a caer la carga, no reinicien el núcleo.")
+	tr_es.add_message("lore.entity", "NOTA DE INCIDENTE — REYES\nEl equipo de rescate respondió a una llamada desde el corredor B. La voz usó mi indicativo, aunque yo estaba en la sala de control.")
+	tr_es.add_message("lore.radio", "RADIO RECUPERADA — CANAL 4\nEstamos junto a la salida. Hay pasos al otro lado de la puerta. Central, si oye mi voz en el pasillo, no soy yo.")
 	tr_es.add_message("hud.prompt_door_open", "[E] Abrir puerta")
 	tr_es.add_message("hud.prompt_door_close", "[E] Cerrar puerta")
 	tr_es.add_message("hud.prompt_switch_on", "[E] Encender interruptor")
@@ -62,6 +77,7 @@ func _register_translations() -> void:
 	tr_es.add_message("hud.death", "ABATIDO - Esperando al equipo...")
 	tr_es.add_message("hud.victory", "MISIÓN COMPLETADA")
 	tr_es.add_message("hud.defeat", "SEÑAL PERDIDA - EQUIPO ABATIDO")
+	tr_es.add_message("hud.restart", "Reiniciar Partida")
 	tr_es.add_message("hud.waiting_host", "Esperando al Host...")
 	tr_es.add_message("dispatch.intro", "CENTRAL: Se reportó un apagón total en el Sector B. Entren a la instalación y restauren el interruptor del generador.")
 	tr_es.add_message("dispatch.complete", "CENTRAL: Bien hecho. Energía restaurada en el Sector B.")
@@ -69,6 +85,7 @@ func _register_translations() -> void:
 
 	# Inglés
 	var tr_en := Translation.new()
+	tr_en.locale = "en"
 	tr_en.add_message("menu.single_player", "Single Player")
 	tr_en.add_message("menu.host", "Host Game")
 	tr_en.add_message("menu.join", "Join Game")
@@ -112,6 +129,12 @@ func _register_translations() -> void:
 	tr_en.add_message("settings.language_select", "Language")
 	tr_en.add_message("hud.objective_pending", "Objective: Restore power (%d/3 breakers)")
 	tr_en.add_message("hud.objective_done", "Objective: Power restored! Return to courtyard to escape")
+	tr_en.add_message("hud.extraction_hold", "HOLD THE EXTRACTION ZONE: %d s")
+	tr_en.add_message("hud.prompt_read_record", "[E] Listen to record")
+	tr_en.add_message("lore.facility", "SECTOR B ARCHIVE — 1989\nThe north wing stored thermal samples for the regional power grid. After closure, maintenance kept using the sector as an auxiliary substation.")
+	tr_en.add_message("lore.blackout", "MAINTENANCE ORDER — 02:13\nThe generator did not fail on its own: someone bypassed the regulator from inside. If the load drops again, do not restart the core.")
+	tr_en.add_message("lore.entity", "INCIDENT NOTE — REYES\nThe rescue team answered a call from corridor B. The voice used my call sign, though I was in the control room.")
+	tr_en.add_message("lore.radio", "RECOVERED RADIO — CHANNEL 4\nWe are by the exit. There are footsteps on the other side of the door. Central, if you hear my voice in the hall, it is not me.")
 	tr_en.add_message("hud.prompt_door_open", "[E] Open door")
 	tr_en.add_message("hud.prompt_door_close", "[E] Close door")
 	tr_en.add_message("hud.prompt_switch_on", "[E] Turn on breaker")
@@ -119,6 +142,7 @@ func _register_translations() -> void:
 	tr_en.add_message("hud.death", "DOWNED - Waiting for team...")
 	tr_en.add_message("hud.victory", "MISSION COMPLETE")
 	tr_en.add_message("hud.defeat", "SIGNAL LOST - TEAM DOWNED")
+	tr_en.add_message("hud.restart", "Restart Match")
 	tr_en.add_message("hud.waiting_host", "Waiting for Host...")
 	tr_en.add_message("dispatch.intro", "CENTRAL: Total blackout reported in Sector B. Enter the facility and restore the generator breaker.")
 	tr_en.add_message("dispatch.complete", "CENTRAL: Good work. Power restored in Sector B.")
@@ -126,6 +150,7 @@ func _register_translations() -> void:
 
 	# Portugués
 	var tr_pt := Translation.new()
+	tr_pt.locale = "pt"
 	tr_pt.add_message("menu.single_player", "Um jogador")
 	tr_pt.add_message("menu.host", "Criar partida")
 	tr_pt.add_message("menu.join", "Entrar na partida")
@@ -169,6 +194,12 @@ func _register_translations() -> void:
 	tr_pt.add_message("settings.language_select", "Idioma")
 	tr_pt.add_message("hud.objective_pending", "Objetivo: Restaurar energia (%d/3 interruptores)")
 	tr_pt.add_message("hud.objective_done", "Objetivo: Energia restaurada! Volte ao pátio externo para escapar")
+	tr_pt.add_message("hud.extraction_hold", "PERMANEÇAM NA ZONA DE EXTRAÇÃO: %d s")
+	tr_pt.add_message("hud.prompt_read_record", "[E] Ouvir registro")
+	tr_pt.add_message("lore.facility", "ARQUIVO DO SETOR B — 1989\nA ala norte armazenava amostras térmicas para a rede elétrica regional. Após o fechamento, a manutenção continuou usando o setor como subestação auxiliar.")
+	tr_pt.add_message("lore.blackout", "ORDEM DE MANUTENÇÃO — 02:13\nO gerador não falhou sozinho: alguém desviou o regulador por dentro. Se a carga cair de novo, não reinicie o núcleo.")
+	tr_pt.add_message("lore.entity", "NOTA DE INCIDENTE — REYES\nA equipe de resgate respondeu a uma chamada do corredor B. A voz usou meu indicativo, embora eu estivesse na sala de controle.")
+	tr_pt.add_message("lore.radio", "RÁDIO RECUPERADO — CANAL 4\nEstamos perto da saída. Há passos do outro lado da porta. Central, se ouvir minha voz no corredor, não sou eu.")
 	tr_pt.add_message("hud.prompt_door_open", "[E] Abrir porta")
 	tr_pt.add_message("hud.prompt_door_close", "[E] Fechar porta")
 	tr_pt.add_message("hud.prompt_switch_on", "[E] Ligar interruptor")
@@ -176,6 +207,7 @@ func _register_translations() -> void:
 	tr_pt.add_message("hud.death", "ABATIDO - Aguardando a equipe...")
 	tr_pt.add_message("hud.victory", "MISSÃO CONCLUÍDA")
 	tr_pt.add_message("hud.defeat", "SINAL PERDIDO - EQUIPE ABATIDA")
+	tr_pt.add_message("hud.restart", "Reiniciar Partida")
 	tr_pt.add_message("hud.waiting_host", "Aguardando o Host...")
 	tr_pt.add_message("dispatch.intro", "CENTRAL: Reportado apagão total no Setor B. Entrem na instalação e restaurem o interruptor do gerador.")
 	tr_pt.add_message("dispatch.complete", "CENTRAL: Bom trabalho. Energia restaurada no Setor B.")
@@ -183,6 +215,7 @@ func _register_translations() -> void:
 
 	# Francés
 	var tr_fr := Translation.new()
+	tr_fr.locale = "fr"
 	tr_fr.add_message("menu.single_player", "Solo")
 	tr_fr.add_message("menu.host", "Créer une partie")
 	tr_fr.add_message("menu.join", "Rejoindre une partie")
@@ -226,6 +259,12 @@ func _register_translations() -> void:
 	tr_fr.add_message("settings.language_select", "Langue")
 	tr_fr.add_message("hud.objective_pending", "Objectif : Restaurer l'énergie (%d/3 disjoncteurs)")
 	tr_fr.add_message("hud.objective_done", "Objectif : Énergie restaurée ! Retournez au patio pour fuir")
+	tr_fr.add_message("hud.extraction_hold", "RESTEZ DANS LA ZONE D’EXTRACTION : %d s")
+	tr_fr.add_message("hud.prompt_read_record", "[E] Écouter l’enregistrement")
+	tr_fr.add_message("lore.facility", "ARCHIVES DU SECTEUR B — 1989\nL’aile nord stockait des échantillons thermiques pour le réseau régional. Après la fermeture, la maintenance a gardé le secteur comme sous-station auxiliaire.")
+	tr_fr.add_message("lore.blackout", "ORDRE DE MAINTENANCE — 02:13\nLe générateur n’est pas tombé en panne seul : quelqu’un a contourné le régulateur depuis l’intérieur. Si la charge retombe, ne redémarrez pas le noyau.")
+	tr_fr.add_message("lore.entity", "NOTE D’INCIDENT — REYES\nL’équipe de secours a répondu à un appel du couloir B. La voix a utilisé mon indicatif, alors que j’étais dans la salle de contrôle.")
+	tr_fr.add_message("lore.radio", "RADIO RÉCUPÉRÉE — CANAL 4\nNous sommes près de la sortie. Des pas résonnent derrière la porte. Centrale, si vous entendez ma voix dans le couloir, ce n’est pas moi.")
 	tr_fr.add_message("hud.prompt_door_open", "[E] Ouvrir la porte")
 	tr_fr.add_message("hud.prompt_door_close", "[E] Fermer la porte")
 	tr_fr.add_message("hud.prompt_switch_on", "[E] Activer le disjoncteur")
@@ -233,7 +272,8 @@ func _register_translations() -> void:
 	tr_fr.add_message("hud.death", "ABATTU - En attente de l'équipe...")
 	tr_fr.add_message("hud.victory", "MISSION ACCOMPLIE")
 	tr_fr.add_message("hud.defeat", "SIGNAL PERDU - ÉQUIPE ABATTUE")
+	tr_fr.add_message("hud.restart", "Redémarrer la partie")
 	tr_fr.add_message("hud.waiting_host", "En attente de l'Hôte...")
-	tr_fr.add_message("dispatch.intro", "CENTRAL : Apagón total signalé dans le Secteur B. Entrez dans l'installation et rétablissez le disjoncteur du générateur.")
+	tr_fr.add_message("dispatch.intro", "CENTRAL : Panne totale signalée dans le Secteur B. Entrez dans l'installation et rétablissez le disjoncteur du générateur.")
 	tr_fr.add_message("dispatch.complete", "CENTRAL : Bien joué. Énergie rétablie dans le Secteur B.")
 	ts.add_translation(tr_fr)

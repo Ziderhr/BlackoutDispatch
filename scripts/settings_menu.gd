@@ -10,17 +10,60 @@ extends Control
 @onready var back_btn: Button = $"Panel/VBoxContainer/ButtonContainer/BackButton"
 
 var _settings_manager
+var _applying_ui := false
 
 func _ready() -> void:
 	_settings_manager = get_node("/root/SettingsManager")
 	if _settings_manager:
 		_settings_manager.settings_changed.connect(_on_settings_changed)
+	var translations = get_node_or_null("/root/Translations")
+	if translations:
+		translations.language_changed.connect(_translate_ui)
+	_ensure_static_options()
+	_translate_ui()
+	_connect_slider_labels()
 	_populate_ui()
 	apply_btn.pressed.connect(_on_apply_pressed)
 	save_btn.pressed.connect(_on_save_pressed)
 	back_btn.pressed.connect(_on_back_pressed)
 
+func _ensure_static_options() -> void:
+	var res_opt: OptionButton = graphics_tab.get_node("ResolutionRow/ResolutionOption")
+	if res_opt.get_item_count() == 0:
+		res_opt.add_item("1280x720")
+		res_opt.add_item("1600x900")
+		res_opt.add_item("1920x1080")
+
+func _connect_slider_labels() -> void:
+	var bindings := [
+		[graphics_tab, "FOVRow/FOVSlider", "FOVRow/FOVValue", "%.0f"],
+		[graphics_tab, "BrightnessRow/BrightnessSlider", "BrightnessRow/BrightnessValue", "%.2f"],
+		[audio_tab, "MasterVolumeRow/MasterVolumeSlider", "MasterVolumeRow/MasterVolumeValue", "%.2f"],
+		[audio_tab, "SFXVolumeRow/SFXVolumeSlider", "SFXVolumeRow/SFXVolumeValue", "%.2f"],
+		[audio_tab, "AmbientVolumeRow/AmbientVolumeSlider", "AmbientVolumeRow/AmbientVolumeValue", "%.2f"],
+		[audio_tab, "VoiceVolumeRow/VoiceVolumeSlider", "VoiceVolumeRow/VoiceVolumeValue", "%.2f"],
+		[controls_tab, "MouseSensitivityRow/MouseSensitivitySlider", "MouseSensitivityRow/MouseSensitivityValue", "%.2f"],
+	]
+	for b in bindings:
+		var tab: Control = b[0]
+		var slider := tab.get_node_or_null(b[1]) as HSlider
+		var label := tab.get_node_or_null(b[2]) as Label
+		var fmt: String = b[3]
+		if slider and label:
+			slider.value_changed.connect(func(v: float) -> void: label.text = fmt % v)
+
+func _update_slider_labels() -> void:
+	graphics_tab.get_node("FOVRow/FOVValue").text = "%.0f" % graphics_tab.get_node("FOVRow/FOVSlider").value
+	graphics_tab.get_node("BrightnessRow/BrightnessValue").text = "%.2f" % graphics_tab.get_node("BrightnessRow/BrightnessSlider").value
+	audio_tab.get_node("MasterVolumeRow/MasterVolumeValue").text = "%.2f" % audio_tab.get_node("MasterVolumeRow/MasterVolumeSlider").value
+	audio_tab.get_node("SFXVolumeRow/SFXVolumeValue").text = "%.2f" % audio_tab.get_node("SFXVolumeRow/SFXVolumeSlider").value
+	audio_tab.get_node("AmbientVolumeRow/AmbientVolumeValue").text = "%.2f" % audio_tab.get_node("AmbientVolumeRow/AmbientVolumeSlider").value
+	audio_tab.get_node("VoiceVolumeRow/VoiceVolumeValue").text = "%.2f" % audio_tab.get_node("VoiceVolumeRow/VoiceVolumeSlider").value
+	controls_tab.get_node("MouseSensitivityRow/MouseSensitivityValue").text = "%.2f" % controls_tab.get_node("MouseSensitivityRow/MouseSensitivitySlider").value
+
 func _on_settings_changed() -> void:
+	if _applying_ui:
+		return
 	_populate_ui()
 
 func _populate_ui() -> void:
@@ -85,6 +128,7 @@ func _populate_ui() -> void:
 	var lang_idx := langs.find(_settings_manager.get_language())
 	if lang_idx >= 0:
 		lang_opt.selected = lang_idx
+	_update_slider_labels()
 
 func _on_apply_pressed() -> void:
 	_apply_current_ui()
@@ -102,13 +146,17 @@ func _on_back_pressed() -> void:
 func _apply_current_ui() -> void:
 	if not _settings_manager:
 		return
+	_applying_ui = true
 	# Graphics
-	_settings_manager.set_graphics_setting("window_mode", graphics_tab.get_node("WindowModeRow/WindowModeOption").selected)
-	_settings_manager.set_graphics_setting("resolution", graphics_tab.get_node("ResolutionRow/ResolutionOption").get_item_text(graphics_tab.get_node("ResolutionRow/ResolutionOption").selected))
+	_settings_manager.set_graphics_setting("window_mode", maxi(0, graphics_tab.get_node("WindowModeRow/WindowModeOption").selected))
+	var res_opt: OptionButton = graphics_tab.get_node("ResolutionRow/ResolutionOption")
+	if res_opt.selected >= 0 and res_opt.selected < res_opt.get_item_count():
+		_settings_manager.set_graphics_setting("resolution", res_opt.get_item_text(res_opt.selected))
 	_settings_manager.set_graphics_setting("vsync", graphics_tab.get_node("VSyncRow/VSyncCheck").button_pressed)
-	var fps_text: String = graphics_tab.get_node("FPSLimitRow/FPSLimitOption").get_item_text(graphics_tab.get_node("FPSLimitRow/FPSLimitOption").selected)
-	_settings_manager.set_graphics_setting("fps_limit", int(fps_text))
-	_settings_manager.set_graphics_setting("shadow_quality", graphics_tab.get_node("ShadowQualityRow/ShadowQualityOption").selected)
+	var fps_opt: OptionButton = graphics_tab.get_node("FPSLimitRow/FPSLimitOption")
+	if fps_opt.selected >= 0 and fps_opt.selected < fps_opt.get_item_count():
+		_settings_manager.set_graphics_setting("fps_limit", int(fps_opt.get_item_text(fps_opt.selected)))
+	_settings_manager.set_graphics_setting("shadow_quality", maxi(0, graphics_tab.get_node("ShadowQualityRow/ShadowQualityOption").selected))
 	_settings_manager.set_graphics_setting("fov", graphics_tab.get_node("FOVRow/FOVSlider").value)
 	_settings_manager.set_graphics_setting("brightness", graphics_tab.get_node("BrightnessRow/BrightnessSlider").value)
 
@@ -126,15 +174,21 @@ func _apply_current_ui() -> void:
 	# Language
 	var lang_opt: OptionButton = language_tab.get_node("LanguageRow/LanguageOption")
 	var langs := ["es", "en", "pt", "fr"]
-	if lang_opt.selected < langs.size():
+	if lang_opt.selected >= 0 and lang_opt.selected < langs.size():
 		_settings_manager.set_language(langs[lang_opt.selected])
+	_applying_ui = false
+	_populate_ui()
 
 func show_menu() -> void:
 	show()
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_populate_ui()
 
-func _translate_ui() -> void:
+func _translate_ui(_lang_code: String = "") -> void:
 	var tr := TranslationServer
+	var title_lbl := get_node_or_null("Panel/VBoxContainer/Title") as Label
+	if title_lbl:
+		title_lbl.text = tr.translate("settings.title").to_upper()
 	# Tab titles
 	tab_container.set_tab_title(0, tr.translate("settings.graphics"))
 	tab_container.set_tab_title(1, tr.translate("settings.audio"))
@@ -189,3 +243,5 @@ func _translate_ui() -> void:
 	lopt.add_item("English")
 	lopt.add_item("Português")
 	lopt.add_item("Français")
+	if not _applying_ui and _settings_manager:
+		_populate_ui()

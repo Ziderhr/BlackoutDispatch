@@ -3,6 +3,8 @@
 [ext_resource type="Script" uid="uid://dcog2fnv48amj" path="res://scripts/main.gd" id="1_o5qli"]
 [ext_resource type="PackedScene" path="res://scenes/level_greybox.tscn" id="2_level"]
 [ext_resource type="Script" uid="uid://c0ots8noe1sl8" path="res://scripts/game_manager.gd" id="3_gm"]
+[ext_resource type="Script" path="res://scripts/ambient_event_director.gd" id="8_ambient_events"]
+[ext_resource type="Script" path="res://scripts/pacing_director.gd" id="9_pacing"]
 [ext_resource type="PackedScene" path="res://scenes/entity.tscn" id="4_entity"]
 [ext_resource type="PackedScene" path="res://scenes/ui/main_menu.tscn" id="5_main_menu"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="6_pause_menu"]
@@ -12,10 +14,42 @@
 background_mode = 1
 background_color = Color(0.02745098, 0.03137255, 0.039215688, 1)
 volumetric_fog_enabled = true
-volumetric_fog_density = 0.04
+volumetric_fog_density = 0.025
+volumetric_fog_albedo = Color(0.35, 0.38, 0.44, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_building_entrance"]
+size = Vector3(10.8, 3, 7)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_floor"]
+noise_type = 3
+frequency = 0.045
+fractal_octaves = 4
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_floor_albedo"]
+width = 256
+height = 256
+seamless = true
+noise = SubResource("FastNoiseLite_floor")
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_floor_normal"]
+width = 256
+height = 256
+seamless = true
+as_normal_map = true
+bump_strength = 4.5
+noise = SubResource("FastNoiseLite_floor")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_floor"]
-albedo_color = Color(0.090196, 0.090196, 0.101961, 1)
+albedo_color = Color(0.11, 0.115, 0.125, 1)
+albedo_texture = SubResource("NoiseTexture2D_floor_albedo")
+metallic = 0.1
+roughness = 0.62
+normal_enabled = true
+normal_scale = 0.45
+normal_texture = SubResource("NoiseTexture2D_floor_normal")
+uv1_scale = Vector3(0.45, 0.45, 0.45)
+uv1_triplanar = true
+uv1_world_triplanar = true
 
 [node name="Main" type="Node3D" unique_id=859673951]
 script = ExtResource("1_o5qli")
@@ -41,7 +75,22 @@ script = ExtResource("3_gm")
 [node name="Entity" parent="." unique_id=648175948 instance=ExtResource("4_entity")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -6)
 
+[node name="AmbientEventDirector" type="Node3D" parent="."]
+script = ExtResource("8_ambient_events")
+
 [node name="LevelGreybox" parent="." unique_id=508082614 instance=ExtResource("2_level")]
+
+[node name="PacingDirector" type="Node" parent="."]
+script = ExtResource("9_pacing")
+
+[node name="BuildingEntrance" type="Area3D" parent="PacingDirector"]
+position = Vector3(0, 1.5, 1.1)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PacingDirector/BuildingEntrance"]
+shape = SubResource("BoxShape3D_building_entrance")
 
 [node name="MenuCamera" type="Camera3D" parent="." unique_id=1833175081]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 16)

@@ -93,6 +93,18 @@ func _apply_graphics() -> void:
 	if world_env and world_env.environment:
 		world_env.environment.adjustment_enabled = true
 		world_env.environment.adjustment_brightness = clamp(float(g["brightness"]), 0.6, 1.3)
+	_apply_shadow_quality(int(g["shadow_quality"]))
+
+func _apply_shadow_quality(quality: int) -> void:
+	# The positional atlas drives the flashlight and other spot/omni shadows;
+	# the directional atlas covers directional lights. The selected value is
+	# re-applied after loading user://settings.cfg on each launch.
+	var atlas_sizes := [1024, 2048, 4096]
+	var atlas_size: int = atlas_sizes[clampi(quality, 0, atlas_sizes.size() - 1)]
+	var root_viewport := get_tree().root
+	if root_viewport:
+		root_viewport.positional_shadow_atlas_size = atlas_size
+	RenderingServer.directional_shadow_atlas_set_size(atlas_size, true)
 
 func _apply_audio() -> void:
 	_update_audio_volumes()

@@ -3,10 +3,12 @@ extends CharacterBody3D
 const WALK_SPEED := 5.0
 const SPRINT_SPEED := 8.0
 const DEFAULT_MOUSE_SENSITIVITY := 0.002
+const MOUSE_SENSITIVITY_SLIDER_DEFAULT := 0.25
+const MOUSE_SENSITIVITY_SCALE := DEFAULT_MOUSE_SENSITIVITY / MOUSE_SENSITIVITY_SLIDER_DEFAULT
 const FALL_RESPAWN_Y := -5.0
 
-const SPAWN_PEER_1 := Vector3(-2.0, 1.5, 9.0)
-const SPAWN_PEER_2 := Vector3(2.0, 1.5, 9.0)
+const SPAWN_PEER_1 := Vector3(-2.0, 0.2, 9.0)
+const SPAWN_PEER_2 := Vector3(2.0, 0.2, 9.0)
 
 ## Stamina
 const MAX_STAMINA := 100.0
@@ -39,6 +41,8 @@ const DEATH_TEXT := "ABATIDO - Esperando al equipo..."
 @onready var stamina_bar: Control = $HUD/Root/StaminaBar
 @onready var stamina_fill: ColorRect = $HUD/Root/StaminaBar/Fill
 @onready var objective_label: Label = $HUD/Root/ObjectivePanel/Objective
+@onready var extraction_status_label: Label = $HUD/Root/ObjectivePanel/ExtractionStatus
+@onready var extraction_signal: AudioStreamPlayer = $HUD/Root/ExtractionSignal
 @onready var transmission_label: Label = $HUD/Root/ObjectivePanel/Transmission
 @onready var transmission_timer: Timer = $HUD/Root/ObjectivePanel/TransmissionTimer
 @onready var death_label: Label = $HUD/Root/DeathLabel
@@ -48,10 +52,15 @@ var stamina := MAX_STAMINA
 var _regeneration_delay := 0.0
 var _exhausted := false
 var _is_sprinting := false
+var _footstep_elapsed := 0.0
 var _bob_time := 0.0
 var _bob_weight := 0.0
 var _current_interactable: Interactable = null
 var is_alive := true
+var _objective_breakers := 0
+var _power_restored := false
+var _transmission_key := ""
+var _extraction_active := false
 
 var _mouse_sensitivity := DEFAULT_MOUSE_SENSITIVITY
 var _invert_y := false
@@ -61,8 +70,9 @@ var _fov := 75.0
 func _enter_tree() -> void:
 	var peer_id := name.to_int()
 	set_multiplayer_authority(peer_id)
-	if synchronizer:
-		synchronizer.set_multiplayer_authority(peer_id)
+	var sync := get_node_or_null("MultiplayerSynchronizer") as MultiplayerSynchronizer
+	if sync:
+		sync.set_multiplayer_authority(peer_id)
 
 func _ready() -> void:
 	velocity = Vector3.ZERO
@@ -72,6 +82,7 @@ func _ready() -> void:
 		mesh_instance.visible = false
 		position = SPAWN_PEER_1 if name.to_int() == 1 else SPAWN_PEER_2
 		camera.current = true
+		camera.make_current()
 		camera.fov = _fov
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	else:
@@ -81,25 +92,29 @@ func _ready() -> void:
 		transmission_timer.timeout.connect(_hide_transmission)
 		if death_label:
 			death_label.visible = false
-		objective_label.text = OBJECTIVE_PENDING
-		_show_transmission(DISPATCH_INTRO)
+		_refresh_localized_hud()
+		_show_transmission("dispatch.intro")
 	_update_hud()
 
 	# Connect to settings changes
 	var sm_node = get_node_or_null("/root/SettingsManager")
 	if sm_node:
 		sm_node.settings_changed.connect(_apply_settings)
+	var translations = get_node_or_null("/root/Translations")
+	if translations and not translations.language_changed.is_connected(_on_language_changed):
+		translations.language_changed.connect(_on_language_changed)
 
 func _apply_settings() -> void:
 	var sm_node = get_node_or_null("/root/SettingsManager")
 	if not sm_node:
 		return
-	_mouse_sensitivity = sm_node.get_controls_setting("mouse_sensitivity")
+	var raw_sens := float(sm_node.get_controls_setting("mouse_sensitivity"))
+	_mouse_sensitivity = clampf(raw_sens, 0.05, 1.0) * MOUSE_SENSITIVITY_SCALE
 	_invert_y = sm_node.get_controls_setting("invert_y")
 	_head_bob_enabled = sm_node.get_controls_setting("head_bob_enabled")
 	_fov = sm_node.get_graphics_setting("fov")
 	if camera:
-		camera.fov = deg_to_rad(_fov)
+		camera.fov = _fov
 
 ## Synced by the server: reachable on every peer copy of this player.
 @rpc("any_peer", "call_local", "reliable")
@@ -111,10 +126,16 @@ func set_alive(alive: bool) -> void:
 	_apply_alive_state(alive)
 
 func _apply_alive_state(alive: bool) -> void:
-	death_label.text = DEATH_TEXT
+	death_label.text = TranslationServer.translate("hud.death")
 	death_label.visible = not alive
 	if not alive:
 		_current_interactable = null
+		if crosshair:
+			crosshair.visible = false
+		if prompt_label:
+			prompt_label.text = ""
+		if stamina_bar:
+			stamina_bar.visible = false
 		if flashlight:
 			flashlight.visible = false
 		velocity = Vector3.ZERO
@@ -123,11 +144,52 @@ func _apply_alive_state(alive: bool) -> void:
 		stamina = MAX_STAMINA
 		_regeneration_delay = 0.0
 	else:
+		if crosshair:
+			crosshair.visible = true
+		if flashlight:
+			flashlight.visible = true
+		if head:
+			head.rotation.x = 0.0
 		position = SPAWN_PEER_1 if name.to_int() == 1 else SPAWN_PEER_2
 		velocity = Vector3.ZERO
+		_is_sprinting = false
+		_exhausted = false
+		stamina = MAX_STAMINA
+		_regeneration_delay = 0.0
+		if is_multiplayer_authority():
+			_refresh_localized_hud()
+
+func set_game_over_ui(active: bool) -> void:
+	if not is_multiplayer_authority():
+		return
+	if active:
+		if death_label:
+			death_label.visible = false
+		if crosshair:
+			crosshair.visible = false
+		if prompt_label:
+			prompt_label.text = ""
+		if stamina_bar:
+			stamina_bar.visible = false
+	else:
+		if crosshair:
+			crosshair.visible = is_alive
+		if death_label:
+			death_label.visible = not is_alive
+
+func _is_ui_blocking_gameplay() -> bool:
+	if get_tree().paused:
+		return true
+	var ui := get_node_or_null("/root/Main/UI")
+	if ui:
+		for child_name in ["MainMenu", "PauseMenu", "SettingsMenu", "GameOverOverlay"]:
+			var ctrl := ui.get_node_or_null(child_name) as Control
+			if ctrl and ctrl.visible:
+				return true
+	return false
 
 func _input(event: InputEvent) -> void:
-	if not is_multiplayer_authority() or not is_alive:
+	if not is_multiplayer_authority() or not is_alive or _is_ui_blocking_gameplay():
 		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var sens := _mouse_sensitivity
@@ -135,27 +197,34 @@ func _input(event: InputEvent) -> void:
 		rotate_y(-event.relative.x * sens)
 		head.rotate_x(-event.relative.y * sens * invert)
 		head.rotation.x = clamp(head.rotation.x, deg_to_rad(-85.0), deg_to_rad(85.0))
-	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not is_multiplayer_authority() or not is_alive:
+	if not is_multiplayer_authority() or not is_alive or _is_ui_blocking_gameplay():
 		return
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+			get_viewport().set_input_as_handled()
+			return
 	if event.is_action_pressed("toggle_flashlight"):
 		flashlight.visible = not flashlight.visible
 	if event.is_action_pressed("interact"):
 		_try_interact()
-	if event.is_action_pressed("ui_cancel"):
-		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		else:
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _physics_process(delta: float) -> void:
 	if not is_multiplayer_authority():
 		return
 	if not is_alive:
+		_update_hud()
+		return
+	if _is_ui_blocking_gameplay():
+		if not is_on_floor():
+			velocity += get_gravity() * delta
+		velocity.x = 0.0
+		velocity.z = 0.0
+		_is_sprinting = false
+		move_and_slide()
+		_update_head_bob(delta, false)
 		_update_hud()
 		return
 
@@ -192,6 +261,7 @@ func _physics_process(delta: float) -> void:
 		velocity.z = move_toward(velocity.z, 0, current_speed)
 
 	move_and_slide()
+	_emit_movement_noise(delta, has_input)
 
 	_update_head_bob(delta, has_input)
 	_update_interaction()
@@ -200,6 +270,21 @@ func _physics_process(delta: float) -> void:
 	if position.y < FALL_RESPAWN_Y:
 		velocity = Vector3.ZERO
 		position = SPAWN_PEER_1 if name.to_int() == 1 else SPAWN_PEER_2
+
+func _emit_movement_noise(delta: float, has_input: bool) -> void:
+	if not has_input or not is_on_floor():
+		_footstep_elapsed = 0.0
+		return
+	_footstep_elapsed += delta
+	var interval := 0.34 if _is_sprinting else 0.58
+	if _footstep_elapsed < interval:
+		return
+	_footstep_elapsed = 0.0
+	var noise_system := get_node_or_null("/root/NoiseSystem")
+	if noise_system and noise_system.has_method("emit_noise"):
+		var radius := 10.0 if _is_sprinting else 4.4
+		var loudness := 1.0 if _is_sprinting else 0.42
+		noise_system.emit_noise(name.to_int(), global_position, radius, loudness)
 
 func _update_head_bob(delta: float, has_input: bool) -> void:
 	if not _head_bob_enabled:
@@ -228,8 +313,11 @@ func _update_interaction() -> void:
 func _try_interact() -> void:
 	if _current_interactable == null:
 		return
+	var peer := multiplayer.multiplayer_peer
+	if peer != null and not (peer is OfflineMultiplayerPeer) and peer.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
+		return
 	var peer_id := name.to_int()
-	if multiplayer.is_server():
+	if peer == null or peer is OfflineMultiplayerPeer or multiplayer.is_server():
 		_current_interactable.request_interact(peer_id)
 	else:
 		_current_interactable.request_interact.rpc_id(1, peer_id)
@@ -245,13 +333,49 @@ func _update_hud() -> void:
 	stamina_bar.visible = stamina_ratio < 0.999
 	stamina_fill.offset_right = 120.0 * stamina_ratio
 
-func set_objective_text(text: String) -> void:
-	objective_label.text = text
+func set_objective_state(breakers_on: int, power_restored: bool) -> void:
+	_objective_breakers = breakers_on
+	_power_restored = power_restored
+	_refresh_localized_hud()
 
-func _show_transmission(text: String) -> void:
-	transmission_label.text = text
+func set_extraction_countdown(seconds_remaining: int, active: bool) -> void:
+	if not is_multiplayer_authority() or extraction_status_label == null:
+		return
+	if active and not _extraction_active and extraction_signal:
+		extraction_signal.pitch_scale = 1.0
+		extraction_signal.play()
+	_extraction_active = active
+	extraction_status_label.visible = active
+	if active:
+		extraction_status_label.text = TranslationServer.translate("hud.extraction_hold") % [seconds_remaining]
+
+func play_extraction_success() -> void:
+	if not is_multiplayer_authority() or extraction_signal == null:
+		return
+	_extraction_active = false
+	extraction_signal.pitch_scale = 1.22
+	extraction_signal.play()
+
+func _show_transmission(message_key: String) -> void:
+	_transmission_key = message_key
+	transmission_label.text = TranslationServer.translate(message_key)
 	transmission_label.visible = true
 	transmission_timer.start()
+
+func _on_language_changed(_lang_code: String) -> void:
+	_refresh_localized_hud()
+	_update_hud()
+
+func _refresh_localized_hud() -> void:
+	if objective_label:
+		if _power_restored:
+			objective_label.text = TranslationServer.translate("hud.objective_done")
+		else:
+			objective_label.text = TranslationServer.translate("hud.objective_pending") % [_objective_breakers]
+	if death_label:
+		death_label.text = TranslationServer.translate("hud.death")
+	if transmission_label and transmission_label.visible and not _transmission_key.is_empty():
+		transmission_label.text = TranslationServer.translate(_transmission_key)
 
 func _hide_transmission() -> void:
 	transmission_label.visible = false

@@ -4,16 +4,41 @@
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape_ent"]
 radius = 0.35
-height = 2.2
+height = 2.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_body"]
-albedo_color = Color(0.05, 0.05, 0.06, 1)
-roughness = 0.9
+albedo_color = Color(0.018, 0.018, 0.022, 1)
+metallic = 0.08
+roughness = 0.88
 
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_ent"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_limbs"]
+albedo_color = Color(0.015, 0.015, 0.018, 1)
+metallic = 0.06
+roughness = 0.94
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_torso"]
 material = SubResource("StandardMaterial3D_body")
-radius = 0.35
-height = 2.2
+radius = 0.21
+height = 0.96
+
+[sub_resource type="BoxMesh" id="BoxMesh_shoulders"]
+material = SubResource("StandardMaterial3D_body")
+size = Vector3(0.58, 0.14, 0.22)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_head"]
+material = SubResource("StandardMaterial3D_body")
+radius = 0.14
+height = 0.38
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_arm"]
+material = SubResource("StandardMaterial3D_limbs")
+radius = 0.055
+height = 0.96
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_leg"]
+material = SubResource("StandardMaterial3D_limbs")
+radius = 0.075
+height = 0.92
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_eye"]
 albedo_color = Color(1, 0, 0, 1)
@@ -23,34 +48,79 @@ emission_energy_multiplier = 6.0
 
 [sub_resource type="BoxMesh" id="BoxMesh_eye"]
 material = SubResource("StandardMaterial3D_eye")
-size = Vector3(0.1, 0.1, 0.1)
+size = Vector3(0.075, 0.032, 0.08)
+
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_entity"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 2
+properties/1/path = NodePath(".:rotation")
+properties/1/spawn = true
+properties/1/replication_mode = 1
+properties/2/path = NodePath(".:velocity")
+properties/2/spawn = true
+properties/2/replication_mode = 1
+properties/3/path = NodePath(".:_state")
+properties/3/spawn = true
+properties/3/replication_mode = 1
 
 [node name="Entity" type="CharacterBody3D" unique_id=58552437]
 script = ExtResource("1_entity")
 
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="." unique_id=1552400021]
+path_max_distance = 1.5
+target_desired_distance = 0.55
+radius = 0.35
+height = 1.9
+
 [node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=1799214835]
+replication_config = SubResource("SceneReplicationConfig_entity")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=456117670]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
 shape = SubResource("CapsuleShape_ent")
 
 [node name="Body" type="MeshInstance3D" parent="." unique_id=110194586]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
-mesh = SubResource("CapsuleMesh_ent")
+transform = Transform3D(1, 0, 0, 0, 0.992546, 0.121869, 0, -0.121869, 0.992546, 0, 1.18, -0.02)
+mesh = SubResource("CapsuleMesh_torso")
 
-[node name="Eyes" type="Node3D" parent="." unique_id=2004061568]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 0)
+[node name="Shoulders" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.32, 0)
+mesh = SubResource("BoxMesh_shoulders")
 
-[node name="LeftEye" type="MeshInstance3D" parent="Eyes" unique_id=317653608]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, 0, 0)
+[node name="HeadMesh" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 0.978148, 0.207912, 0, -0.207912, 0.978148, 0, 0.54, -0.07)
+mesh = SubResource("CapsuleMesh_head")
+
+[node name="Eyes" type="Node3D" parent="Body/HeadMesh" unique_id=2004061568]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, -0.145)
+
+[node name="LeftEye" type="MeshInstance3D" parent="Body/HeadMesh/Eyes" unique_id=317653608]
+transform = Transform3D(0.984808, -0.173648, 0, 0.173648, 0.984808, 0, 0, 0, 1, -0.052, 0, 0)
 mesh = SubResource("BoxMesh_eye")
 
-[node name="RightEye" type="MeshInstance3D" parent="Eyes" unique_id=1440361769]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 0, 0)
+[node name="RightEye" type="MeshInstance3D" parent="Body/HeadMesh/Eyes" unique_id=1440361769]
+transform = Transform3D(0.984808, 0.173648, 0, -0.173648, 0.984808, 0, 0, 0, 1, 0.052, 0, 0)
 mesh = SubResource("BoxMesh_eye")
+
+[node name="LeftArm" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(0.990268, 0.139173, 0, -0.139173, 0.990268, 0, 0, 0, 1, -0.29, -0.16, -0.03)
+mesh = SubResource("CapsuleMesh_arm")
+
+[node name="RightArm" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(0.990268, -0.139173, 0, 0.139173, 0.990268, 0, 0, 0, 1, 0.29, -0.16, -0.03)
+mesh = SubResource("CapsuleMesh_arm")
+
+[node name="LeftLeg" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, 0.46, 0)
+mesh = SubResource("CapsuleMesh_leg")
+
+[node name="RightLeg" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 0.46, 0)
+mesh = SubResource("CapsuleMesh_leg")
 
 [node name="Light" type="OmniLight3D" parent="." unique_id=350574411]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, -0.32)
 light_color = Color(1, 0.1, 0, 1)
 light_energy = 0.8
 omni_range = 4.5

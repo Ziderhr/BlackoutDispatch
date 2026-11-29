@@ -1,15 +1,43 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/door.gd" id="1_door"]
+[ext_resource type="AudioStream" path="res://assets/audio/metal_impact.wav" id="2_metal"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_door"]
-albedo_color = Color(0.129412, 0.133333, 0.141176, 1)
-metallic = 0.35
-roughness = 0.55
+albedo_color = Color(0.145, 0.15, 0.16, 1)
+metallic = 0.45
+roughness = 0.52
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_trim"]
+albedo_color = Color(0.08, 0.085, 0.095, 1)
+metallic = 0.65
+roughness = 0.45
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_handle"]
+albedo_color = Color(0.55, 0.52, 0.46, 1)
+metallic = 0.85
+roughness = 0.35
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_window"]
+albedo_color = Color(0.03, 0.04, 0.05, 0.85)
+metallic = 0.2
+roughness = 0.15
 
 [sub_resource type="BoxMesh" id="BoxMesh_door"]
 material = SubResource("StandardMaterial3D_door")
 size = Vector3(1, 2.2, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_brace"]
+material = SubResource("StandardMaterial3D_trim")
+size = Vector3(0.96, 0.09, 0.105)
+
+[sub_resource type="BoxMesh" id="BoxMesh_handle"]
+material = SubResource("StandardMaterial3D_handle")
+size = Vector3(0.14, 0.035, 0.15)
+
+[sub_resource type="BoxMesh" id="BoxMesh_window"]
+material = SubResource("StandardMaterial3D_window")
+size = Vector3(0.28, 0.34, 0.095)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_door"]
 size = Vector3(1, 2.2, 0.08)
@@ -17,6 +45,7 @@ size = Vector3(1, 2.2, 0.08)
 [node name="Door" type="StaticBody3D"]
 collision_layer = 1
 collision_mask = 1
+groups = ["doors"]
 script = ExtResource("1_door")
 
 [node name="Hinge" type="Node3D" parent="."]
@@ -26,6 +55,31 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0, 0)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.1, 0)
 mesh = SubResource("BoxMesh_door")
 
-[node name="Collision" type="CollisionShape3D" parent="Hinge"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.1, 0)
+[node name="BraceTop" type="MeshInstance3D" parent="Hinge/Panel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.98, 0)
+mesh = SubResource("BoxMesh_brace")
+
+[node name="BraceMid" type="MeshInstance3D" parent="Hinge/Panel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.08, 0)
+mesh = SubResource("BoxMesh_brace")
+
+[node name="BraceBottom" type="MeshInstance3D" parent="Hinge/Panel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.0, 0)
+mesh = SubResource("BoxMesh_brace")
+
+[node name="Handle" type="MeshInstance3D" parent="Hinge/Panel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, -0.05, 0)
+mesh = SubResource("BoxMesh_handle")
+
+[node name="ViewportWindow" type="MeshInstance3D" parent="Hinge/Panel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+mesh = SubResource("BoxMesh_window")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
 shape = SubResource("BoxShape3D_door")
+
+[node name="DoorSound" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("2_metal")
+volume_db = -14.0
+max_distance = 18.0

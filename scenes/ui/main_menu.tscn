@@ -35,6 +35,8 @@ script = ExtResource("1_menu")
 
 [node name="Vignette" type="ColorRect" parent="."]
 anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 color = Color(0, 0, 0, 0.35)
 mouse_filter = 0
 
@@ -135,18 +137,20 @@ anchor_top = 0.5
 anchor_bottom = 0.5
 offset_left = -220.0
 offset_right = 220.0
-offset_top = -150.0
-offset_bottom = 150.0
+offset_top = -185.0
+offset_bottom = 185.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_join_panel")
 visible = false
 
 [node name="JoinVBox" type="VBoxContainer" parent="MenuContainer/JoinPanel"]
 anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 offset_left = 20.0
 offset_right = -20.0
 offset_top = 20.0
 offset_bottom = -20.0
-custom_constants/v_separation = 16
+custom_constants/v_separation = 14
 
 [node name="JoinTitle" type="Label" parent="MenuContainer/JoinPanel/JoinVBox"]
 theme_override_font_sizes/font_size = 24
