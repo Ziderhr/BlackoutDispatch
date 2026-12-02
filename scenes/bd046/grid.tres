@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CampaignChapterDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/chapter_definition.gd" id="1_definition"]
+[ext_resource type="PackedScene" path="res://scenes/bd046/grid.tscn" id="2_scene"]
+
+[resource]
+script = ExtResource("1_definition")
+id = "grid_bd046"
+scene = ExtResource("2_scene")
+initial_open_doors = Array[String](["entrance", "hub_reception", "transformers_west", "transformers_east", "hub_control", "generator_door"])
+checkpoints = Dictionary[String, Vector3]({"entry": Vector3(0, 0.2, -24), "reception": Vector3(0, 0.2, -18), "calibrated": Vector3(20.5, 0.2, -7.6), "powered": Vector3(0, 0.2, 0.15)})

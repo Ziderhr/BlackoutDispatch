@@ -1,0 +1,152 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="floor"]
+albedo_color = Color(0.2, 0.23, 0.24, 1)
+roughness = 0.87
+
+[sub_resource type="StandardMaterial3D" id="structure"]
+albedo_color = Color(0.32, 0.36, 0.37, 1)
+roughness = 0.87
+
+[sub_resource type="StandardMaterial3D" id="ceiling"]
+albedo_color = Color(0.24, 0.26, 0.27, 1)
+roughness = 0.87
+
+[sub_resource type="BoxMesh" id="mesh_1"]
+material = SubResource("floor")
+size = Vector3(15.4, 0.24, 2.8)
+
+[sub_resource type="BoxShape3D" id="shape_1"]
+size = Vector3(15.4, 0.24, 2.8)
+
+[sub_resource type="BoxMesh" id="mesh_2"]
+material = SubResource("ceiling")
+size = Vector3(15.4, 0.22, 2.8)
+
+[sub_resource type="BoxShape3D" id="shape_2"]
+size = Vector3(15.4, 0.22, 2.8)
+
+[sub_resource type="BoxMesh" id="mesh_3"]
+material = SubResource("floor")
+size = Vector3(2.8, 0.24, 7.6)
+
+[sub_resource type="BoxShape3D" id="shape_3"]
+size = Vector3(2.8, 0.24, 7.6)
+
+[sub_resource type="BoxMesh" id="mesh_4"]
+material = SubResource("ceiling")
+size = Vector3(2.8, 0.22, 7.6)
+
+[sub_resource type="BoxShape3D" id="shape_4"]
+size = Vector3(2.8, 0.22, 7.6)
+
+[sub_resource type="BoxMesh" id="mesh_5"]
+material = SubResource("structure")
+size = Vector3(15.7, 3.6, 0.3)
+
+[sub_resource type="BoxShape3D" id="shape_5"]
+size = Vector3(15.7, 3.6, 0.3)
+
+[sub_resource type="BoxMesh" id="mesh_6"]
+material = SubResource("structure")
+size = Vector3(12.6, 3.6, 0.3)
+
+[sub_resource type="BoxShape3D" id="shape_6"]
+size = Vector3(12.6, 3.6, 0.3)
+
+[sub_resource type="BoxMesh" id="mesh_7"]
+material = SubResource("structure")
+size = Vector3(0.3, 3.6, 7.6)
+
+[sub_resource type="BoxShape3D" id="shape_7"]
+size = Vector3(0.3, 3.6, 7.6)
+
+[sub_resource type="BoxMesh" id="mesh_8"]
+material = SubResource("structure")
+size = Vector3(0.3, 3.6, 10.4)
+
+[sub_resource type="BoxShape3D" id="shape_8"]
+size = Vector3(0.3, 3.6, 10.4)
+
+[node name="Z5NE" type="Node3D"]
+position = Vector3(6, 0, -11)
+
+[node name="Collision" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="Visuals" type="Node3D" parent="."]
+
+[node name="Anchors" type="Node3D" parent="."]
+
+[node name="FloorEastWest" type="CollisionShape3D" parent="Collision"]
+position = Vector3(7.7, -0.12, -9)
+shape = SubResource("shape_1")
+
+[node name="FloorEastWest" type="MeshInstance3D" parent="Visuals"]
+position = Vector3(7.7, -0.12, -9)
+mesh = SubResource("mesh_1")
+
+[node name="CeilingEastWest" type="CollisionShape3D" parent="Collision"]
+position = Vector3(7.7, 3.71, -9)
+shape = SubResource("shape_2")
+
+[node name="CeilingEastWest" type="MeshInstance3D" parent="Visuals"]
+position = Vector3(7.7, 3.71, -9)
+mesh = SubResource("mesh_2")
+
+[node name="FloorNorthSouth" type="CollisionShape3D" parent="Collision"]
+position = Vector3(14, -0.12, -3.8)
+shape = SubResource("shape_3")
+
+[node name="FloorNorthSouth" type="MeshInstance3D" parent="Visuals"]
+position = Vector3(14, -0.12, -3.8)
+mesh = SubResource("mesh_3")
+
+[node name="CeilingNorthSouth" type="CollisionShape3D" parent="Collision"]
+position = Vector3(14, 3.71, -3.8)
+shape = SubResource("shape_4")
+
+[node name="CeilingNorthSouth" type="MeshInstance3D" parent="Visuals"]
+position = Vector3(14, 3.71, -3.8)
+mesh = SubResource("mesh_4")
+
+[node name="NorthEnd" type="CollisionShape3D" parent="Collision"]
+position = Vector3(7.85, 1.8, -10.55)
+shape = SubResource("shape_5")
+
+[node name="NorthEnd" type="MeshInstance3D" parent="Visuals"]
+position = Vector3(7.85, 1.8, -10.55)
+mesh = SubResource("mesh_5")
+
+[node name="InsideSouthEnd" type="CollisionShape3D" parent="Collision"]
+position = Vector3(6.3, 1.8, -7.45)
+shape = SubResource("shape_6")
+
+[node name="InsideSouthEnd" type="MeshInstance3D" parent="Visuals"]
+position = Vector3(6.3, 1.8, -7.45)
+mesh = SubResource("mesh_6")
+
+[node name="InsideWestEnd" type="CollisionShape3D" parent="Collision"]
+position = Vector3(12.45, 1.8, -3.8)
+shape = SubResource("shape_7")
+
+[node name="InsideWestEnd" type="MeshInstance3D" parent="Visuals"]
+position = Vector3(12.45, 1.8, -3.8)
+mesh = SubResource("mesh_7")
+
+[node name="EastEnd" type="CollisionShape3D" parent="Collision"]
+position = Vector3(15.55, 1.8, -5.2)
+shape = SubResource("shape_8")
+
+[node name="EastEnd" type="MeshInstance3D" parent="Visuals"]
+position = Vector3(15.55, 1.8, -5.2)
+mesh = SubResource("mesh_8")
+
+[node name="Z0Threshold" type="Marker3D" parent="Anchors"]
+position = Vector3(0, 0, -9)
+
+[node name="Z3Threshold" type="Marker3D" parent="Anchors"]
+position = Vector3(14, 0, 0)
+
+[node name="Elbow" type="Marker3D" parent="Anchors"]
+position = Vector3(14, 0, -9)

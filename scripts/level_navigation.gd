@@ -32,8 +32,13 @@ func _ready() -> void:
 	# Keep each walkable room/corridor as a region. Godot connects their exact
 	# shared edges through the navigation map, which also makes door thresholds
 	# explicit and easy to extend as the level grows.
-	set_navigation_mesh(null)
 	NavigationServer3D.map_set_edge_connection_margin(get_navigation_map(), 0.15)
+	if navigation_mesh:
+		# The modular grid welds authoring vertices on a 1 mm grid.
+		NavigationServer3D.map_set_merge_rasterizer_cell_scale(get_navigation_map(), 0.002)
+		return
+	NavigationServer3D.map_set_merge_rasterizer_cell_scale(get_navigation_map(),
+		float(ProjectSettings.get_setting("navigation/3d/merge_rasterizer_cell_scale")))
 	var rects: Array = WALKABLE_RECTS if layout_rects.is_empty() else layout_rects
 	for i in rects.size():
 		var value: Variant = rects[i]

@@ -1,10 +1,12 @@
 extends "res://scripts/vertical_slice/terminal.gd"
 
+var calibration_key := "depth.b02_calibrate"
+
 @onready var mission := get_tree().get_first_node_in_group("campaign_chapters").get_node("GameManager")
 
 func get_interaction_text() -> String:
 	if _route_is_live() and not _is_on and mission.aux_channel != 2:
-		return TranslationServer.translate("depth.b02_calibrate")
+		return TranslationServer.translate(calibration_key)
 	return super.get_interaction_text()
 
 func request_interact(peer_id: int) -> void:

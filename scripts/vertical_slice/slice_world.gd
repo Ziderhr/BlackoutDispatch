@@ -45,6 +45,11 @@ func _enter_tree() -> void:
 	super._enter_tree()
 	var level := $LevelGreybox
 	var geometry := level.get_node("Geometry")
+	_prepare_geometry(level, geometry)
+	_configure_relay($Entity)
+	_build_slice(level, geometry)
+
+func _prepare_geometry(level: Node3D, geometry: Node3D) -> void:
 	# Keep existing anchors, mission endpoints and the adjacent office/patio.
 	# Dimensions are to collider faces, in meters.
 	_wall_x(geometry, "ReceptionSouthWest", -6.30, -1.00)
@@ -91,8 +96,6 @@ func _enter_tree() -> void:
 	_resize_leaf(level.get_node("MainEntranceDoor"), 2.0)
 	_resize_leaf(level.get_node("GeneratorDoor"), 1.5)
 	level.get_node("NavigationRegion3D").layout_rects.assign(WALKABLE)
-	_configure_relay($Entity)
-	_build_slice(level, geometry)
 
 func _ready() -> void:
 	super._ready()
@@ -147,7 +150,7 @@ func _on_power_updated(update: Dictionary) -> void:
 	_audio_director.on_resonance()
 	speak("slice.return_voice", voice_for("return_voice"))
 
-func _build_slice(level: Node3D, geometry: Node3D) -> void:
+func _configure_slice_runtime(level: Node3D) -> void:
 	$GameManager.set_script(SLICE_MISSION)
 	$GameManager.max_breakers = 2
 	$PacingDirector.use_power_updates = true
@@ -171,7 +174,6 @@ func _build_slice(level: Node3D, geometry: Node3D) -> void:
 	level.get_node("IncidentRecord").voice_id = "corridor"
 	level.get_node("IncidentRecord").message_key = "slice.corridor_voice"
 	level.get_node("IncidentRecord").persistent_id = "corridor"
-	level.get_node("IncidentRecord").position = Vector3(7.5, 0, -12.75)
 	level.get_node("GeneratorRecord").voice_id = "substation"
 	level.get_node("GeneratorRecord").message_key = "slice.substation_voice"
 	level.get_node("GeneratorRecord").persistent_id = "substation"
@@ -179,6 +181,9 @@ func _build_slice(level: Node3D, geometry: Node3D) -> void:
 	level.get_node("RadioRecord").message_key = "slice.monitor_voice"
 	level.get_node("RadioRecord").persistent_id = "monitor"
 
+func _build_slice(level: Node3D, geometry: Node3D) -> void:
+	_configure_slice_runtime(level)
+	level.get_node("IncidentRecord").position = Vector3(7.5, 0, -12.75)
 	# The eastern end of the B corridor becomes an independent extraction branch.
 	var east := geometry.get_node("CorridorBEast") as CSGBox3D
 	var material := east.material

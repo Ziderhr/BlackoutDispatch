@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/bd046/modules/z0.tscn" id="3_z0"]
+[ext_resource type="PackedScene" path="res://scenes/bd046/modules/z1.tscn" id="4_z1"]
+[ext_resource type="PackedScene" path="res://scenes/bd046/modules/z2.tscn" id="5_z2"]
+[ext_resource type="PackedScene" path="res://scenes/bd046/modules/z3.tscn" id="6_z3"]
+[ext_resource type="PackedScene" path="res://scenes/bd046/modules/z5ne.tscn" id="7_tunnel"]
+[ext_resource type="PackedScene" path="res://scenes/bd046/modules/z0z1.tscn" id="8_z0z1"]
+[ext_resource type="PackedScene" path="res://scenes/bd046/modules/z2z1.tscn" id="9_z2z1"]
+[ext_resource type="PackedScene" path="res://scenes/bd046/modules/z1z3.tscn" id="10_z1z3"]
+[ext_resource type="PackedScene" path="res://scenes/bd046/modules/z2shortcut.tscn" id="11_shortcut"]
+
+[node name="SpatialModules" type="Node3D"]
+
+[node name="Z0" parent="." instance=ExtResource("3_z0")]
+
+[node name="Z1" parent="." instance=ExtResource("4_z1")]
+
+[node name="Z2" parent="." instance=ExtResource("5_z2")]
+
+[node name="Z3" parent="." instance=ExtResource("6_z3")]
+
+[node name="Z5NE" parent="." instance=ExtResource("7_tunnel")]
+
+[node name="Z0Z1" parent="." instance=ExtResource("8_z0z1")]
+
+[node name="Z2Z1" parent="." instance=ExtResource("9_z2z1")]
+
+[node name="Z1Z3" parent="." instance=ExtResource("10_z1z3")]
+
+[node name="Z2Shortcut" parent="." instance=ExtResource("11_shortcut")]

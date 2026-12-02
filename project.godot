@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="BlackoutDispatch"
-run/main_scene="res://scenes/depth_slice/depth.tscn"
+run/main_scene="res://scenes/bd046/grid.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
 
@@ -23,6 +23,7 @@ NoiseSystem="*res://scripts/noise_system.gd"
 Campaign="*res://scripts/campaign/campaign.gd"
 SliceCampaign="*res://scenes/vertical_slice/campaign_service.tscn"
 DepthCampaign="*res://scenes/depth_slice/campaign_service.tscn"
+GridCampaign="*res://scenes/bd046/campaign_service.tscn"
 
 [display]
 

@@ -153,3 +153,11 @@ partida humana. Las 38 comprobaciones reportaron cero fallos de aserción.
 Se reprodujo la fuga de recursos al finalizar el host ENet histórico.
 [Informe](BD-044-REVISION.md) · [Contratos de arte](BD-044-INTEGRACION-ARTE.md) ·
 [Ficha humana](BD-044-EVALUACION-HUMANA.md) · [Relevo a BD-045.2](BD-045.2-HANDOFF.md)
+
+## BD-046 · Geometría de The Grid
+
+`vertical-slice/bd-046` desarrolla un candidato independiente desde `fec65ce`
+con la planta BD-040, recepción, Hub, Transformadores, Oficina de Control y el
+túnel Z5-NE por ambos extremos. La extracción pasa al Hub. Las escenas modulares
+separan colisión, anclajes y visuales para la integración audiovisual posterior.
+[Geometría, contratos y pruebas](BD-046.md).

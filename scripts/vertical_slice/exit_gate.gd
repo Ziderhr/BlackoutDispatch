@@ -1,13 +1,14 @@
 extends Door
 
 var unlocked := false
+var locked_key := "slice.gate_locked"
 
 func allows_opening() -> bool:
 	return unlocked
 
 func get_interaction_text() -> String:
 	if not unlocked:
-		return TranslationServer.translate("slice.gate_locked")
+		return TranslationServer.translate(locked_key)
 	return super.get_interaction_text()
 
 func request_interact(peer_id: int) -> void:

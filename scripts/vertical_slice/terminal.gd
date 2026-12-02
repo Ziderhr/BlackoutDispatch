@@ -3,6 +3,7 @@ extends LightSwitch
 
 @export var needs_route := false
 @export var route_path: NodePath
+var action_key := "slice.b01_action"
 var staged := false
 var _stage_indicator: MeshInstance3D
 var _confirm_indicator: MeshInstance3D
@@ -34,7 +35,7 @@ func _update_feedback(play_sound: bool) -> void:
 		_confirm_indicator.visible = _is_on
 
 func get_interaction_text() -> String:
-	var key := "slice.b01_action"
+	var key := action_key
 	if _is_on:
 		key = "slice.b02_done" if needs_route else "slice.b01_done"
 	elif needs_route:

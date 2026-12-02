@@ -93,8 +93,8 @@ func remember_record(world: Node, id: String) -> void:
 	if not _snapshot.records.has(key):
 		_snapshot.records.append(key)
 
-func reach_checkpoint(world: Node, id: String) -> void:
-	if world != _world or _transitioning or _snapshot.checkpoint == id:
+func reach_checkpoint(world: Node, id: String, refresh := false) -> void:
+	if world != _world or _transitioning or (_snapshot.checkpoint == id and not refresh):
 		return
 	if not _catalog[_snapshot.chapter].checkpoints.has(id):
 		return

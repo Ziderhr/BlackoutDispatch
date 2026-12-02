@@ -42,6 +42,7 @@ var _dispatch_timer: Timer
 var _dispatch_tween: Tween
 var _radio_gain := 0.0
 var _loop_start_usec := 0
+var reverb_zones := REVERB_ZONES
 var _listener_zone := -2
 var _reverb_areas: Array[Array] = []
 
@@ -76,7 +77,7 @@ func _ready() -> void:
 	add_child(_dispatch_timer)
 
 func _build_reverb_zones() -> void:
-	for zone: Array in REVERB_ZONES:
+	for zone: Array in reverb_zones:
 		var box := BoxShape3D.new()
 		box.size = zone[2]
 		var areas: Array[Area3D] = []
@@ -105,8 +106,8 @@ func _update_listener_reverb(camera: Camera3D) -> void:
 	var listener_zone := -1
 	if camera:
 		var listener_pos := (get_parent() as Node3D).to_local(camera.global_position)
-		for i in REVERB_ZONES.size():
-			var zone: Array = REVERB_ZONES[i]
+		for i in reverb_zones.size():
+			var zone: Array = reverb_zones[i]
 			var size: Vector3 = zone[2]
 			if AABB(zone[1] - size * 0.5, size).has_point(listener_pos):
 				listener_zone = i
@@ -114,9 +115,9 @@ func _update_listener_reverb(camera: Camera3D) -> void:
 	if listener_zone == _listener_zone:
 		return
 	_listener_zone = listener_zone
-	var listener: Array = REVERB_ZONES[maxi(listener_zone, 0)]
+	var listener: Array = reverb_zones[maxi(listener_zone, 0)]
 	for i in _reverb_areas.size():
-		var source: Array = REVERB_ZONES[i]
+		var source: Array = reverb_zones[i]
 		for area: Area3D in _reverb_areas[i]:
 			area.reverb_bus_amount = minf(source[3], listener[3])
 			area.reverb_bus_uniformity = listener[4]

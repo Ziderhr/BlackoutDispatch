@@ -72,6 +72,7 @@ var is_alive := true
 var _objective_breakers := 0
 var objective_total := 3
 var slice_objectives := false
+var slice_extraction_key := "slice.extract"
 var _power_restored := false
 var _transmission_key := ""
 var _extraction_active := false
@@ -436,7 +437,7 @@ func _on_language_changed(_lang_code: String) -> void:
 func _refresh_localized_hud() -> void:
 	if objective_label:
 		if _power_restored:
-			objective_label.text = TranslationServer.translate("slice.extract" if slice_objectives else "hud.objective_done")
+			objective_label.text = TranslationServer.translate(slice_extraction_key if slice_objectives else "hud.objective_done")
 		else:
 			objective_label.text = TranslationServer.translate("slice.progress") % [_objective_breakers, objective_total] if slice_objectives else TranslationServer.translate("hud.objective_pending") % _objective_breakers
 	if death_label:

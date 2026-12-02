@@ -14,6 +14,7 @@ const MARKS := [
 	["Z5", Vector3(13.6, 0, -11.7)],
 ]
 
+var marks := MARKS
 var regions: Array[Rect2]
 var player: CharacterBody3D
 
@@ -33,7 +34,7 @@ func _draw() -> void:
 	for region in regions:
 		var origin := _point(Vector3(region.position.x, 0, region.position.y))
 		draw_rect(Rect2(origin, region.size * SCALE), ROOM)
-	for mark in MARKS:
+	for mark in marks:
 		var location := _point(mark[1])
 		draw_string(font, location + Vector2(-2, 4), mark[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, DETAIL)
 	if is_instance_valid(player):

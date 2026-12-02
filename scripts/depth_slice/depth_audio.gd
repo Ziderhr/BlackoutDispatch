@@ -2,6 +2,7 @@ extends "res://scripts/vertical_slice/slice_audio.gd"
 
 const CONDUIT_TONE := preload("res://assets/audio/depth_slice/conduit_return.wav")
 
+var conduit_position := Vector3(-4.1, 1.7, -7.55)
 var route_pending := false
 var _conduit_heard := false
 var _conduit: OccludedAudioPlayer3D
@@ -12,7 +13,7 @@ func _ready() -> void:
 	super._ready()
 	_conduit = OccludedAudioPlayer3D.new()
 	_conduit.name = "ConduitReturn"
-	_conduit.position = Vector3(-4.1, 1.7, -7.55)
+	_conduit.position = conduit_position
 	_conduit.stream = CONDUIT_TONE
 	_conduit.volume_db = -10.0
 	_conduit.max_distance = 10.0

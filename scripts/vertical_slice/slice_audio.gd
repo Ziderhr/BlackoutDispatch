@@ -6,6 +6,7 @@ const PURSUIT_GAIN := -12.0
 const VISIBLE_THREAT_GAIN := -8.0
 const RESONANCE_SECONDS := 2.6
 
+var quiet_zone := Rect2(3.15, -17.85, 4.7, 4.5)
 var resonance_remaining := 0.0
 var context_db := 0.0
 var threat_memory := 0.0
@@ -30,7 +31,7 @@ func _process(delta: float) -> void:
 	var camera := get_viewport().get_camera_3d()
 	if camera:
 		var listener := (get_parent() as Node3D).to_local(camera.global_position)
-		if listener.x > 3.15 and listener.x < 7.85 and listener.z < -13.35 and listener.z > -17.85:
+		if quiet_zone.has_point(Vector2(listener.x, listener.z)):
 			target = minf(target, ZONE_GAIN)
 		if _entity.visible:
 			var relay_point := _entity.global_position + Vector3.UP * 1.65

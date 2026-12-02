@@ -18,6 +18,10 @@ var _metrics: Node
 
 func _build_slice(level: Node3D, geometry: Node3D) -> void:
 	super._build_slice(level, geometry)
+	_configure_depth_runtime(level)
+	_build_prototype_interactions(level, geometry)
+
+func _configure_depth_runtime(level: Node3D) -> void:
 	$GameManager.set_script(MISSION)
 	$GameManager.max_breakers = 2
 	$AudioDirector.set_script(AUDIO)
@@ -27,6 +31,8 @@ func _build_slice(level: Node3D, geometry: Node3D) -> void:
 	level.get_node("Breaker").persistent_id = "b02"
 	level.get_node("Breaker").needs_route = true
 	level.get_node("Breaker").route_path = NodePath("../BreakerHallway")
+
+func _build_prototype_interactions(level: Node3D, geometry: Node3D) -> void:
 	_build_service_room(level, geometry)
 	_seal_station = _make_station(level, "ExitSeal", Vector3(10.15, 1.15, -12.90), 2)
 	_sign(level, "CIERRE  /  SEAL", Vector3(10.15, 2.00, -12.97), 0)
@@ -48,7 +54,7 @@ func _ready() -> void:
 	_map.size = Vector2(390, 338)
 	_map.position = Vector2(18, 146)
 	_map.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_map.regions.assign($LevelGreybox/NavigationRegion3D.layout_rects)
+	_configure_field_map()
 	_map.hide()
 	$UI.add_child(_map)
 	$GameManager.round_ended.connect(_map.hide)
@@ -57,6 +63,9 @@ func _ready() -> void:
 		_metrics = METRICS.new()
 		_metrics.destination = destination
 		add_child(_metrics)
+
+func _configure_field_map() -> void:
+	_map.regions.assign($LevelGreybox/NavigationRegion3D.layout_rects)
 
 func _input(event: InputEvent) -> void:
 	super._input(event)
@@ -99,7 +108,10 @@ func _on_power_updated(update: Dictionary) -> void:
 		_apply_exit_seal(not update.live)
 	if update.live and update.anchor_id == "b01":
 		$GameManager.played_action.emit("b01")
-		_show_depth_notice("depth.route_hint")
+		_show_depth_notice(_route_hint_key())
+
+func _route_hint_key() -> String:
+	return "depth.route_hint"
 
 func route_powered() -> bool:
 	return $LevelGreybox/BreakerHallway._is_on
@@ -124,8 +136,7 @@ func _apply_exit_seal(silent: bool) -> void:
 		_gate.sync_initial_state(open)
 	elif _gate.is_open() != open:
 		_gate._apply_state(open, 0)
-	if not open:
-		_exit_link.enabled = false
+	_exit_link.enabled = open and _gate.is_passable()
 	_seal_station.show_channel(1 if exit_is_sealed() else (2 if open else 0))
 
 func _show_depth_notice(key: String) -> void:

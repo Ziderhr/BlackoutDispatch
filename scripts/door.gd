@@ -40,6 +40,9 @@ func allows_opening() -> bool:
 func is_open() -> bool:
 	return _is_open
 
+func is_passable() -> bool:
+	return _collision_cleared
+
 ## Called by the local player. Any peer may request; only the server acts.
 @rpc("any_peer", "call_local", "reliable")
 func request_interact(peer_id: int) -> void:
