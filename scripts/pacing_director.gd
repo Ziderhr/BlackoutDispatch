@@ -27,6 +27,7 @@ const ENTITY_EYE_HEIGHT := Vector3(0.0, 1.65, 0.0)
 
 var use_power_updates := false
 var intro_duration := INTRO_DURATION
+var calm_limit_override := 0.0
 var phase := Phase.DORMANT
 var player_count := 0
 var noise_heat := 0.0
@@ -141,6 +142,8 @@ func _tick_dormant(delta: float, players: Array[CharacterBody3D]) -> void:
 		_start_requested_hunt(players)
 		return
 	var calm_limit := COOP_CALM_LIMIT if player_count > 1 else SOLO_CALM_LIMIT
+	if calm_limit_override > 0.0:
+		calm_limit = calm_limit_override
 	if _calm_elapsed >= calm_limit:
 		var spawn := _choose_spawn(players, STALK_MIN_DISTANCE)
 		if spawn != Vector3.INF:

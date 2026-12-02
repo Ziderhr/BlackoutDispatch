@@ -54,6 +54,8 @@ func _ready() -> void:
 		menu_camera.make_current()
 
 	_translate_ui()
+	if continue_btn:
+		_focus_campaign_menu.call_deferred()
 	if settings_menu and not settings_menu.visibility_changed.is_connected(_on_settings_visibility_changed):
 		settings_menu.visibility_changed.connect(_on_settings_visibility_changed)
 	var trans = get_node("/root/Translations")
@@ -203,3 +205,14 @@ func show_menu() -> void:
 	join_panel.visible = false
 	buttons_vbox.visible = true
 	menu_container.visible = true
+	_focus_campaign_menu()
+
+func _focus_campaign_menu() -> void:
+	if not is_inside_tree() or not visible or not is_instance_valid(continue_btn):
+		return
+	if not continue_btn.disabled:
+		continue_btn.grab_focus()
+	elif not single_player_btn.disabled:
+		single_player_btn.grab_focus()
+	else:
+		settings_btn.grab_focus()

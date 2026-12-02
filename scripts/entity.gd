@@ -244,8 +244,11 @@ func _find_visible_target() -> CharacterBody3D:
 
 func _has_line_of_sight_to(player: Node3D) -> bool:
 	var eye := global_position + Vector3.UP * 1.65
-	var target_point := player.global_position + Vector3.UP * 1.1
+	var target_point: Vector3 = player.sight_target() if player.has_method("sight_target") else player.global_position + Vector3.UP * 1.1
 	var to_target := target_point - eye
+	var visibility: float = player.concealment_factor() if player.has_method("concealment_factor") else 1.0
+	if visibility < 1.0 and to_target.length_squared() > pow(vision_range * visibility, 2.0):
+		return false
 	var flat_forward := -global_transform.basis.z
 	flat_forward.y = 0.0
 	var flat_target := to_target

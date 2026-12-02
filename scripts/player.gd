@@ -2,6 +2,11 @@ extends CharacterBody3D
 
 const WALK_SPEED := 5.0
 const SPRINT_SPEED := 8.0
+const CROUCH_SPEED := 2.35
+const CROUCH_HEIGHT := 1.12
+const STANDING_HEIGHT := 1.90
+const STANDING_EYE := 1.62
+const CROUCH_EYE := 0.91
 const DEFAULT_MOUSE_SENSITIVITY := 0.002
 const MOUSE_SENSITIVITY_SLIDER_DEFAULT := 0.25
 const MOUSE_SENSITIVITY_SCALE := DEFAULT_MOUSE_SENSITIVITY / MOUSE_SENSITIVITY_SLIDER_DEFAULT
@@ -46,6 +51,12 @@ const DEATH_TEXT := "ABATIDO - Esperando al equipo..."
 @onready var transmission_timer: Timer = $HUD/Root/ObjectivePanel/TransmissionTimer
 @onready var death_label: Label = $HUD/Root/DeathLabel
 @onready var mesh_instance: MeshInstance3D = $MeshInstance3D
+
+var crouch_enabled := false
+var crouched := false
+var _stance_capsule: CapsuleShape3D
+var _ceiling_probe: SphereShape3D
+@onready var _body_collision: CollisionShape3D = $CollisionShape3D
 
 var campaign_spawn := Vector3.INF
 var show_intro := true
@@ -220,6 +231,40 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("interact"):
 		_try_interact()
 
+func enable_crouch() -> void:
+	crouch_enabled = true
+	_stance_capsule = _body_collision.shape.duplicate() as CapsuleShape3D
+	_body_collision.shape = _stance_capsule
+	_ceiling_probe = SphereShape3D.new()
+	_ceiling_probe.radius = _stance_capsule.radius - 0.015
+
+func concealment_factor() -> float:
+	return 0.72 if crouched and not flashlight.visible else 1.0
+
+func sight_target() -> Vector3:
+	return global_position + Vector3.UP * (0.77 if crouched else 1.10)
+
+func _update_stance(delta: float) -> void:
+	var requested := Input.is_action_pressed("crouch")
+	if requested != crouched and (requested or _can_stand()):
+		crouched = requested
+		_stance_capsule.height = CROUCH_HEIGHT if crouched else STANDING_HEIGHT
+		_body_collision.position.y = _stance_capsule.height * 0.5
+	head.position.y = move_toward(head.position.y, CROUCH_EYE if crouched else STANDING_EYE, delta * 4.5)
+
+func _can_stand() -> bool:
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = _ceiling_probe
+	query.collision_mask = collision_mask
+	query.exclude = [get_rid()]
+	var radius := _stance_capsule.radius
+	query.transform.origin = global_position + Vector3.UP * (CROUCH_HEIGHT - radius)
+	query.motion = Vector3.UP * (STANDING_HEIGHT - CROUCH_HEIGHT)
+	var space := get_world_3d().direct_space_state
+	if not space.intersect_shape(query, 1).is_empty():
+		return false
+	return space.cast_motion(query)[0] >= 0.999
+
 func _physics_process(delta: float) -> void:
 	if not is_multiplayer_authority():
 		return
@@ -240,6 +285,9 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 
+	if crouch_enabled:
+		_update_stance(delta)
+
 	var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var direction := (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
 	var has_input := direction.length_squared() > 0.001
@@ -247,7 +295,7 @@ func _physics_process(delta: float) -> void:
 	if _exhausted and stamina >= STAMINA_MIN_TO_RECOVER:
 		_exhausted = false
 	var wants_sprint := Input.is_key_pressed(KEY_SHIFT)
-	_is_sprinting = wants_sprint and has_input and not _exhausted and stamina > 0.0
+	_is_sprinting = wants_sprint and has_input and not crouched and not _exhausted and stamina > 0.0
 	if _is_sprinting:
 		stamina = maxf(0.0, stamina - STAMINA_DRAIN * delta)
 		_regeneration_delay = STAMINA_REGEN_DELAY
@@ -260,7 +308,7 @@ func _physics_process(delta: float) -> void:
 		else:
 			stamina = minf(MAX_STAMINA, stamina + STAMINA_REGEN * delta)
 
-	var current_speed := SPRINT_SPEED if _is_sprinting else WALK_SPEED
+	var current_speed := CROUCH_SPEED if crouched else (SPRINT_SPEED if _is_sprinting else WALK_SPEED)
 
 	if has_input:
 		velocity.x = direction.x * current_speed
@@ -285,14 +333,14 @@ func _emit_movement_noise(delta: float, has_input: bool) -> void:
 		_footstep_elapsed = 0.0
 		return
 	_footstep_elapsed += delta
-	var interval := 0.34 if _is_sprinting else 0.58
+	var interval := 0.78 if crouched else (0.34 if _is_sprinting else 0.58)
 	if _footstep_elapsed < interval:
 		return
 	_footstep_elapsed = 0.0
 	var noise_system := get_node_or_null("/root/NoiseSystem")
 	if noise_system and noise_system.has_method("emit_noise"):
-		var radius := 10.0 if _is_sprinting else 4.4
-		var loudness := 1.0 if _is_sprinting else 0.42
+		var radius := 2.0 if crouched else (10.0 if _is_sprinting else 4.4)
+		var loudness := 0.16 if crouched else (1.0 if _is_sprinting else 0.42)
 		noise_system.emit_noise(name.to_int(), global_position, radius, loudness)
 
 func _update_head_bob(delta: float, has_input: bool) -> void:
@@ -306,7 +354,7 @@ func _update_head_bob(delta: float, has_input: bool) -> void:
 	if moving:
 		var frequency := BOB_FREQUENCY * (1.35 if _is_sprinting else 1.0)
 		_bob_time += delta * frequency
-	var amplitude := BOB_AMPLITUDE_RUN if _is_sprinting else BOB_AMPLITUDE_WALK
+	var amplitude := 0.010 if crouched else (BOB_AMPLITUDE_RUN if _is_sprinting else BOB_AMPLITUDE_WALK)
 	var target_y := sin(_bob_time) * amplitude * _bob_weight
 	var target_x := cos(_bob_time * 0.5) * amplitude * 0.6 * _bob_weight
 	camera.position.y = lerpf(camera.position.y, target_y, delta * BOB_SMOOTH)
