@@ -17,6 +17,9 @@ func _ready() -> void:
 	set_physics_process(false)
 	finished.connect(_on_finished)
 
+func _exit_tree() -> void:
+	stop_occluded()
+
 func play_occluded() -> void:
 	_sample_time = 0.0
 	_occlusion = _sample_occlusion()

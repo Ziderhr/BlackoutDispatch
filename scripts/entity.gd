@@ -153,6 +153,9 @@ func _enable_brain() -> void:
 	_brain_ready = true
 
 func _exit_tree() -> void:
+	if is_retreat_fading():
+		_retreat_fade.kill()
+		_retreat_fade = null
 	_stop_relay_audio()
 
 func _process(delta: float) -> void:

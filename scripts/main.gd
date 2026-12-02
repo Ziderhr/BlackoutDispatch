@@ -45,7 +45,9 @@ func _ready() -> void:
 	if campaign_chapter:
 		# This callback only polls pending ENet connections in the legacy scene.
 		set_process(false)
-		$ReceptionCheckpoint.body_entered.connect(_on_checkpoint_entered)
+		for node in find_children("*", "Area3D", true, false):
+			if node is CampaignCheckpoint:
+				node.body_entered.connect(_on_checkpoint_entered.bind(node.checkpoint_id))
 		_campaign_message = Label.new()
 		_campaign_message.position = Vector2(22, 22)
 		_campaign_message.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -172,10 +174,10 @@ func _display_campaign_status(key: String) -> void:
 	if key == "campaign.checkpoint_saved" and _campaign_message.visible:
 		_campaign_message_timer.start(3.0)
 
-func _on_checkpoint_entered(body: Node3D) -> void:
+func _on_checkpoint_entered(body: Node3D, checkpoint_id: String) -> void:
 	var player := players_container.get_node_or_null("1") as CharacterBody3D
 	if body == player and player.is_alive and not $GameManager.victory and not $GameManager.defeat:
-		get_node("/root/Campaign").reach_checkpoint(self, "reception")
+		get_node("/root/Campaign").reach_checkpoint(self, checkpoint_id)
 
 func prepare_campaign_unload() -> void:
 	cleanup_session()

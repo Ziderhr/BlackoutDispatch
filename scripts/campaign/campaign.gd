@@ -52,10 +52,13 @@ func is_transitioning() -> bool:
 	return _transitioning
 
 func leave(world: Node) -> void:
+	_release_world(world)
+	refresh_save()
+
+func _release_world(world: Node) -> void:
 	if world == _world:
 		_world = null
 		_snapshot = {}
-	refresh_save()
 
 func can_continue() -> bool:
 	return _slot.error == OK and not _slot.data.finished
@@ -166,6 +169,7 @@ func _load_chapter(data: Dictionary, show_intro: bool, play := true) -> void:
 		return
 	_world = tree.current_scene if play else null
 	if play:
+		_world.tree_exiting.connect(_release_world.bind(_world), CONNECT_ONE_SHOT)
 		_snapshot = data.duplicate(true)
 		_world.start_campaign_round(_snapshot, definition.checkpoints[_snapshot.checkpoint], show_intro)
 	else:

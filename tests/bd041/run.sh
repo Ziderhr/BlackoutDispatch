@@ -28,9 +28,7 @@ run_isolated campaign
 run save save --script tests/bd041/probe_save.gd
 run prepare relaunch --script tests/bd041/probe_relaunch.gd -- prepare
 run reopen relaunch --script tests/bd041/probe_relaunch.gd -- reopen
-if [[ -f tests/bd041/probe_unload.gd ]]; then
-    run unload unload --verbose --script tests/bd041/probe_unload.gd
-fi
+run unload unload --verbose --script tests/bd041/probe_unload.gd
 if rg -n '^[[:space:]]*(ERROR|WARNING|SCRIPT ERROR):' "$logs" -g '*.log'; then
     exit 1
 fi

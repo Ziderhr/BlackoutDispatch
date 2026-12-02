@@ -107,17 +107,25 @@ func start_schedule() -> void:
 	_schedule_active = true
 	_schedule_next_event()
 
-func stop_schedule() -> void:
+func _exit_tree() -> void:
+	_stop_owned_events()
+
+func _stop_owned_events() -> void:
 	_schedule_active = false
-	_event_timer.stop()
-	_knock_timer.stop()
-	_audio.stop()
-	_audio2.stop()
-	_audio.stream = null
-	_audio2.stream = null
+	for timer in [_event_timer, _knock_timer]:
+		if is_instance_valid(timer):
+			timer.stop()
+	for emitter in [_audio, _audio2]:
+		if is_instance_valid(emitter):
+			emitter.stop()
+			emitter.stream = null
 	if _silhouette_tween and _silhouette_tween.is_valid():
 		_silhouette_tween.kill()
+	_silhouette_tween = null
 	_hide_silhouette()
+
+func stop_schedule() -> void:
+	_stop_owned_events()
 	for path in LIGHT_PATHS:
 		var light := get_node_or_null(path) as Light3D
 		if light and light.has_method("cancel_event_flicker"):
