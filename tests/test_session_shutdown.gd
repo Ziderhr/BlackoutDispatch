@@ -69,8 +69,12 @@ func _run() -> void:
 			await create_timer(0.45).timeout
 			_main.tree_exiting.connect(func() -> void:
 				_check(_net.multiplayer_peer is OfflineMultiplayerPeer and _players.get_child_count() == 0,
-					"cerrar la ventana detiene la red antes de destruir la escena"))
+					"cerrar la ventana detiene la red antes de destruir la escena")
+				_check(not (_main.get_node("AudioDirector") as AudioDirector).is_session_audio_active(),
+					"el cierre normal detiene el audio antes de destruir la escena")
+				print(_role, " SESSION_SHUTDOWN_RESULT failures=", _failures))
 			root.propagate_notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+			return
 		"observer":
 			_check(await _join(), "observador entra")
 			_check(await _wait_for(func() -> bool: return _players.get_child_count() == 3), "el observador ve al cliente")
@@ -113,6 +117,8 @@ func _run() -> void:
 				"el cliente sale al menú durante la aplicación de un delta")
 			_check(_deltas_before_close == 2, "se completan ambos deltas antes de retirar las réplicas")
 	print(_role, " SESSION_SHUTDOWN_RESULT failures=", _failures)
+	_main.cleanup_session()
+	await AudioDirector.wait_for_playback_release(self)
 	quit(0 if _failures == 0 else 1)
 
 func _leave_during_delta() -> void:

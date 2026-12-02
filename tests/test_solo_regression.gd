@@ -44,6 +44,8 @@ func _run() -> void:
 		_check(main.has_node("Players/1") and net.multiplayer_peer is OfflineMultiplayerPeer,
 			"INC-01: volver al menú permite iniciar otra partida con el puerto ocupado")
 	socket.close()
+	main.cleanup_session()
+	await AudioDirector.wait_for_playback_release(self)
 	main.free()
 	await physics_frame
 	print("SOLO_REGRESSION_RESULT failures=", _failures)

@@ -1,7 +1,9 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/door.gd" id="1_door"]
-[ext_resource type="AudioStream" path="res://assets/audio/metal_impact.wav" id="2_metal"]
+[ext_resource type="AudioStream" path="res://assets/audio/bd024/props/SFX_Door_Metal_Open.wav" id="2_open"]
+[ext_resource type="AudioStream" path="res://assets/audio/bd024/props/SFX_Door_Metal_Close.wav" id="3_close"]
+[ext_resource type="Script" path="res://scripts/occluded_audio_player_3d.gd" id="4_occlusion"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_door"]
 albedo_color = Color(0.145, 0.15, 0.16, 1)
@@ -80,6 +82,29 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
 shape = SubResource("BoxShape3D_door")
 
 [node name="DoorSound" type="AudioStreamPlayer3D" parent="."]
-stream = ExtResource("2_metal")
-volume_db = -14.0
-max_distance = 18.0
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+stream = ExtResource("2_open")
+attenuation_model = 0
+volume_db = -6.0
+unit_size = 3.0
+max_distance = 20.0
+max_polyphony = 1
+area_mask = 128
+bus = &"DoorSFX"
+attenuation_filter_cutoff_hz = 3800.0
+attenuation_filter_db = -18.0
+script = ExtResource("4_occlusion")
+
+[node name="DoorCloseSound" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+stream = ExtResource("3_close")
+attenuation_model = 0
+volume_db = -6.0
+unit_size = 3.0
+max_distance = 20.0
+max_polyphony = 1
+area_mask = 128
+bus = &"DoorSFX"
+attenuation_filter_cutoff_hz = 3800.0
+attenuation_filter_db = -18.0
+script = ExtResource("4_occlusion")

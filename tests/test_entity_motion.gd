@@ -51,12 +51,13 @@ func _run() -> void:
 
 	generator_door._apply_state.rpc(false, 1)
 	await physics_frame
-	_check(not generator_door.is_open() and not (generator_door.get_node("Collision") as CollisionShape3D).disabled, "al cerrar, la puerta restaura su colisión")
-	await create_timer(0.6).timeout
+	_check(not generator_door.is_open() and (generator_door.get_node("Collision") as CollisionShape3D).disabled, "la puerta sigue transitable al iniciar el giro de cierre")
+	await create_timer(generator_door.close_tween_time + 0.1).timeout
+	_check(not (generator_door.get_node("Collision") as CollisionShape3D).disabled, "al cerrar, la puerta restaura su colisión")
 
 	print("ENTITY_MOTION_RESULT failures=", failures.size())
-	for audio in main.find_children("*", "AudioStreamPlayer3D", true, false):
-		audio.stop()
+	main.cleanup_session()
+	await AudioDirector.wait_for_playback_release(self)
 	main.free()
 	await physics_frame
 	quit(0 if failures.is_empty() else 1)

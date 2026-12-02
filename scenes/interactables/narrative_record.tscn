@@ -85,3 +85,4 @@ shape = SubResource("RecordShape")
 stream = ExtResource("2_static")
 volume_db = -20.0
 max_distance = 12.0
+bus = &"Voice"

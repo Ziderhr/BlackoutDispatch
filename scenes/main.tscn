@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://c0ots8noe1sl8" path="res://scripts/game_manager.gd" id="3_gm"]
 [ext_resource type="Script" path="res://scripts/ambient_event_director.gd" id="8_ambient_events"]
 [ext_resource type="Script" path="res://scripts/pacing_director.gd" id="9_pacing"]
+[ext_resource type="Script" path="res://scripts/audio_director.gd" id="10_audio_dir"]
 [ext_resource type="PackedScene" path="res://scenes/entity.tscn" id="4_entity"]
 [ext_resource type="PackedScene" path="res://scenes/ui/main_menu.tscn" id="5_main_menu"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="6_pause_menu"]
@@ -77,6 +78,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -6)
 
 [node name="AmbientEventDirector" type="Node3D" parent="."]
 script = ExtResource("8_ambient_events")
+
+[node name="AudioDirector" type="Node3D" parent="."]
+script = ExtResource("10_audio_dir")
 
 [node name="LevelGreybox" parent="." unique_id=508082614 instance=ExtResource("2_level")]
 

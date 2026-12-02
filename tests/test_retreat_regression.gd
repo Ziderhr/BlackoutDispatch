@@ -77,6 +77,8 @@ func _run() -> void:
 	_check(not entity.visible and not entity.is_retreat_fading() and body.transparency == 0.0,
 		"INC-04: Reintentar cancela el desvanecimiento y restaura los materiales")
 
+	main.cleanup_session()
+	await AudioDirector.wait_for_playback_release(self)
 	main.free()
 	await physics_frame
 	print("RETREAT_REGRESSION_RESULT failures=", _failures)

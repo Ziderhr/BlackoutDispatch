@@ -9,6 +9,19 @@ const ROUTE_RETRY_LIMIT := 2
 const NAV_VERTICAL_TOLERANCE := 1.8
 const SEARCH_PROJECTION_TOLERANCE := 2.0
 
+const RELAY_STEPS_SLOW: Array[AudioStream] = [
+	preload("res://assets/audio/bd024/relay/SFX_Relay_Footstep_01.wav"),
+	preload("res://assets/audio/bd024/relay/SFX_Relay_Footstep_02.wav"),
+	preload("res://assets/audio/bd024/relay/SFX_Relay_Footstep_03.wav"),
+	preload("res://assets/audio/bd024/relay/SFX_Relay_Footstep_04.wav"),
+]
+const RELAY_STEPS_FAST: Array[AudioStream] = [
+	preload("res://assets/audio/bd024/relay/SFX_Relay_Footstep_Fast_01.wav"),
+	preload("res://assets/audio/bd024/relay/SFX_Relay_Footstep_Fast_02.wav"),
+	preload("res://assets/audio/bd024/relay/SFX_Relay_Footstep_Fast_03.wav"),
+	preload("res://assets/audio/bd024/relay/SFX_Relay_Footstep_Fast_04.wav"),
+]
+
 @export_group("Movement")
 @export var patrol_speed := 2.4
 @export var investigate_speed := 3.0
@@ -74,6 +87,25 @@ var _retreat_opacity := 1.0
 @onready var _head_mesh: Node3D = get_node_or_null("Body/HeadMesh") as Node3D
 @onready var _body_meshes := find_children("*", "MeshInstance3D", true, false)
 
+@onready var _hum_audio: AudioStreamPlayer3D = get_node_or_null("RelayAudio/HumPlayer3D") as AudioStreamPlayer3D
+@onready var _drag_audio: AudioStreamPlayer3D = get_node_or_null("RelayAudio/CableDragPlayer3D") as AudioStreamPlayer3D
+@onready var _overload_audio: AudioStreamPlayer3D = get_node_or_null("RelayAudio/OverloadPlayer3D") as AudioStreamPlayer3D
+@onready var _alert_audio: AudioStreamPlayer3D = get_node_or_null("RelayAudio/AlertPlayer3D") as AudioStreamPlayer3D
+@onready var _step_audio: AudioStreamPlayer3D = get_node_or_null("RelayAudio/FootstepPlayer3D") as AudioStreamPlayer3D
+
+var _audio_rng := RandomNumberGenerator.new()
+var _audio_prev_pos: Vector3 = Vector3.ZERO
+var _step_dist_accum: float = 0.0
+var _last_step_idx: int = -1
+var _step_cooldown := 0.0
+var _last_step_volume_db := -5.5
+var _audio_speed := 0.0
+var _audio_occlusion: float = 0.0
+var _occlusion_timer: float = 0.0
+var _hum_level_db: float = -60.0
+var _drag_level_db: float = -60.0
+var _overload_level_db: float = -60.0
+
 func _enter_tree() -> void:
 	set_multiplayer_authority(1)
 
@@ -90,6 +122,7 @@ func _ready() -> void:
 		synchronizer.set_multiplayer_authority(1)
 	_sync_pacing(PacingMode.DORMANT, DORMANT_POSITION, 0.0, STATE_PATROL)
 	_rng.randomize()
+	_audio_rng.randomize()
 	_last_stuck_position = global_position
 	_collect_patrol_points()
 	if navigation_agent:
@@ -117,9 +150,13 @@ func _enable_brain() -> void:
 	_collect_patrol_points()
 	_brain_ready = true
 
+func _exit_tree() -> void:
+	_stop_relay_audio()
+
 func _process(delta: float) -> void:
 	if visible:
 		_update_visual_feedback(delta)
+		_update_relay_audio(delta)
 
 func _physics_process(delta: float) -> void:
 	if not _is_authoritative_server() or not _brain_ready:
@@ -541,10 +578,21 @@ func _try_open_nearby_door() -> bool:
 func _set_state(new_state: int) -> void:
 	if _state == new_state:
 		return
+	var was_pursuing := _state == STATE_CHASE or _state == STATE_ATTACK
 	_state = new_state
 	_state_elapsed = 0.0
 	if new_state == STATE_CHASE or new_state == STATE_ATTACK:
 		_patrol_pause = 0.0
+		if not was_pursuing and _pacing_mode == PacingMode.HUNTING:
+			_play_pursuit_alert.rpc()
+
+@rpc("authority", "call_local", "reliable")
+func _play_pursuit_alert() -> void:
+	if not _alert_audio or _pacing_mode != PacingMode.HUNTING:
+		return
+	_audio_occlusion = _sample_relay_occlusion()
+	AudioOcclusion.apply_occlusion_to_player(_alert_audio, -3.0, _audio_occlusion, 4800.0, 1300.0, 4.5)
+	_alert_audio.play()
 
 func enter_dormant() -> void:
 	if not _is_authoritative_server():
@@ -647,7 +695,13 @@ func _sync_pacing(mode: PacingMode, world_pos: Vector3, yaw: float, state: State
 	global_position = world_pos
 	rotation.y = yaw
 	velocity = Vector3.ZERO
+	_audio_prev_pos = world_pos
+	_step_dist_accum = 0.0
+	_audio_speed = 0.0
+	_step_cooldown = 0.0
 	visible = mode != PacingMode.DORMANT
+	if not visible:
+		_stop_relay_audio()
 	if is_retreat_fading():
 		_retreat_fade.kill()
 		_retreat_fade = null
@@ -657,3 +711,103 @@ func _sync_pacing(mode: PacingMode, world_pos: Vector3, yaw: float, state: State
 	if _aura_light:
 		_aura_light.visible = visible
 	_update_visual_feedback(1.0)
+
+func _stop_relay_audio() -> void:
+	_hum_level_db = -60.0
+	_drag_level_db = -60.0
+	_overload_level_db = -60.0
+	_step_dist_accum = 0.0
+	_audio_occlusion = 0.0
+	for p in [_hum_audio, _drag_audio, _overload_audio, _alert_audio, _step_audio]:
+		if p and is_instance_valid(p) and p.playing:
+			p.stop()
+
+func _sample_relay_occlusion() -> float:
+	return AudioOcclusion.compute_occlusion(
+		get_world_3d().direct_space_state,
+		global_position + Vector3(0.0, 1.5, 0.0),
+		get_viewport().get_camera_3d(), [get_rid()]
+	)
+
+func _update_relay_audio(delta: float) -> void:
+	if not is_inside_tree():
+		return
+	var opacity_db := linear_to_db(maxf(_retreat_opacity, 0.001)) if is_retreat_fading() else 0.0
+
+	# Oclusión acústica ligera hacia la cámara activa (~8 Hz)
+	_occlusion_timer += delta
+	if _occlusion_timer >= 0.12:
+		_occlusion_timer = 0.0
+		_audio_occlusion = lerpf(_audio_occlusion, _sample_relay_occlusion(), 0.55)
+
+	var is_chase := _state == STATE_CHASE or _state == STATE_ATTACK
+	if _alert_audio and _alert_audio.playing:
+		AudioOcclusion.apply_occlusion_to_player(_alert_audio, -3.0 + opacity_db, _audio_occlusion, 4800.0, 1300.0, 4.5)
+	if _step_audio and _step_audio.playing:
+		AudioOcclusion.apply_occlusion_to_player(_step_audio, _last_step_volume_db + opacity_db, _audio_occlusion, 4000.0, 1100.0, 4.5)
+
+	# 2) Zumbido continuo de transformador
+	var target_hum_db := (-5.5 if is_chase else (-7.5 if _pacing_mode == PacingMode.HUNTING else -9.5)) + opacity_db
+	_hum_level_db = lerpf(_hum_level_db, target_hum_db, clampf(delta * 4.5, 0.0, 1.0))
+	if _hum_audio:
+		if not _hum_audio.playing and _retreat_opacity > 0.05:
+			_hum_audio.play()
+		AudioOcclusion.apply_occlusion_to_player(_hum_audio, _hum_level_db, _audio_occlusion, 3400.0, 950.0, 4.5)
+
+	# 3) Movimiento real frame a frame (funciona tanto en servidor como en clientes vía MultiplayerSynchronizer)
+	var delta_xz := Vector2(global_position.x - _audio_prev_pos.x, global_position.z - _audio_prev_pos.z).length()
+	_audio_prev_pos = global_position
+	# Replicas may advance in batches with several unchanged render frames.
+	# Ignore discontinuities as distance, without discarding small steps.
+	if delta_xz > 2.0:
+		delta_xz = 0.0
+		_step_dist_accum = 0.0
+	var speed_sample := delta_xz / maxf(delta, 0.0001)
+	_audio_speed = lerpf(_audio_speed, speed_sample, 1.0 - exp(-delta / 0.12))
+
+	# Arrastre de cables modulado suavemente por movimiento
+	var move_ratio := clampf(_audio_speed / maxf(chase_speed, 1.0), 0.0, 1.0)
+	var target_drag_db := (lerpf(-32.0, -9.0, move_ratio) if _audio_speed > 0.25 else -42.0) + opacity_db
+	_drag_level_db = lerpf(_drag_level_db, target_drag_db, clampf(delta * 5.0, 0.0, 1.0))
+	if _drag_audio:
+		if _drag_level_db > -38.0:
+			if not _drag_audio.playing:
+				_drag_audio.play()
+			AudioOcclusion.apply_occlusion_to_player(_drag_audio, _drag_level_db, _audio_occlusion, 3200.0, 950.0, 4.5)
+		elif _drag_audio.playing:
+			_drag_audio.stop()
+
+	# 4) Sobrecarga eléctrica durante cacería
+	var target_over_db := (-9.0 if (is_chase and _pacing_mode == PacingMode.HUNTING) else -52.0) + opacity_db
+	_overload_level_db = lerpf(_overload_level_db, target_over_db, clampf(delta * 3.5, 0.0, 1.0))
+	if _overload_audio:
+		if _overload_level_db > -46.0:
+			if not _overload_audio.playing:
+				_overload_audio.play()
+			AudioOcclusion.apply_occlusion_to_player(_overload_audio, _overload_level_db, _audio_occlusion, 4200.0, 1100.0, 4.5)
+		elif _overload_audio.playing:
+			_overload_audio.stop()
+
+	_update_relay_footsteps(delta, delta_xz, is_chase, opacity_db)
+
+func _update_relay_footsteps(delta: float, distance: float, pursuing: bool, opacity_db: float) -> void:
+	_step_cooldown = maxf(0.0, _step_cooldown - delta)
+	if not _step_audio or _retreat_opacity <= 0.15 or distance <= 0.0001:
+		return
+	_step_dist_accum += distance
+	var fast_mode := pursuing or _audio_speed >= 3.9
+	var stride := 1.12 if fast_mode else 1.45
+	if _step_dist_accum < stride - 0.0001 or _step_cooldown > 0.0:
+		return
+	_step_dist_accum = maxf(0.0, _step_dist_accum - stride)
+	_step_cooldown = 0.14
+	var pool := RELAY_STEPS_FAST if fast_mode else RELAY_STEPS_SLOW
+	var idx := _audio_rng.randi_range(0, pool.size() - 1)
+	if idx == _last_step_idx:
+		idx = (idx + 1) % pool.size()
+	_last_step_idx = idx
+	_step_audio.stream = pool[idx]
+	_step_audio.pitch_scale = _audio_rng.randf_range(0.96, 1.04)
+	_last_step_volume_db = -4.0 if fast_mode else -5.5
+	AudioOcclusion.apply_occlusion_to_player(_step_audio, _last_step_volume_db + opacity_db, _audio_occlusion, 4000.0, 1100.0, 4.5)
+	_step_audio.play()

@@ -13,12 +13,14 @@ var _client_connecting := false
 var _client_deadline_msec := 0
 var _client_resolve_id := IP.RESOLVER_INVALID_ID
 var _client_port := 0
+var _quitting := false
 
 @onready var players_container: Node3D = $Players
 @onready var main_menu: Control = $UI/MainMenu
 @onready var pause_menu: Control = $UI/PauseMenu
 @onready var menu_camera: Camera3D = $MenuCamera
 @onready var _ambient_director: Node3D = $AmbientEventDirector
+@onready var _audio_director: AudioDirector = get_node_or_null("AudioDirector") as AudioDirector
 
 var _client_disconnect_handler: Callable
 
@@ -33,6 +35,7 @@ func _enter_tree() -> void:
 		sync.free()
 
 func _ready() -> void:
+	$GameManager.round_restarted.connect(_restart_round_audio)
 	get_tree().auto_accept_quit = false
 	# Menu buttons are now handled by MainMenu UI
 	# Ensure menu camera starts active
@@ -45,10 +48,14 @@ func _notification(what: int) -> void:
 		quit_game()
 
 func quit_game() -> void:
+	if _quitting:
+		return
+	_quitting = true
 	_quit_after_cleanup.call_deferred()
 
 func _quit_after_cleanup() -> void:
 	cleanup_session()
+	await AudioDirector.wait_for_playback_release(get_tree())
 	get_tree().quit()
 
 func _input(event: InputEvent) -> void:
@@ -78,6 +85,9 @@ func _process(_delta: float) -> void:
 			_client_connecting = false
 			client_connection_status_changed.emit(false, "")
 			_hide_menus()
+			_start_round_audio()
+			if _audio_director:
+				_audio_director.trigger_dispatch_duck()
 
 func _is_authoritative_server() -> bool:
 	var peer := multiplayer.multiplayer_peer
@@ -106,11 +116,13 @@ func _on_pause_toggled() -> bool:
 	return false
 
 func start_single_player() -> void:
+	if _quitting:
+		return
 	cleanup_session()
 	_start_local_round()
 
 func start_host(max_clients: int) -> void:
-	if campaign_chapter:
+	if campaign_chapter or _quitting:
 		return
 	var peer := ENetMultiplayerPeer.new()
 	var err := peer.create_server(PORT, max_clients)
@@ -125,15 +137,15 @@ func start_host(max_clients: int) -> void:
 
 func _start_local_round() -> void:
 	var game_manager := get_node_or_null("GameManager") as GameManager
+	_start_round_audio()
 	_spawn_player(1)
 	if game_manager:
 		game_manager.start_round()
-	_ambient_director.start_schedule()
 	_hide_menus()
 	_switch_to_player_camera()
 
 func start_client(ip: String, port: int) -> void:
-	if campaign_chapter or _client_connecting:
+	if campaign_chapter or _quitting or _client_connecting:
 		return
 	var address := ip.strip_edges()
 	if address.is_empty() or port < 1 or port > 65535:
@@ -161,7 +173,6 @@ func _connect_client(address: String) -> void:
 	multiplayer.connection_failed.connect(_client_disconnect_handler, CONNECT_DEFERRED)
 	multiplayer.server_disconnected.connect(_client_disconnect_handler, CONNECT_DEFERRED)
 	multiplayer.multiplayer_peer = peer
-	_ambient_director.start_schedule()
 
 func cancel_client_connection() -> void:
 	if _client_connecting:
@@ -175,13 +186,33 @@ func _finish_client_attempt(message: String) -> void:
 	cleanup_session()
 	client_connection_status_changed.emit(false, message)
 
+func _start_round_audio() -> void:
+	_ambient_director.start_schedule()
+	if _audio_director:
+		_audio_director.start_session_audio()
+
+func _stop_round_audio() -> void:
+	_ambient_director.stop_schedule()
+	if _audio_director:
+		_audio_director.stop_session_audio()
+	for record in get_tree().get_nodes_in_group("narrative_records"):
+		record.stop_audio()
+	for player in players_container.get_children():
+		player.stop_round_audio()
+
+func _restart_round_audio() -> void:
+	var was_active := _audio_director and _audio_director.is_session_audio_active()
+	_stop_round_audio()
+	if was_active and not _quitting:
+		_start_round_audio()
+
 func cleanup_session() -> void:
 	# A synchronizer signal can run while Godot is still decoding a packet.
 	var peer := multiplayer.multiplayer_peer
 	if multiplayer.get_remote_sender_id() != 0:
 		_cleanup_after_replication.call_deferred(peer)
 		return
-	_ambient_director.stop_schedule()
+	_stop_round_audio()
 	if _client_disconnect_handler.is_valid():
 		multiplayer.connection_failed.disconnect(_client_disconnect_handler)
 		multiplayer.server_disconnected.disconnect(_client_disconnect_handler)

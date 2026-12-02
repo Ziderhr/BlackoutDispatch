@@ -102,6 +102,8 @@ func _schedule_next_event() -> void:
 		_event_timer.start(_rng.randf_range(minimum_interval, maximum_interval))
 
 func start_schedule() -> void:
+	if _schedule_active:
+		return
 	_schedule_active = true
 	_schedule_next_event()
 
@@ -111,6 +113,8 @@ func stop_schedule() -> void:
 	_knock_timer.stop()
 	_audio.stop()
 	_audio2.stop()
+	_audio.stream = null
+	_audio2.stream = null
 	if _silhouette_tween and _silhouette_tween.is_valid():
 		_silhouette_tween.kill()
 	_hide_silhouette()
@@ -175,17 +179,20 @@ func _play_event(kind: int, light_path: NodePath, event_position: Vector3) -> vo
 				if light.has_method("trigger_event_flicker"):
 					light.trigger_event_flicker(1.4)
 		EventKind.METAL_IMPACT:
+			_audio.bus = &"Ambient"
 			_audio.stream = METAL_SOUND
 			_audio.position = event_position
 			_audio.volume_db = -12.0
 			_audio.play()
 		EventKind.RADIO_STATIC:
+			_audio.bus = &"Voice"
 			_audio.stream = RADIO_SOUND
 			_audio.position = event_position
 			_audio.volume_db = -17.0
 			_audio.play()
 		EventKind.DOOR_KNOCK:
 			# Primer golpe
+			_audio.bus = &"Ambient"
 			_audio.stream = KNOCK_SOUND
 			_audio.position = event_position
 			_audio.volume_db = -10.0
@@ -197,6 +204,7 @@ func _play_event(kind: int, light_path: NodePath, event_position: Vector3) -> vo
 
 func _play_second_knock() -> void:
 	if _schedule_active:
+		_audio2.bus = &"Ambient"
 		_audio2.stream = KNOCK_SOUND
 		_audio2.volume_db = -13.0
 		_audio2.play()

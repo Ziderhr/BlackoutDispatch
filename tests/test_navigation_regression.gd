@@ -58,6 +58,8 @@ func _run() -> void:
 	_check(entity._route_retries == 2 and not entity._has_destination and not entity.reached_retreat_exit(),
 		"NAV-01: la retirada sin ruta agota los reintentos sin simular llegada")
 
+	main.cleanup_session()
+	await AudioDirector.wait_for_playback_release(self)
 	main.free()
 	await physics_frame
 	print("NAVIGATION_REGRESSION_RESULT failures=", _failures)

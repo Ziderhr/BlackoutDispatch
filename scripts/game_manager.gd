@@ -4,6 +4,7 @@ class_name GameManager
 signal round_started
 signal round_ended
 signal session_reset
+signal round_restarted
 signal breaker_milestone_reached(count: int, position: Vector3)
 
 @export var max_breakers := 3
@@ -11,6 +12,7 @@ signal breaker_milestone_reached(count: int, position: Vector3)
 
 const SPAWN_PEER_1 := Vector3(-2.0, 0.2, 9.0)
 const SPAWN_PEER_2 := Vector3(2.0, 0.2, 9.0)
+const BREAKER_POWERUP_STREAM: AudioStream = preload("res://assets/audio/bd024/props/SFX_Breaker_PowerUp.wav")
 
 var breakers_activated := 0
 var victory := false
@@ -23,6 +25,8 @@ var _extraction_was_active := false
 var _breakers: Array[LightSwitch] = []
 var _powered_breakers: Array[LightSwitch] = []
 var _highest_breaker_count := 0
+var _powerup_player: OccludedAudioPlayer3D
+var _was_level_powered := false
 
 @onready var level: Node3D = get_parent().get_node_or_null("LevelGreybox") as Node3D
 
@@ -98,11 +102,30 @@ func _handle_breaker_count() -> void:
 		_last_extraction_second = -1
 		_extraction_was_active = false
 		_sync_extraction_status.rpc(0, false)
-	_sync_level_power.rpc(extraction_enabled)
+	_sync_level_power.rpc(extraction_enabled, extraction_enabled)
 	_sync_objective_state.rpc(breakers_activated, extraction_enabled)
 
+func _ensure_powerup_player() -> void:
+	if _powerup_player != null or not level:
+		return
+	var gen := level.get_node_or_null("Lights/GeneratorLight") as Node3D
+	if gen == null:
+		return
+	_powerup_player = OccludedAudioPlayer3D.new()
+	_powerup_player.name = "GeneratorPowerUpAudio"
+	_powerup_player.stream = BREAKER_POWERUP_STREAM
+	_powerup_player.bus = &"Props_World"
+	_powerup_player.volume_db = -4.0
+	_powerup_player.unit_size = 4.0
+	_powerup_player.max_distance = 28.0
+	_powerup_player.area_mask = AudioDirector.PROP_AREA_MASK
+	_powerup_player.wall_cutoff_hz = 1200.0
+	_powerup_player.attenuation_filter_cutoff_hz = 4200.0
+	_powerup_player.attenuation_filter_db = -18.0
+	gen.add_child(_powerup_player)
+
 @rpc("authority", "call_local", "reliable")
-func _sync_level_power(powered: bool) -> void:
+func _sync_level_power(powered: bool, play_powerup_sfx: bool = false) -> void:
 	if not level:
 		return
 	var gen := level.get_node_or_null("Lights/GeneratorLight") as OmniLight3D
@@ -113,6 +136,14 @@ func _sync_level_power(powered: bool) -> void:
 	if porch:
 		porch.visible = true
 		porch.light_energy = 1.2 if powered else 0.45
+	_ensure_powerup_player()
+	if _powerup_player:
+		if not powered:
+			if _powerup_player.playing:
+				_powerup_player.stop_occluded()
+		elif play_powerup_sfx and not _was_level_powered:
+			_powerup_player.play_occluded()
+	_was_level_powered = powered
 
 func _on_extraction_entered(body: Node3D) -> void:
 	if not _is_authoritative_server(): return
@@ -216,16 +247,11 @@ func _broadcast_game_over(won: bool) -> void:
 @rpc("authority", "call_local", "reliable")
 func reset_game() -> void:
 	if not _is_authoritative_server(): return
-	# Reset breakers
-	for b in _breakers:
-		if b is LightSwitch:
-			b._is_on = false
-			b._apply_state.rpc(false, 0)
-	# Reset doors
-	var door_gd := get_node_or_null("../LevelGreybox/GeneratorDoor") as Interactable
-	if door_gd: door_gd._apply_state.rpc(false, 0)
-	var door_md := get_node_or_null("../LevelGreybox/MainEntranceDoor") as Interactable
-	if door_md: door_md._apply_state.rpc(false, 0)
+	for breaker in _breakers:
+		breaker.sync_initial_state.rpc(false)
+	for door in get_tree().get_nodes_in_group("doors"):
+		if door is Door:
+			door.sync_initial_state.rpc(false)
 	# Reset mission state and restore lights on every peer.
 	breakers_activated = 0
 	_powered_breakers.clear()
@@ -251,6 +277,7 @@ func reset_game() -> void:
 
 @rpc("authority", "call_local", "reliable")
 func _hide_overlay() -> void:
+	round_restarted.emit()
 	victory = false
 	defeat = false
 	breakers_activated = 0

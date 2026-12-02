@@ -33,6 +33,7 @@ func _run() -> void:
 	main.get_node("UI/PauseMenu").main_menu_btn.pressed.emit()
 	_check(menu.visible and not main.has_node("Players/1"), "volver al menú libera el avatar")
 	socket.close()
+	await AudioDirector.wait_for_playback_release(self)
 	main.queue_free()
 	await process_frame
 	print("BD041_ENTRY_RESULT failures=", failures)

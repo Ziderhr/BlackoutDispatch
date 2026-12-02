@@ -156,9 +156,8 @@ func _run() -> void:
 		failures.append("AmbientEventDirector no encontrado")
 
 	print("AI_HEADLESS_RESULT failures=", failures.size())
-	for audio_player in main_scene.find_children("*", "AudioStreamPlayer3D", true, false):
-		audio_player.stop()
-	await create_timer(0.2).timeout
+	main_scene.cleanup_session()
+	await AudioDirector.wait_for_playback_release(self)
 	main_scene.free()
 	await physics_frame
 	await physics_frame

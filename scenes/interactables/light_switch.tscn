@@ -1,7 +1,8 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/light_switch.gd" id="1_switch"]
-[ext_resource type="AudioStream" path="res://assets/audio/switch_click.wav" id="2_click"]
+[ext_resource type="AudioStream" path="res://assets/audio/bd024/props/SFX_Breaker_Pull.wav" id="2_click"]
+[ext_resource type="Script" path="res://scripts/occluded_audio_player_3d.gd" id="4_occlusion"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_switch"]
 albedo_color = Color(0.28, 0.27, 0.24, 1)
@@ -80,5 +81,14 @@ omni_range = 1.6
 
 [node name="SwitchSound" type="AudioStreamPlayer3D" parent="."]
 stream = ExtResource("2_click")
-volume_db = -4.0
-max_distance = 16.0
+attenuation_model = 0
+volume_db = -6.0
+unit_size = 3.0
+max_distance = 18.0
+max_polyphony = 1
+area_mask = 512
+bus = &"Props_World"
+attenuation_filter_cutoff_hz = 4000.0
+attenuation_filter_db = -18.0
+script = ExtResource("4_occlusion")
+wall_cutoff_hz = 1150.0

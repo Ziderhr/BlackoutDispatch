@@ -184,6 +184,7 @@ text = ""
 [node name="ExtractionSignal" type="AudioStreamPlayer" parent="HUD/Root"]
 stream = ExtResource("2_extraction")
 volume_db = -8.0
+bus = &"SFX"
 
 [node name="TransmissionTimer" type="Timer" parent="HUD/Root/ObjectivePanel"]
 wait_time = 8.0

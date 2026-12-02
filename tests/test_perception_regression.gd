@@ -52,6 +52,8 @@ func _run() -> void:
 	_check(entity._state == Entity.STATE_CHASE and entity._last_known_position == player.global_position,
 		"AI-01: recuperar visión permite actualizar el objetivo")
 
+	main.cleanup_session()
+	await AudioDirector.wait_for_playback_release(self)
 	main.free()
 	await physics_frame
 	print("PERCEPTION_REGRESSION_RESULT failures=", _failures)

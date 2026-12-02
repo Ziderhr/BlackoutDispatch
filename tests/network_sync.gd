@@ -120,7 +120,6 @@ func _run() -> void:
 		_check(game_manager.victory, "resultado de extracción se replica a todos los clientes")
 		_check(not entity.visible and entity._pacing_mode == Entity.PacingMode.DORMANT, "el fin de ronda oculta la Entidad en el cliente")
 	print(role, " NETWORK_RESULT failures=", failures.size())
-	for audio in main.find_children("*", "AudioStreamPlayer3D", true, false):
-		audio.stop()
-	await create_timer(0.2).timeout
+	main.cleanup_session()
+	await AudioDirector.wait_for_playback_release(self)
 	quit(0 if failures.is_empty() else 1)

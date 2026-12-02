@@ -355,11 +355,21 @@ func play_extraction_success() -> void:
 	extraction_signal.pitch_scale = 1.22
 	extraction_signal.play()
 
+func stop_round_audio() -> void:
+	extraction_signal.stop()
+	_extraction_active = false
+	transmission_timer.stop()
+	_hide_transmission()
+
 func _show_transmission(message_key: String) -> void:
 	_transmission_key = message_key
 	transmission_label.text = TranslationServer.translate(message_key)
 	transmission_label.visible = true
 	transmission_timer.start()
+	if is_multiplayer_authority():
+		var ad := get_node_or_null("/root/Main/AudioDirector") as AudioDirector
+		if ad:
+			ad.trigger_dispatch_duck(3.2)
 
 func _on_language_changed(_lang_code: String) -> void:
 	_refresh_localized_hud()

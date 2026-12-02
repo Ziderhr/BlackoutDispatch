@@ -42,6 +42,8 @@ func _run() -> void:
 		_:
 			await _test_failures()
 	print("CLIENT_CONNECTION_RESULT failures=", _failures)
+	_main.cleanup_session()
+	await AudioDirector.wait_for_playback_release(self)
 	quit(0 if _failures == 0 else 1)
 
 func _test_failures() -> void:

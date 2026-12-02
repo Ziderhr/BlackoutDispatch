@@ -45,6 +45,8 @@ func _run() -> void:
 	_check(not interval.is_stopped() and knock.is_stopped(), "INC-03: la próxima partida empieza un calendario nuevo")
 	main.get_node("UI/PauseMenu")._on_main_menu()
 	await create_timer(0.2).timeout
+	main.cleanup_session()
+	await AudioDirector.wait_for_playback_release(self)
 	main.free()
 	await physics_frame
 	print("AMBIENT_REGRESSION_RESULT failures=", _failures)

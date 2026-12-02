@@ -117,6 +117,8 @@ func _run() -> void:
 	_check(director.phase != Phase.HUNTING, "perder la visión directa acaba la prórroga")
 
 	print("PACING_HEADLESS_RESULT failures=", failures)
+	main.cleanup_session()
+	await AudioDirector.wait_for_playback_release(self)
 	main.free()
 	await physics_frame
 	quit(0 if failures == 0 else 1)
