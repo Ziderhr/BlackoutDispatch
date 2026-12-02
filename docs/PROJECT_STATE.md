@@ -111,3 +111,11 @@ El respaldo de BD-006 se guarda fuera del repositorio. Contiene el historial y l
 Desde el directorio del respaldo, valida los artefactos con `sha256sum -c SHA256SUMS`. Restaura la línea base con `git clone linea-base.bundle /ruta/aislada`. Para restaurar el estado previo, clona `historial-original.bundle` y extrae `estado-original.tar.gz` en esa copia. Desde la copia original restaurada, comprueba los archivos con `sha256sum -c /ruta/del/respaldo/archivos-originales.sha256`.
 
 Queda pendiente registrar la procedencia y las licencias de los recursos de audio antes de su publicación.
+
+## Dirección BD-038 · Campaña individual
+
+Producción define Blackout Dispatch como exclusivamente para un jugador.
+El plan y las sondas de auditoría viven en `plan/bd-038`. El laboratorio
+BD-035 aceptado, sus pruebas cooperativas y las ramas anteriores se conservan
+bajo referencias históricas y en un respaldo local verificado. INC-08 y
+T-14 siguen registrados. [Plan BD-038](BD-038.md) · [Contratos](BD-038-CONTRATOS.md)
