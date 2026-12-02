@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="BlackoutDispatch"
-run/main_scene="uid://hp0pliic77i2"
+run/main_scene="res://scenes/campaign/chapter_one.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
 

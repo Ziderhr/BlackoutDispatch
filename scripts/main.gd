@@ -5,6 +5,7 @@ signal client_connection_status_changed(pending: bool, message_key: String)
 const PORT = 7777
 const DEFAULT_IP = "127.0.0.1"
 
+@export var campaign_chapter := false
 @export var player_scene: PackedScene = preload("res://scenes/player.tscn")
 @export_range(0.1, 60.0, 0.1) var client_connection_timeout := 10.0
 
@@ -20,6 +21,16 @@ var _client_port := 0
 @onready var _ambient_director: Node3D = $AmbientEventDirector
 
 var _client_disconnect_handler: Callable
+
+func _enter_tree() -> void:
+	if campaign_chapter:
+		var spawner := get_node("MultiplayerSpawner")
+		remove_child(spawner)
+		spawner.free()
+		var relay := get_node("Entity")
+		var sync := relay.get_node("MultiplayerSynchronizer")
+		relay.remove_child(sync)
+		sync.free()
 
 func _ready() -> void:
 	get_tree().auto_accept_quit = false
@@ -99,6 +110,8 @@ func start_single_player() -> void:
 	_start_local_round()
 
 func start_host(max_clients: int) -> void:
+	if campaign_chapter:
+		return
 	var peer := ENetMultiplayerPeer.new()
 	var err := peer.create_server(PORT, max_clients)
 	if err != OK:
@@ -120,7 +133,7 @@ func _start_local_round() -> void:
 	_switch_to_player_camera()
 
 func start_client(ip: String, port: int) -> void:
-	if _client_connecting:
+	if campaign_chapter or _client_connecting:
 		return
 	var address := ip.strip_edges()
 	if address.is_empty() or port < 1 or port > 65535:
@@ -214,6 +227,10 @@ func _spawn_player(id: int) -> void:
 		return
 
 	var player := player_scene.instantiate()
+	if campaign_chapter:
+		var sync := player.get_node("MultiplayerSynchronizer")
+		player.remove_child(sync)
+		sync.free()
 	player.name = str(id)
 	player.velocity = Vector3.ZERO
 	if id == 1:

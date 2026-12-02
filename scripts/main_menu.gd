@@ -31,8 +31,14 @@ func _ready() -> void:
 	main_script.client_connection_status_changed.connect(_on_connection_status_changed)
 
 	single_player_btn.pressed.connect(_on_single_player)
-	host_btn.pressed.connect(_on_host)
-	join_btn.pressed.connect(_on_join)
+	if main_script.campaign_chapter:
+		host_btn.hide()
+		join_btn.hide()
+		host_btn.disabled = true
+		join_btn.disabled = true
+	else:
+		host_btn.pressed.connect(_on_host)
+		join_btn.pressed.connect(_on_join)
 	settings_btn.pressed.connect(_on_settings)
 	quit_btn.pressed.connect(_on_quit)
 	join_connect.pressed.connect(_on_join_connect)

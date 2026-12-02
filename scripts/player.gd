@@ -33,7 +33,6 @@ const DEATH_TEXT := "ABATIDO - Esperando al equipo..."
 @onready var head: Node3D = $Head
 @onready var camera: Camera3D = $Head/Camera3D
 @onready var flashlight: SpotLight3D = $Head/Flashlight
-@onready var synchronizer: MultiplayerSynchronizer = $MultiplayerSynchronizer
 @onready var interact_ray: RayCast3D = $Head/Camera3D/InteractRay
 @onready var hud: CanvasLayer = $HUD
 @onready var crosshair: ColorRect = $HUD/Root/Crosshair
