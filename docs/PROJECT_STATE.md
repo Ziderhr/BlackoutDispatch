@@ -119,3 +119,12 @@ El plan y las sondas de auditoría viven en `plan/bd-038`. El laboratorio
 BD-035 aceptado, sus pruebas cooperativas y las ramas anteriores se conservan
 bajo referencias históricas y en un respaldo local verificado. INC-08 y
 T-14 siguen registrados. [Plan BD-038](BD-038.md) · [Contratos](BD-038-CONTRATOS.md)
+
+## BD-041 · Fundación individual
+
+`solitario/bd-041` implementa la entrada individual, el port selectivo de BD-026
+y el ciclo de dos capítulos provisionales con guardado recuperable. La nueva
+meta de campaña es 4–6 horas. INC-08 quedó corregida en la variante individual
+y T-14 se ejecutó en Forward+ con el actor provisional. Las ramas históricas
+quedan disponibles. [Implementación y reversión](BD-041.md) ·
+[Contrato A+B entregado a Antigravity](BD-041-THE-RELAY.md)
