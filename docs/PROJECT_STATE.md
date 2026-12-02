@@ -142,3 +142,14 @@ Candidato aislado para el Director con sala auxiliar, mapa de campo, agachamient
 ocultamiento, Resonancia progresiva y cierre de Z5. Mantiene la geometría de
 referencia BD-043 y un ramal provisional hasta cotejar el plano final BD-040.
 [Diseño, medición y ejecución](BD-044.md)
+
+## BD-044 · Revisión de geometría y preparación
+
+`revision/bd-044` conserva el prototipo aprobado en
+`a31de306eb3bb730116ced7f70802e3758c023ac` y añade documentación y una
+sonda de levantamiento. El trazado actual y los anclajes están medidos. El
+cotejo definitivo requiere el plano acotado BD-040 y el ritmo requiere una
+partida humana. Las 38 comprobaciones reportaron cero fallos de aserción.
+Se reprodujo la fuga de recursos al finalizar el host ENet histórico.
+[Informe](BD-044-REVISION.md) · [Contratos de arte](BD-044-INTEGRACION-ARTE.md) ·
+[Ficha humana](BD-044-EVALUACION-HUMANA.md) · [Relevo a BD-045.2](BD-045.2-HANDOFF.md)
