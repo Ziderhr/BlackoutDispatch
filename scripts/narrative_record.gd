@@ -2,6 +2,7 @@ extends Interactable
 class_name NarrativeRecord
 ## Small, replayable environmental records revealed through the player's radio HUD.
 
+@export var persistent_id := ""
 @export var message_key := "lore.facility"
 @onready var _static_sound: AudioStreamPlayer3D = get_node_or_null("StaticSound") as AudioStreamPlayer3D
 
@@ -21,7 +22,12 @@ func request_interact(peer_id: int) -> void:
 		return
 	if not _is_valid_interactor(peer_id, 2.8):
 		return
-	_show_record.rpc(peer_id, message_key)
+	var world := get_tree().get_first_node_in_group("campaign_chapters")
+	if world != null:
+		get_node("/root/Campaign").remember_record(world, persistent_id)
+		_show_record(peer_id, message_key)
+	else:
+		_show_record.rpc(peer_id, message_key)
 
 @rpc("authority", "call_local", "reliable")
 func _show_record(peer_id: int, key: String) -> void:

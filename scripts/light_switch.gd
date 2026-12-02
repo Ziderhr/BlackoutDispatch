@@ -3,6 +3,7 @@ class_name LightSwitch
 ## Network-synchronized light switch / breaker.
 ## Toggles a target Light3D and spatializes SFX_Breaker_Pull.wav for every peer cleanly.
 
+@export var persistent_id := ""
 @export var light_path: NodePath
 @export var on_energy: float = 2.0
 @export var off_energy: float = 0.0

@@ -6,6 +6,8 @@ const PORT = 7777
 const DEFAULT_IP = "127.0.0.1"
 
 @export var campaign_chapter := false
+@export var campaign_id := ""
+@export var campaign_extraction_offset := Vector3.ZERO
 @export var player_scene: PackedScene = preload("res://scenes/player.tscn")
 @export_range(0.1, 60.0, 0.1) var client_connection_timeout := 10.0
 
@@ -23,9 +25,13 @@ var _quitting := false
 @onready var _audio_director: AudioDirector = get_node_or_null("AudioDirector") as AudioDirector
 
 var _client_disconnect_handler: Callable
+var _campaign_message: Label
+var _campaign_message_timer: Timer
 
 func _enter_tree() -> void:
 	if campaign_chapter:
+		add_to_group("campaign_chapters")
+		get_node("LevelGreybox/ExtractionZone").position += campaign_extraction_offset
 		var spawner := get_node("MultiplayerSpawner")
 		remove_child(spawner)
 		spawner.free()
@@ -36,6 +42,21 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	$GameManager.round_restarted.connect(_restart_round_audio)
+	if campaign_chapter:
+		# This callback only polls pending ENet connections in the legacy scene.
+		set_process(false)
+		$ReceptionCheckpoint.body_entered.connect(_on_checkpoint_entered)
+		_campaign_message = Label.new()
+		_campaign_message.position = Vector2(22, 22)
+		_campaign_message.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_campaign_message.hide()
+		$UI.add_child(_campaign_message)
+		_campaign_message_timer = Timer.new()
+		_campaign_message_timer.one_shot = true
+		_campaign_message_timer.timeout.connect(_campaign_message.hide)
+		add_child(_campaign_message_timer)
+		get_node("/root/Campaign").status_changed.connect(_display_campaign_status)
+		get_node("/root/SettingsManager").apply_world_brightness()
 	get_tree().auto_accept_quit = false
 	# Menu buttons are now handled by MainMenu UI
 	# Ensure menu camera starts active
@@ -45,7 +66,8 @@ func _ready() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
-		quit_game()
+		if not campaign_chapter or not get_node("/root/Campaign").is_transitioning():
+			quit_game()
 
 func quit_game() -> void:
 	if _quitting:
@@ -121,6 +143,50 @@ func start_single_player() -> void:
 	cleanup_session()
 	_start_local_round()
 
+func start_campaign_round(snapshot: Dictionary, spawn: Vector3, show_intro: bool) -> void:
+	var manager := $GameManager as GameManager
+	var player := _spawn_local_campaign_player(spawn, show_intro)
+	_hide_menus()
+	player.camera.make_current()
+	manager.restore_checkpoint(snapshot)
+	manager.start_round()
+	_start_round_audio()
+	if show_intro and _audio_director:
+		_audio_director.trigger_dispatch_duck()
+
+func _spawn_local_campaign_player(spawn: Vector3, show_intro: bool) -> CharacterBody3D:
+	var player := player_scene.instantiate() as CharacterBody3D
+	var sync := player.get_node("MultiplayerSynchronizer")
+	player.remove_child(sync)
+	sync.free()
+	player.name = "1"
+	player.campaign_spawn = spawn
+	player.show_intro = show_intro
+	players_container.add_child(player)
+	return player
+
+func _display_campaign_status(key: String) -> void:
+	_campaign_message.text = TranslationServer.translate(key) if not key.is_empty() else ""
+	_campaign_message.visible = not key.is_empty() and not main_menu.visible
+	_campaign_message_timer.stop()
+	if key == "campaign.checkpoint_saved" and _campaign_message.visible:
+		_campaign_message_timer.start(3.0)
+
+func _on_checkpoint_entered(body: Node3D) -> void:
+	var player := players_container.get_node_or_null("1") as CharacterBody3D
+	if body == player and player.is_alive and not $GameManager.victory and not $GameManager.defeat:
+		get_node("/root/Campaign").reach_checkpoint(self, "reception")
+
+func prepare_campaign_unload() -> void:
+	cleanup_session()
+	_campaign_message_timer.stop()
+	_campaign_message.hide()
+	process_mode = Node.PROCESS_MODE_DISABLED
+
+func show_campaign_menu() -> void:
+	process_mode = Node.PROCESS_MODE_INHERIT
+	main_menu.show_menu()
+
 func start_host(max_clients: int) -> void:
 	if campaign_chapter or _quitting:
 		return
@@ -136,6 +202,9 @@ func start_host(max_clients: int) -> void:
 	_start_local_round()
 
 func _start_local_round() -> void:
+	if campaign_chapter:
+		start_campaign_round({"doors": [], "breakers": []}, Vector3(-2.0, 0.2, 9.0), true)
+		return
 	var game_manager := get_node_or_null("GameManager") as GameManager
 	_start_round_audio()
 	_spawn_player(1)
@@ -258,10 +327,6 @@ func _spawn_player(id: int) -> void:
 		return
 
 	var player := player_scene.instantiate()
-	if campaign_chapter:
-		var sync := player.get_node("MultiplayerSynchronizer")
-		player.remove_child(sync)
-		sync.free()
 	player.name = str(id)
 	player.velocity = Vector3.ZERO
 	if id == 1:

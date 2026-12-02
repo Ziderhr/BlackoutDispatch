@@ -68,6 +68,8 @@ func _on_main_menu() -> void:
 	var main_node := get_node_or_null("/root/Main")
 	if main_node and main_node.has_method("cleanup_session"):
 		main_node.cleanup_session()
+		if main_node.is_in_group("campaign_chapters"):
+			get_node("/root/Campaign").leave(main_node)
 	elif multiplayer.has_multiplayer_peer():
 		multiplayer.multiplayer_peer.close()
 		multiplayer.multiplayer_peer = null

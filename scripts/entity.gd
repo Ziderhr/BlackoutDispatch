@@ -138,6 +138,8 @@ func _enable_brain() -> void:
 	# Navigation regions register with the map after scene ready. Wait for the
 	# first physics tick before issuing path queries.
 	for _attempt in range(8):
+		if not is_inside_tree():
+			return
 		if navigation_agent:
 			var map := navigation_agent.get_navigation_map()
 			if map.is_valid() and NavigationServer3D.map_get_iteration_id(map) > 0 and NavigationServer3D.map_get_regions(map).size() > 1:

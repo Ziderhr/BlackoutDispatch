@@ -88,12 +88,14 @@ func _apply_graphics() -> void:
 	else:
 		Engine.max_fps = 0
 
-	# Apply brightness to WorldEnvironment
-	var world_env := get_node_or_null("/root/Main/WorldEnvironment")
+	apply_world_brightness()
+	_apply_shadow_quality(int(g["shadow_quality"]))
+
+func apply_world_brightness() -> void:
+	var world_env := get_node_or_null("/root/Main/WorldEnvironment") as WorldEnvironment
 	if world_env and world_env.environment:
 		world_env.environment.adjustment_enabled = true
-		world_env.environment.adjustment_brightness = clamp(float(g["brightness"]), 0.6, 1.3)
-	_apply_shadow_quality(int(g["shadow_quality"]))
+		world_env.environment.adjustment_brightness = clampf(float(_settings.graphics.brightness), 0.6, 1.3)
 
 func _apply_shadow_quality(quality: int) -> void:
 	# The positional atlas drives the flashlight and other spot/omni shadows;

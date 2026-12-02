@@ -20,6 +20,7 @@ config/icon="res://icon.svg"
 SettingsManager="*res://scripts/settings_manager.gd"
 Translations="*res://scripts/translations.gd"
 NoiseSystem="*res://scripts/noise_system.gd"
+Campaign="*res://scripts/campaign/campaign.gd"
 
 [display]
 

@@ -8,6 +8,7 @@ class_name Door
 # Switch it when the 1 m aperture clears an approximately 0.8 m capsule.
 const PASSABLE_ANGLE := PI * 0.43
 
+@export var persistent_id := ""
 @export var open_angle: float = 95.0
 @export var tween_time: float = 0.45
 @export var open_tween_time: float = 0.65

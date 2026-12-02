@@ -16,6 +16,9 @@ extends Control
 @onready var menu_container: Control = $MenuContainer
 @onready var buttons_vbox: Control = $MenuContainer/ButtonsVBox
 
+var continue_btn: Button
+var _campaign_status: Label
+var _campaign_confirm: ConfirmationDialog
 var _connection_status: Label
 var _connection_pending := false
 var _connection_message := ""
@@ -36,6 +39,7 @@ func _ready() -> void:
 		join_btn.hide()
 		host_btn.disabled = true
 		join_btn.disabled = true
+		_setup_campaign_menu()
 	else:
 		host_btn.pressed.connect(_on_host)
 		join_btn.pressed.connect(_on_join)
@@ -58,7 +62,14 @@ func _ready() -> void:
 
 func _translate_ui(_lang_code: String = "") -> void:
 	var tr := TranslationServer
-	single_player_btn.text = tr.translate("menu.single_player")
+	single_player_btn.text = tr.translate("campaign.new" if continue_btn else "menu.single_player")
+	if continue_btn:
+		continue_btn.text = tr.translate("campaign.continue")
+		_campaign_confirm.title = tr.translate("campaign.new")
+		_campaign_confirm.dialog_text = tr.translate("campaign.confirm_new")
+		_campaign_confirm.ok_button_text = tr.translate("campaign.new")
+		_campaign_confirm.cancel_button_text = tr.translate("menu.back")
+		_refresh_campaign_status(get_node("/root/Campaign").message_key)
 	host_btn.text = tr.translate("menu.host")
 	join_btn.text = tr.translate("menu.join")
 	settings_btn.text = tr.translate("menu.settings")
@@ -80,8 +91,33 @@ func _process(delta: float) -> void:
 	menu_camera.rotation.y = sin(time * 0.3) * sway_amount * 0.5
 	menu_camera.rotation.x = cos(time * 0.2) * sway_amount * 0.3
 
+func _setup_campaign_menu() -> void:
+	continue_btn = single_player_btn.duplicate(0) as Button
+	continue_btn.name = "ContinueButton"
+	buttons_vbox.add_child(continue_btn)
+	buttons_vbox.move_child(continue_btn, 0)
+	continue_btn.pressed.connect(get_node("/root/Campaign").resume)
+	_campaign_status = Label.new()
+	_campaign_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	buttons_vbox.add_child(_campaign_status)
+	_campaign_confirm = ConfirmationDialog.new()
+	_campaign_confirm.confirmed.connect(get_node("/root/Campaign").new_campaign)
+	add_child(_campaign_confirm)
+	get_node("/root/Campaign").status_changed.connect(_refresh_campaign_status)
+
+func _refresh_campaign_status(key: String) -> void:
+	continue_btn.disabled = not get_node("/root/Campaign").can_continue()
+	single_player_btn.disabled = not get_node("/root/Campaign").can_start_new()
+	_campaign_status.visible = not key.is_empty() and key != "campaign.checkpoint_saved"
+	_campaign_status.text = TranslationServer.translate(key) if _campaign_status.visible else ""
+
 func _on_single_player() -> void:
-	if main_script:
+	if continue_btn:
+		if get_node("/root/Campaign").requires_new_confirmation():
+			_campaign_confirm.popup_centered()
+		else:
+			get_node("/root/Campaign").new_campaign()
+	else:
 		main_script.start_single_player()
 
 func _on_host() -> void:

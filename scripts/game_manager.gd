@@ -60,7 +60,12 @@ func _ready() -> void:
 		translations.language_changed.connect(_on_language_changed)
 
 func _on_restart_pressed() -> void:
-	if _is_authoritative_server():
+	if get_parent().is_in_group("campaign_chapters"):
+		if victory:
+			get_node("/root/Campaign").continue_after_victory()
+		else:
+			get_node("/root/Campaign").retry_checkpoint()
+	elif _is_authoritative_server():
 		reset_game()
 
 func start_round() -> void:
@@ -203,6 +208,8 @@ func _trigger_victory() -> void:
 	round_ended.emit()
 	_sync_extraction_status.rpc(0, false)
 	_broadcast_game_over.rpc(true)
+	if get_parent().is_in_group("campaign_chapters"):
+		get_node("/root/Campaign").on_victory(get_parent())
 
 func _trigger_defeat() -> void:
 	if defeat: return
@@ -237,7 +244,7 @@ func _broadcast_game_over(won: bool) -> void:
 	var restart_btn := overlay.get_node_or_null("RestartButton") as Button
 	var wait_lbl := overlay.get_node_or_null("WaitingLabel") as Label
 	if restart_btn:
-		restart_btn.text = TranslationServer.translate("hud.restart")
+		restart_btn.text = _restart_text()
 		restart_btn.visible = _is_authoritative_server()
 		restart_btn.disabled = false
 	if wait_lbl:
@@ -334,6 +341,37 @@ func _sync_objective_state(breakers_on: int, power_restored: bool) -> void:
 		if pl.has_method("set_objective_state"):
 			pl.set_objective_state(breakers_on, power_restored)
 
+func _restart_text() -> String:
+	if get_parent().is_in_group("campaign_chapters"):
+		return TranslationServer.translate("campaign.next" if victory else "campaign.retry")
+	return TranslationServer.translate("hud.restart")
+
+func capture_checkpoint() -> Dictionary:
+	var breakers := []
+	var doors := []
+	for breaker in _breakers:
+		if breaker._is_on and not breaker.persistent_id.is_empty():
+			breakers.append(breaker.persistent_id)
+	for door in get_tree().get_nodes_in_group("doors"):
+		if door is Door and door.is_open() and not door.persistent_id.is_empty():
+			doors.append(door.persistent_id)
+	return {"breakers": breakers, "doors": doors}
+
+func restore_checkpoint(snapshot: Dictionary) -> void:
+	_powered_breakers.clear()
+	for breaker in _breakers:
+		var active: bool = snapshot.breakers.has(breaker.persistent_id)
+		breaker.sync_initial_state(active)
+		if active:
+			_powered_breakers.append(breaker)
+	for door in get_tree().get_nodes_in_group("doors"):
+		if door is Door:
+			door.sync_initial_state(snapshot.doors.has(door.persistent_id))
+	_highest_breaker_count = _powered_breakers.size()
+	var powered := _highest_breaker_count >= max_breakers
+	_sync_level_power(powered)
+	_sync_objective_state(_highest_breaker_count, powered)
+
 func sync_player_state(peer_id: int) -> void:
 	if not multiplayer.has_multiplayer_peer() or not _is_authoritative_server():
 		return
@@ -364,7 +402,7 @@ func _on_language_changed(_lang_code: String) -> void:
 		title.text = TranslationServer.translate("hud.victory" if victory else "hud.defeat")
 	var restart_btn := overlay.get_node_or_null("RestartButton") as Button
 	if restart_btn:
-		restart_btn.text = TranslationServer.translate("hud.restart")
+		restart_btn.text = _restart_text()
 	var wait_lbl := overlay.get_node_or_null("WaitingLabel") as Label
 	if wait_lbl:
 		wait_lbl.text = TranslationServer.translate("hud.waiting_host")

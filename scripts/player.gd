@@ -47,6 +47,8 @@ const DEATH_TEXT := "ABATIDO - Esperando al equipo..."
 @onready var death_label: Label = $HUD/Root/DeathLabel
 @onready var mesh_instance: MeshInstance3D = $MeshInstance3D
 
+var campaign_spawn := Vector3.INF
+var show_intro := true
 var stamina := MAX_STAMINA
 var _regeneration_delay := 0.0
 var _exhausted := false
@@ -73,13 +75,18 @@ func _enter_tree() -> void:
 	if sync:
 		sync.set_multiplayer_authority(peer_id)
 
+func _spawn_position() -> Vector3:
+	if campaign_spawn != Vector3.INF:
+		return campaign_spawn
+	return SPAWN_PEER_1 if name.to_int() == 1 else SPAWN_PEER_2
+
 func _ready() -> void:
 	velocity = Vector3.ZERO
 	add_to_group("players")
 	_apply_settings()
 	if is_multiplayer_authority():
 		mesh_instance.visible = false
-		position = SPAWN_PEER_1 if name.to_int() == 1 else SPAWN_PEER_2
+		position = _spawn_position()
 		camera.current = true
 		camera.make_current()
 		camera.fov = _fov
@@ -92,7 +99,8 @@ func _ready() -> void:
 		if death_label:
 			death_label.visible = false
 		_refresh_localized_hud()
-		_show_transmission("dispatch.intro")
+		if show_intro:
+			_show_transmission("dispatch.intro")
 	_update_hud()
 
 	# Connect to settings changes
@@ -149,7 +157,7 @@ func _apply_alive_state(alive: bool) -> void:
 			flashlight.visible = true
 		if head:
 			head.rotation.x = 0.0
-		position = SPAWN_PEER_1 if name.to_int() == 1 else SPAWN_PEER_2
+		position = _spawn_position()
 		velocity = Vector3.ZERO
 		_is_sprinting = false
 		_exhausted = false
@@ -268,7 +276,7 @@ func _physics_process(delta: float) -> void:
 
 	if position.y < FALL_RESPAWN_Y:
 		velocity = Vector3.ZERO
-		position = SPAWN_PEER_1 if name.to_int() == 1 else SPAWN_PEER_2
+		position = _spawn_position()
 
 func _emit_movement_noise(delta: float, has_input: bool) -> void:
 	if not has_input or not is_on_floor():

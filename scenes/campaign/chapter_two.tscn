@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/campaign/chapter_one.tscn" id="1_world"]
+
+[sub_resource type="StandardMaterial3D" id="AnnexMarkerMaterial"]
+albedo_color = Color(0.13, 0.2, 0.25, 1)
+metallic = 0.45
+roughness = 0.65
+
+[node name="Main" instance=ExtResource("1_world")]
+campaign_id = "annex"
+campaign_extraction_offset = Vector3(7, 0, 0)
+
+[node name="ReceptionCheckpoint" parent="." index="10"]
+position = Vector3(2.2, 1, 1.7)
+
+[node name="AnnexLandmark" type="CSGBox3D" parent="."]
+position = Vector3(8, 1.35, 16.5)
+size = Vector3(3, 2.7, 0.45)
+use_collision = true
+material = SubResource("AnnexMarkerMaterial")
+
+[node name="AnnexGuideLight" type="OmniLight3D" parent="."]
+position = Vector3(7.5, 2.7, 14)
+light_color = Color(0.37, 0.74, 1, 1)
+light_energy = 2.0
+omni_range = 8.0

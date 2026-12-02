@@ -23,7 +23,7 @@ func _run() -> void:
 	main.start_client("127.0.0.1", 7777)
 	_check(main.multiplayer.multiplayer_peer is OfflineMultiplayerPeer and not main.has_node("Players/1"),
 		"la escena individual bloquea los accesos programáticos a ENet")
-	menu.single_player_btn.pressed.emit()
+	main.start_single_player()
 	await physics_frame
 	_check(main.has_node("Players/1") and main.get_node("Players").get_child_count() == 1,
 		"una persona puede iniciar con el puerto ocupado")
