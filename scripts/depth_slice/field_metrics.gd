@@ -16,7 +16,7 @@ var _last_phase := -1
 var _sample_delay := 0.0
 
 func _ready() -> void:
-	set_process(false)
+	set_physics_process(false)
 	var mission := $"../GameManager"
 	mission.played_action.connect(record_action)
 	mission.round_ended.connect(func() -> void: finish("victory" if mission.victory else "defeat"))
@@ -39,12 +39,12 @@ func begin(player: CharacterBody3D, checkpoint: String) -> void:
 	_last_phase = -1
 	_sample_delay = 0.0
 	_event({"type": "begin", "checkpoint": checkpoint})
-	set_process(true)
+	set_physics_process(true)
 
 func record_action(action: String) -> void:
 	_event({"type": "interaction", "action": action})
 
-func _process(delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	var world := get_parent()
 	var phase: int = world.get_node("PacingDirector").phase
 	var step := Vector2(_player.position.x - _previous.x, _player.position.z - _previous.z).length()
@@ -82,7 +82,7 @@ func finish(outcome: String) -> void:
 		"phase_exposure_s": snappedf(_encounter, 0.01), "pursuit_s": snappedf(_pursuit_s, 0.01), "inspection_s": snappedf(_inspection_s, 0.01), "map_s": snappedf(_map_time, 0.01)})
 	_stream.close()
 	_stream = null
-	set_process(false)
+	set_physics_process(false)
 
 func _exit_tree() -> void:
 	finish("tree_exit")
