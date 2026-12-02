@@ -4,14 +4,15 @@ extends Node
 signal status_changed(message_key: String)
 signal chapter_started(chapter_id: String, checkpoint_id: String)
 
-const FIRST := "blackout"
-const DEFINITIONS := [
+@export var first_chapter := "blackout"
+@export var definitions := [
 	"res://scenes/campaign/blackout.tres",
 	"res://scenes/campaign/annex.tres",
 ]
 const STATE_ARRAYS := ["completed", "records", "breakers", "doors"]
 
-var saves := CampaignSaveRepository.new()
+@export var save_directory := "user://campaign"
+var saves: CampaignSaveRepository
 var _catalog: Dictionary[String, CampaignChapterDefinition] = {}
 var _slot: Dictionary
 var _snapshot: Dictionary
@@ -21,7 +22,8 @@ var _quitting := false
 var message_key := ""
 
 func _ready() -> void:
-	for path in DEFINITIONS:
+	saves = CampaignSaveRepository.new(save_directory)
+	for path in definitions:
 		var definition := load(path) as CampaignChapterDefinition
 		_catalog[definition.id] = definition
 	refresh_save()
@@ -72,7 +74,7 @@ func can_start_new() -> bool:
 func new_campaign() -> void:
 	if _transitioning or not can_start_new():
 		return
-	var starting := _catalog[FIRST].entry_state()
+	var starting := _catalog[first_chapter].entry_state()
 	if _save(starting, true):
 		_load_chapter(starting, true)
 
@@ -143,7 +145,7 @@ func _save(data: Dictionary, replace_corrupt := false) -> bool:
 	return _slot.error == OK
 
 func _return_to_title() -> void:
-	_load_chapter(_catalog[FIRST].entry_state(), false, false)
+	_load_chapter(_catalog[first_chapter].entry_state(), false, false)
 
 func _load_chapter(data: Dictionary, show_intro: bool, play := true) -> void:
 	_transitioning = true

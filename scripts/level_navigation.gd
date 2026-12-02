@@ -24,6 +24,8 @@ const WALKABLE_RECTS := [
 	Rect2(6.15, -2.65, 4.65, 5.5),
 ]
 
+var layout_rects: Array[Rect2] = []
+
 func _ready() -> void:
 	if not multiplayer.is_server():
 		return
@@ -32,8 +34,9 @@ func _ready() -> void:
 	# explicit and easy to extend as the level grows.
 	set_navigation_mesh(null)
 	NavigationServer3D.map_set_edge_connection_margin(get_navigation_map(), 0.15)
-	for i in range(WALKABLE_RECTS.size()):
-		var value: Variant = WALKABLE_RECTS[i]
+	var rects: Array = WALKABLE_RECTS if layout_rects.is_empty() else layout_rects
+	for i in rects.size():
+		var value: Variant = rects[i]
 		var rect: Rect2 = value
 		var x0: float = rect.position.x
 		var z0: float = rect.position.y

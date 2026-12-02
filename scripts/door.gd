@@ -6,6 +6,8 @@ class_name Door
 
 # The legacy collision closes the doorway instead of tracking the whole leaf.
 # Switch it when the 1 m aperture clears an approximately 0.8 m capsule.
+signal passage_changed(passable: bool)
+
 const PASSABLE_ANGLE := PI * 0.43
 
 @export var persistent_id := ""
@@ -31,6 +33,9 @@ func _ready() -> void:
 
 func get_interaction_text() -> String:
 	return TranslationServer.translate("hud.prompt_door_close" if _is_open else "hud.prompt_door_open")
+
+func allows_opening() -> bool:
+	return true
 
 func is_open() -> bool:
 	return _is_open
@@ -101,6 +106,7 @@ func _set_hinge_angle(angle: float) -> void:
 	if _collision_shape and cleared != _collision_cleared:
 		_collision_cleared = cleared
 		_collision_shape.set_deferred("disabled", cleared)
+		passage_changed.emit(cleared)
 
 func _stop_door_sounds() -> void:
 	if _door_sound and _door_sound.playing:

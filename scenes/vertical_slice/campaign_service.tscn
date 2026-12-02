@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/campaign.gd" id="1_service"]
+
+[node name="SliceCampaign" type="Node"]
+script = ExtResource("1_service")
+first_chapter = "slice_01"
+definitions = ["res://scenes/vertical_slice/slice_01.tres"]
+save_directory = "user://vertical_slice_01"

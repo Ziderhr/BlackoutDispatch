@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/campaign/chapter_one.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scripts/vertical_slice/slice_world.gd" id="2_world"]
+
+[node name="Main" instance=ExtResource("1_base")]
+script = ExtResource("2_world")
+campaign_id = "slice_01"
+campaign_service_name = "SliceCampaign"

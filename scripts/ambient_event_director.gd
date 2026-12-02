@@ -44,6 +44,15 @@ var _knock_timer: Timer            # delay entre golpes
 var _silhouette: MeshInstance3D    # nodo silueta reutilizable
 var _silhouette_tween: Tween
 var _schedule_active := false
+var _decorative_gain := 0.0
+var _event_gain := -12.0
+
+func set_decorative_mix_db(gain: float) -> void:
+	_decorative_gain = gain
+	if is_instance_valid(_audio):
+		_audio.volume_db = _event_gain + gain
+	if is_instance_valid(_audio2):
+		_audio2.volume_db = -13.0 + gain
 
 func _ready() -> void:
 	_rng.randomize()
@@ -190,20 +199,23 @@ func _play_event(kind: int, light_path: NodePath, event_position: Vector3) -> vo
 			_audio.bus = &"Ambient"
 			_audio.stream = METAL_SOUND
 			_audio.position = event_position
-			_audio.volume_db = -12.0
+			_event_gain = -12.0
+			_audio.volume_db = _event_gain + _decorative_gain
 			_audio.play()
 		EventKind.RADIO_STATIC:
 			_audio.bus = &"Voice"
 			_audio.stream = RADIO_SOUND
 			_audio.position = event_position
-			_audio.volume_db = -17.0
+			_event_gain = -17.0
+			_audio.volume_db = _event_gain + _decorative_gain
 			_audio.play()
 		EventKind.DOOR_KNOCK:
 			# Primer golpe
 			_audio.bus = &"Ambient"
 			_audio.stream = KNOCK_SOUND
 			_audio.position = event_position
-			_audio.volume_db = -10.0
+			_event_gain = -10.0
+			_audio.volume_db = _event_gain + _decorative_gain
 			_audio.play()
 			_audio2.position = event_position
 			_knock_timer.start(_rng.randf_range(0.45, 0.65))
@@ -214,7 +226,7 @@ func _play_second_knock() -> void:
 	if _schedule_active:
 		_audio2.bus = &"Ambient"
 		_audio2.stream = KNOCK_SOUND
-		_audio2.volume_db = -13.0
+		_audio2.volume_db = -13.0 + _decorative_gain
 		_audio2.play()
 
 ## Anima la silueta: aparece en event_position, se mueve ~1.6 m en 0.55 s y desaparece.

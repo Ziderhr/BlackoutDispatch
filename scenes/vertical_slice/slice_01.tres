@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CampaignChapterDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/chapter_definition.gd" id="1_definition"]
+[ext_resource type="PackedScene" path="res://scenes/vertical_slice/slice_01.tscn" id="2_scene"]
+
+[resource]
+script = ExtResource("1_definition")
+id = "slice_01"
+scene = ExtResource("2_scene")
+checkpoints = Dictionary[String, Vector3]({"entry": Vector3(-2, 0.2, 14), "reception": Vector3(-2.2, 0.2, 1.7), "powered": Vector3(11.8, 0.2, -11.7)})

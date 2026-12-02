@@ -7,6 +7,7 @@ const DEFAULT_IP = "127.0.0.1"
 
 @export var campaign_chapter := false
 @export var campaign_id := ""
+@export var campaign_service_name := "Campaign"
 @export var campaign_extraction_offset := Vector3.ZERO
 @export var player_scene: PackedScene = preload("res://scenes/player.tscn")
 @export_range(0.1, 60.0, 0.1) var client_connection_timeout := 10.0
@@ -27,6 +28,9 @@ var _quitting := false
 var _client_disconnect_handler: Callable
 var _campaign_message: Label
 var _campaign_message_timer: Timer
+
+func campaign_service() -> Node:
+	return get_tree().root.get_node(campaign_service_name)
 
 func _enter_tree() -> void:
 	if campaign_chapter:
@@ -57,7 +61,7 @@ func _ready() -> void:
 		_campaign_message_timer.one_shot = true
 		_campaign_message_timer.timeout.connect(_campaign_message.hide)
 		add_child(_campaign_message_timer)
-		get_node("/root/Campaign").status_changed.connect(_display_campaign_status)
+		campaign_service().status_changed.connect(_display_campaign_status)
 		get_node("/root/SettingsManager").apply_world_brightness()
 	get_tree().auto_accept_quit = false
 	# Menu buttons are now handled by MainMenu UI
@@ -68,7 +72,7 @@ func _ready() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
-		if not campaign_chapter or not get_node("/root/Campaign").is_transitioning():
+		if not campaign_chapter or not campaign_service().is_transitioning():
 			quit_game()
 
 func quit_game() -> void:
@@ -177,7 +181,7 @@ func _display_campaign_status(key: String) -> void:
 func _on_checkpoint_entered(body: Node3D, checkpoint_id: String) -> void:
 	var player := players_container.get_node_or_null("1") as CharacterBody3D
 	if body == player and player.is_alive and not $GameManager.victory and not $GameManager.defeat:
-		get_node("/root/Campaign").reach_checkpoint(self, checkpoint_id)
+		campaign_service().reach_checkpoint(self, checkpoint_id)
 
 func prepare_campaign_unload() -> void:
 	cleanup_session()

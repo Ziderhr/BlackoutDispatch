@@ -483,12 +483,12 @@ func _update_door_approach(delta: float) -> void:
 	var blocking_door: Door = null
 	for c_i in range(get_slide_collision_count()):
 		var collider := get_slide_collision(c_i).get_collider()
-		if collider is Door and not collider.is_open():
+		if collider is Door and not collider.is_open() and collider.allows_opening():
 			blocking_door = collider
 			break
 	if blocking_door == null:
 		for node in get_tree().get_nodes_in_group("doors"):
-			if not (node is Door) or node.is_open():
+			if not (node is Door) or node.is_open() or not node.allows_opening():
 				continue
 			var to_door := Vector2(node.global_position.x - global_position.x, node.global_position.z - global_position.z)
 			var door_dist := to_door.length()
@@ -575,7 +575,7 @@ func _update_stuck_recovery(delta: float) -> void:
 
 func _try_open_nearby_door() -> bool:
 	for node in get_tree().get_nodes_in_group("doors"):
-		if node is Door and global_position.distance_to(node.global_position) <= 3.5 and not node.is_open():
+		if node is Door and node.allows_opening() and not node.is_open() and global_position.distance_to(node.global_position) <= 3.5:
 			node._apply_state.rpc(true, 0)
 			return true
 	return false

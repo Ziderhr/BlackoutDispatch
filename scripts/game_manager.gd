@@ -62,9 +62,9 @@ func _ready() -> void:
 func _on_restart_pressed() -> void:
 	if get_parent().is_in_group("campaign_chapters"):
 		if victory:
-			get_node("/root/Campaign").continue_after_victory()
+			get_parent().campaign_service().continue_after_victory()
 		else:
-			get_node("/root/Campaign").retry_checkpoint()
+			get_parent().campaign_service().retry_checkpoint()
 	elif _is_authoritative_server():
 		reset_game()
 
@@ -85,22 +85,22 @@ func _get_extraction_zone() -> Area3D:
 
 func _check_breakers() -> void:
 	var powered: Array[LightSwitch] = []
-	var latest_position := Vector3.ZERO
+	var latest_breaker: LightSwitch
 	for b in _breakers:
 		if b._is_on:
 			powered.append(b)
 			if not _powered_breakers.has(b):
-				latest_position = b.global_position
+				latest_breaker = b
 	_powered_breakers = powered
 	var on_count := powered.size()
 	if on_count != breakers_activated:
 		breakers_activated = on_count
-		_handle_breaker_count()
+		_handle_breaker_count(latest_breaker)
 	if on_count > _highest_breaker_count:
 		_highest_breaker_count = on_count
-		breaker_milestone_reached.emit(on_count, latest_position)
+		breaker_milestone_reached.emit(on_count, latest_breaker.global_position if latest_breaker else Vector3.ZERO)
 
-func _handle_breaker_count() -> void:
+func _handle_breaker_count(_latest_breaker: LightSwitch) -> void:
 	extraction_enabled = breakers_activated >= max_breakers
 	if not extraction_enabled:
 		_extraction_elapsed = 0.0
@@ -209,7 +209,7 @@ func _trigger_victory() -> void:
 	_sync_extraction_status.rpc(0, false)
 	_broadcast_game_over.rpc(true)
 	if get_parent().is_in_group("campaign_chapters"):
-		get_node("/root/Campaign").on_victory(get_parent())
+		get_parent().campaign_service().on_victory(get_parent())
 
 func _trigger_defeat() -> void:
 	if defeat: return

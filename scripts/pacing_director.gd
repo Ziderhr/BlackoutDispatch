@@ -25,6 +25,8 @@ const ENTITY_EYE_HEIGHT := Vector3(0.0, 1.65, 0.0)
 @onready var _game_manager: GameManager = $"../GameManager"
 @onready var _entrance: Area3D = $BuildingEntrance
 
+var use_power_updates := false
+var intro_duration := INTRO_DURATION
 var phase := Phase.DORMANT
 var player_count := 0
 var noise_heat := 0.0
@@ -51,7 +53,8 @@ func _ready() -> void:
 	_game_manager.round_started.connect(_on_round_started)
 	_game_manager.round_ended.connect(_on_round_ended)
 	_game_manager.session_reset.connect(_on_session_reset)
-	_game_manager.breaker_milestone_reached.connect(_on_breaker_milestone)
+	if not use_power_updates:
+		_game_manager.breaker_milestone_reached.connect(_on_breaker_milestone)
 	var noise_system := get_node_or_null("/root/NoiseSystem")
 	if noise_system:
 		noise_system.noise_emitted.connect(_on_noise_emitted)
@@ -67,9 +70,12 @@ func _on_round_started() -> void:
 	_active = true
 	player_count = get_tree().get_node_count_in_group("players")
 	_waiting_for_entry = true
-	_dormant_lock = INTRO_DURATION
+	_dormant_lock = intro_duration
 	_set_phase(Phase.DORMANT)
 	set_physics_process(true)
+
+func resume_after_entry() -> void:
+	_waiting_for_entry = false
 
 func _on_round_ended() -> void:
 	if not multiplayer.is_server():
@@ -230,6 +236,9 @@ func _start_cooldown() -> void:
 	_retreat_unseen_elapsed = 0.0
 	_entity.start_retreat(exit_position)
 	_set_phase(Phase.COOLDOWN)
+
+func request_restoration_tension(count: int, position: Vector3) -> void:
+	_on_breaker_milestone(count, position)
 
 func _on_breaker_milestone(count: int, position: Vector3) -> void:
 	if not multiplayer.is_server():

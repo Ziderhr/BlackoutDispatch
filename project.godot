@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="BlackoutDispatch"
-run/main_scene="res://scenes/campaign/chapter_one.tscn"
+run/main_scene="res://scenes/vertical_slice/slice_01.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
 
@@ -21,6 +21,7 @@ SettingsManager="*res://scripts/settings_manager.gd"
 Translations="*res://scripts/translations.gd"
 NoiseSystem="*res://scripts/noise_system.gd"
 Campaign="*res://scripts/campaign/campaign.gd"
+SliceCampaign="*res://scenes/vertical_slice/campaign_service.tscn"
 
 [display]
 

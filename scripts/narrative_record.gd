@@ -24,7 +24,7 @@ func request_interact(peer_id: int) -> void:
 		return
 	var world := get_tree().get_first_node_in_group("campaign_chapters")
 	if world != null:
-		get_node("/root/Campaign").remember_record(world, persistent_id)
+		world.campaign_service().remember_record(world, persistent_id)
 		_show_record(peer_id, message_key)
 	else:
 		_show_record.rpc(peer_id, message_key)

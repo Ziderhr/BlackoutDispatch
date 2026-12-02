@@ -69,7 +69,7 @@ func _translate_ui(_lang_code: String = "") -> void:
 		_campaign_confirm.dialog_text = tr.translate("campaign.confirm_new")
 		_campaign_confirm.ok_button_text = tr.translate("campaign.new")
 		_campaign_confirm.cancel_button_text = tr.translate("menu.back")
-		_refresh_campaign_status(get_node("/root/Campaign").message_key)
+		_refresh_campaign_status(main_script.campaign_service().message_key)
 	host_btn.text = tr.translate("menu.host")
 	join_btn.text = tr.translate("menu.join")
 	settings_btn.text = tr.translate("menu.settings")
@@ -96,27 +96,27 @@ func _setup_campaign_menu() -> void:
 	continue_btn.name = "ContinueButton"
 	buttons_vbox.add_child(continue_btn)
 	buttons_vbox.move_child(continue_btn, 0)
-	continue_btn.pressed.connect(get_node("/root/Campaign").resume)
+	continue_btn.pressed.connect(main_script.campaign_service().resume)
 	_campaign_status = Label.new()
 	_campaign_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	buttons_vbox.add_child(_campaign_status)
 	_campaign_confirm = ConfirmationDialog.new()
-	_campaign_confirm.confirmed.connect(get_node("/root/Campaign").new_campaign)
+	_campaign_confirm.confirmed.connect(main_script.campaign_service().new_campaign)
 	add_child(_campaign_confirm)
-	get_node("/root/Campaign").status_changed.connect(_refresh_campaign_status)
+	main_script.campaign_service().status_changed.connect(_refresh_campaign_status)
 
 func _refresh_campaign_status(key: String) -> void:
-	continue_btn.disabled = not get_node("/root/Campaign").can_continue()
-	single_player_btn.disabled = not get_node("/root/Campaign").can_start_new()
+	continue_btn.disabled = not main_script.campaign_service().can_continue()
+	single_player_btn.disabled = not main_script.campaign_service().can_start_new()
 	_campaign_status.visible = not key.is_empty() and key != "campaign.checkpoint_saved"
 	_campaign_status.text = TranslationServer.translate(key) if _campaign_status.visible else ""
 
 func _on_single_player() -> void:
 	if continue_btn:
-		if get_node("/root/Campaign").requires_new_confirmation():
+		if main_script.campaign_service().requires_new_confirmation():
 			_campaign_confirm.popup_centered()
 		else:
-			get_node("/root/Campaign").new_campaign()
+			main_script.campaign_service().new_campaign()
 	else:
 		main_script.start_single_player()
 
