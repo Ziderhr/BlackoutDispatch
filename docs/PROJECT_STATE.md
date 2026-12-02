@@ -135,3 +135,10 @@ quedan disponibles. [Implementación y reversión](BD-041.md) ·
 Resonancia de Retorno, silencio contextual, voz provisional y guardado separado.
 El capítulo base sigue disponible con tres objetivos. INC-09 queda abierta a la
 escucha independiente de Antigravity. [Recorrido y pruebas](BD-043.md)
+
+## BD-044 · Profundidad jugable
+
+Candidato aislado para el Director con sala auxiliar, mapa de campo, agachamiento,
+ocultamiento, Resonancia progresiva y cierre de Z5. Mantiene la geometría de
+referencia BD-043 y un ramal provisional hasta cotejar el plano final BD-040.
+[Diseño, medición y ejecución](BD-044.md)
