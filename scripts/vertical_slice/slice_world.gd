@@ -151,7 +151,7 @@ func _build_slice(level: Node3D, geometry: Node3D) -> void:
 	$GameManager.set_script(SLICE_MISSION)
 	$GameManager.max_breakers = 2
 	$PacingDirector.use_power_updates = true
-	$PacingDirector.intro_duration = 10.0
+	$PacingDirector.intro_duration = 15.0
 	$AudioDirector.set_script(SLICE_AUDIO)
 
 	var b01 := level.get_node("BreakerHallway") as LightSwitch

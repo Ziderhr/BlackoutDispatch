@@ -128,3 +128,10 @@ meta de campaña es 4–6 horas. INC-08 quedó corregida en la variante individu
 y T-14 se ejecutó en Forward+ con el actor provisional. Las ramas históricas
 quedan disponibles. [Implementación y reversión](BD-041.md) ·
 [Contrato A+B entregado a Antigravity](BD-041-THE-RELAY.md)
+
+## BD-043 · Vertical Slice 0.1
+
+`vertical-slice/bd-043` entrega el primer blockout individual con dos objetivos,
+Resonancia de Retorno, silencio contextual, voz provisional y guardado separado.
+El capítulo base sigue disponible con tres objetivos. INC-09 queda abierta a la
+escucha independiente de Antigravity. [Recorrido y pruebas](BD-043.md)
