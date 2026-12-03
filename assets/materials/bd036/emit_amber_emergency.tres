@@ -1,0 +1,20 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/bd036/emit_amber_emergency_albedo.png" id="1_d4g45"]
+[ext_resource type="Texture2D" path="res://assets/textures/bd036/emit_amber_emergency_emission.png" id="2_1u0ol"]
+[ext_resource type="Texture2D" path="res://assets/textures/bd036/emit_amber_emergency_orm.png" id="3_mrhs2"]
+[ext_resource type="Texture2D" path="res://assets/textures/bd036/emit_amber_emergency_normal.png" id="4_dgufp"]
+
+[resource]
+resource_name = "emit_amber_emergency"
+albedo_texture = ExtResource("1_d4g45")
+metallic = 1.0
+metallic_texture = ExtResource("3_mrhs2")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("3_mrhs2")
+roughness_texture_channel = 1
+emission_enabled = true
+emission_energy_multiplier = 6.0
+emission_texture = ExtResource("2_1u0ol")
+normal_enabled = true
+normal_texture = ExtResource("4_dgufp")

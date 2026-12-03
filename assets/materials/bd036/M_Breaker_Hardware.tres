@@ -1,0 +1,19 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/bd036/breaker_v2_hardware_albedo_1k.png" id="1_0brp1"]
+[ext_resource type="Texture2D" path="res://assets/textures/bd036/breaker_v2_hardware_orm_1k.png" id="2_i4g8h"]
+[ext_resource type="Texture2D" path="res://assets/textures/bd036/breaker_v2_hardware_normal_1k.png" id="3_xbpdh"]
+
+[resource]
+resource_name = "M_Breaker_Hardware"
+albedo_texture = ExtResource("1_0brp1")
+metallic = 1.0
+metallic_texture = ExtResource("2_i4g8h")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("2_i4g8h")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("3_xbpdh")
+ao_enabled = true
+ao_light_affect = 0.65
+ao_texture = ExtResource("2_i4g8h")

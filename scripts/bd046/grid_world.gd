@@ -48,7 +48,7 @@ func _build_slice(level: Node3D, _geometry: Node3D) -> void:
 	var navigation := level.get_node("NavigationRegion3D") as NavigationRegion3D
 	var obstacles: Array[Rect2] = []
 	for item in level.get_children():
-		if item is Interactable and not item is Door:
+		if item is Interactable and not item is Door and item.get_collision_layer_value(1):
 			var collision := item.get_node("Collision") as CollisionShape3D
 			var box := collision.shape as BoxShape3D
 			var bounds: AABB = item.transform * (collision.transform * AABB(-box.size * 0.5, box.size))

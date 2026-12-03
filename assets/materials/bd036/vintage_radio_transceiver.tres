@@ -1,0 +1,19 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/bd036_props/vintage_radio_transceiver_diff_2k.jpg" id="1_8ol1e"]
+[ext_resource type="Texture2D" path="res://assets/textures/bd036_props/vintage_radio_transceiver_arm_2k.jpg" id="2_clb6m"]
+[ext_resource type="Texture2D" path="res://assets/textures/bd036_props/vintage_radio_transceiver_nor_gl_2k.jpg" id="3_0f8kj"]
+
+[resource]
+resource_name = "vintage_radio_transceiver"
+albedo_texture = ExtResource("1_8ol1e")
+metallic = 1.0
+metallic_texture = ExtResource("2_clb6m")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("2_clb6m")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("3_0f8kj")
+ao_enabled = true
+ao_light_affect = 0.65
+ao_texture = ExtResource("2_clb6m")

@@ -1,0 +1,19 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/bd036/mat_cage_metal_albedo.png" id="1_tq6df"]
+[ext_resource type="Texture2D" path="res://assets/textures/bd036/mat_cage_metal_orm.png" id="2_cb4kv"]
+[ext_resource type="Texture2D" path="res://assets/textures/bd036/mat_cage_metal_normal.png" id="3_32bgs"]
+
+[resource]
+resource_name = "mat_cage_metal"
+albedo_texture = ExtResource("1_tq6df")
+metallic = 1.0
+metallic_texture = ExtResource("2_cb4kv")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("2_cb4kv")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("3_32bgs")
+ao_enabled = true
+ao_light_affect = 0.65
+ao_texture = ExtResource("2_cb4kv")

@@ -161,3 +161,10 @@ con la planta BD-040, recepción, Hub, Transformadores, Oficina de Control y el
 túnel Z5-NE por ambos extremos. La extracción pasa al Hub. Las escenas modulares
 separan colisión, anclajes y visuales para la integración audiovisual posterior.
 [Geometría, contratos y pruebas](BD-046.md).
+
+## BD-048 · Z3 integrada y verificación de movimiento
+
+`vertical-slice/bd-048` incorpora la selección visual de BD-047 sobre BD-046.
+El auxiliar, Resonancia, puertas y guardado conservan la lógica de campaña.
+La orden BD-048.1 confirma las asignaciones de teclado y conserva el
+controlador de campaña. [Entrega y pruebas](BD-048.md).

@@ -1,0 +1,19 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/bd036/sign_erebus_albedo.png" id="1_06d31"]
+[ext_resource type="Texture2D" path="res://assets/textures/bd036/sign_erebus_orm.png" id="2_fns4k"]
+[ext_resource type="Texture2D" path="res://assets/textures/bd036/sign_erebus_normal.png" id="3_q3wvm"]
+
+[resource]
+resource_name = "sign_erebus"
+albedo_texture = ExtResource("1_06d31")
+metallic = 1.0
+metallic_texture = ExtResource("2_fns4k")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("2_fns4k")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("3_q3wvm")
+ao_enabled = true
+ao_light_affect = 0.65
+ao_texture = ExtResource("2_fns4k")

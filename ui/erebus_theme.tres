@@ -1,0 +1,63 @@
+[gd_resource type="Theme" format=3]
+
+[sub_resource type="StyleBoxFlat" id="panel"]
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+bg_color = Color(0.055, 0.071, 0.082, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.212, 0.259, 0.29, 1)
+
+[sub_resource type="StyleBoxFlat" id="focus"]
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+bg_color = Color(0.09, 0.105, 0.116, 1)
+border_width_left = 2
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.851, 0.541, 0.169, 1)
+
+[sub_resource type="StyleBoxFlat" id="active"]
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+bg_color = Color(0.18, 0.131, 0.079, 1)
+border_width_left = 2
+border_color = Color(0.851, 0.541, 0.169, 1)
+
+[sub_resource type="StyleBoxFlat" id="panel_disabled"]
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+bg_color = Color(0.055, 0.071, 0.082, 0.55)
+border_width_left = 1
+border_color = Color(0.20, 0.24, 0.26, 0.54)
+
+[resource]
+default_font_size = 16
+Button/colors/font_color = Color(0.9, 0.933, 0.949, 1)
+Button/colors/font_disabled_color = Color(0.57, 0.62, 0.64, 1)
+Button/colors/font_hover_color = Color(1, 0.81, 0.54, 1)
+Button/colors/font_focus_color = Color(1, 0.81, 0.54, 1)
+Button/styles/normal = SubResource("panel")
+Button/styles/focus = SubResource("focus")
+Button/styles/hover = SubResource("focus")
+Button/styles/pressed = SubResource("active")
+Button/styles/disabled = SubResource("panel_disabled")
+Label/colors/font_color = Color(0.9, 0.933, 0.949, 1)
+Panel/styles/panel = SubResource("panel")
+PanelContainer/styles/panel = SubResource("panel")
+ProgressBar/styles/background = SubResource("panel")
+ProgressBar/styles/fill = SubResource("active")
+RichTextLabel/colors/default_color = Color(0.9, 0.933, 0.949, 1)
+RichTextLabel/constants/line_separation = 5
+VBoxContainer/constants/separation = 12

@@ -1,0 +1,19 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/bd036_props/utility_box_02_diff_2k.jpg" id="1_vyw7d"]
+[ext_resource type="Texture2D" path="res://assets/textures/bd036_props/utility_box_02_arm_2k.jpg" id="2_by3if"]
+[ext_resource type="Texture2D" path="res://assets/textures/bd036_props/utility_box_02_nor_gl_2k.jpg" id="3_rtkgt"]
+
+[resource]
+resource_name = "utility_box_02"
+albedo_texture = ExtResource("1_vyw7d")
+metallic = 1.0
+metallic_texture = ExtResource("2_by3if")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("2_by3if")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("3_rtkgt")
+ao_enabled = true
+ao_light_affect = 0.65
+ao_texture = ExtResource("2_by3if")

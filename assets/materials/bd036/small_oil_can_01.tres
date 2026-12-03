@@ -1,0 +1,19 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/bd036_props/small_oil_can_01_diff_2k.jpg" id="1_00m82"]
+[ext_resource type="Texture2D" path="res://assets/textures/bd036_props/small_oil_can_01_arm_2k.jpg" id="2_is1j0"]
+[ext_resource type="Texture2D" path="res://assets/textures/bd036_props/small_oil_can_01_nor_gl_2k.jpg" id="3_cwi1y"]
+
+[resource]
+resource_name = "small_oil_can_01"
+albedo_texture = ExtResource("1_00m82")
+metallic = 1.0
+metallic_texture = ExtResource("2_is1j0")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("2_is1j0")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("3_cwi1y")
+ao_enabled = true
+ao_light_affect = 0.65
+ao_texture = ExtResource("2_is1j0")

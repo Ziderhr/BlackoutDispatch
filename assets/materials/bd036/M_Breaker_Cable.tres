@@ -1,0 +1,19 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/bd036/mat_black_rubber_albedo.png" id="1_20t8y"]
+[ext_resource type="Texture2D" path="res://assets/textures/bd036/mat_black_rubber_orm.png" id="2_4t5qx"]
+[ext_resource type="Texture2D" path="res://assets/textures/bd036/mat_black_rubber_normal.png" id="3_r334l"]
+
+[resource]
+resource_name = "M_Breaker_Cable"
+albedo_texture = ExtResource("1_20t8y")
+metallic = 1.0
+metallic_texture = ExtResource("2_4t5qx")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("2_4t5qx")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("3_r334l")
+ao_enabled = true
+ao_light_affect = 0.65
+ao_texture = ExtResource("2_4t5qx")

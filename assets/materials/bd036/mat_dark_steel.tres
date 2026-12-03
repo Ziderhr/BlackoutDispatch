@@ -1,0 +1,19 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/bd036/mat_dark_steel_albedo.png" id="1_e358j"]
+[ext_resource type="Texture2D" path="res://assets/textures/bd036/mat_dark_steel_orm.png" id="2_jtj5c"]
+[ext_resource type="Texture2D" path="res://assets/textures/bd036/mat_dark_steel_normal.png" id="3_aa6hk"]
+
+[resource]
+resource_name = "mat_dark_steel"
+albedo_texture = ExtResource("1_e358j")
+metallic = 1.0
+metallic_texture = ExtResource("2_jtj5c")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("2_jtj5c")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("3_aa6hk")
+ao_enabled = true
+ao_light_affect = 0.65
+ao_texture = ExtResource("2_jtj5c")

@@ -24,6 +24,11 @@ func play_chapter_voice(voice: AudioStream) -> void:
 		_dispatch_player.stop()
 		_voice_ready_usec = Time.get_ticks_usec() + roundi(_mix_settle_time() * 1000000.0)
 
+func chapter_voice_position(track: AudioStream) -> float:
+	if track and _dispatch_player.playing and _dispatch_player.stream == track:
+		return _dispatch_player.get_playback_position()
+	return -1.0
+
 func _process(delta: float) -> void:
 	resonance_remaining = maxf(0.0, resonance_remaining - delta)
 	threat_memory = maxf(0.0, threat_memory - delta)

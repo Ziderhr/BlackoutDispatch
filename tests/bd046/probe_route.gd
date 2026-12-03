@@ -10,8 +10,8 @@ func _run() -> void:
 		capture_directory = args[1]
 	for action in ["move_forward", "move_back", "move_left", "move_right", "interact", "field_map", "crouch"]:
 		InputMap.action_erase_events(action)
-	var service := root.get_node("GridCampaign")
-	change_scene_to_file(GRID)
+	var service := root.get_node(_campaign_target())
+	change_scene_to_file(_scene_path())
 	await scene_changed
 	current_scene.get_node("UI/MainMenu").single_player_btn.pressed.emit()
 	await service.chapter_started
@@ -27,12 +27,21 @@ func _run() -> void:
 	await _route()
 	var elapsed := (Time.get_ticks_msec() - began) / 1000.0
 	_check(mission.victory, "misión completada")
-	print("BD046_ROUTE_RESULT mode=%s elapsed=%.3f meters=%.2f failures=%d" % [mode, elapsed, travel, failures])
+	print("%s_ROUTE_RESULT mode=%s elapsed=%.3f meters=%.2f failures=%d" % [_result_prefix(), mode, elapsed, travel, failures])
 	current_scene.prepare_campaign_unload()
 	await AudioDirector.wait_for_playback_release(self)
 	unload_current_scene()
 	await process_frame
 	quit(1 if failures else 0)
+
+func _campaign_target() -> String:
+	return "GridCampaign"
+
+func _scene_path() -> String:
+	return GRID
+
+func _result_prefix() -> String:
+	return "BD046"
 
 func _plan(points: Array[Vector2]) -> bool:
 	var world_points: Array[Vector2] = []
@@ -70,7 +79,7 @@ func _route() -> void:
 			return
 	if not await _plan([Vector2(18.4, 28.3), Vector2(18.4, 27), Vector2(26, 27), Vector2(30, 28.3)]):
 		return
-	if mode == "tunnel":
+	if _via_tunnel():
 		if not await _plan([Vector2(32, 34), Vector2(32, 45), Vector2(36.8, 45)]) or not await _interact("TunnelReceptionDoor"):
 			return
 		if not await _plan([Vector2(39.35, 45)]) or not await _interact("TunnelReceptionDoor/NearControl"):
@@ -83,10 +92,13 @@ func _route() -> void:
 		_check(level.get_node("TunnelReceptionDoor").is_passable(), "se puede reabrir desde el mismo mando")
 		if not await _plan([Vector2(52, 45), Vector2(52, 37.25)]) or not await _interact("TunnelControlDoor"):
 			return
-		if not await _plan([Vector2(52, 35.20)]) or not await _interact("TunnelControlDoor/NearControl"):
+		if not await _plan([Vector2(52, 35.20)]):
 			return
-		await create_timer(1.10).timeout
-		_check(not level.get_node("TunnelControlDoor").is_passable(), "se puede cerrar desde Z3 con E")
+		if mode == "tunnel":
+			if not await _interact("TunnelControlDoor/NearControl"):
+				return
+			await create_timer(1.10).timeout
+			_check(not level.get_node("TunnelControlDoor").is_passable(), "se puede cerrar desde Z3 con E")
 		if not await _plan([Vector2(51.45, 34.75), Vector2(52.5, 34.75),
 			Vector2(53.5, 34.75), Vector2(53.5, 32.52), Vector2(52.5, 32.52)]):
 			return
@@ -103,7 +115,7 @@ func _route() -> void:
 	await _wait_power(2)
 	_check(mission.extraction_enabled and mission.breakers_activated == 2, "B-02 deja la extracción en Z1 disponible")
 	await _capture("03-control")
-	if not await _plan([Vector2(55.5, 32.55), Vector2(53.25, 32.55), Vector2(53.1, 30), Vector2(49, 30)]):
+	if not await _return_from_control():
 		return
 	if mode == "tunnel":
 		if not await _plan([Vector2(48.3, 27.5)]) or not await _interact("GeneratorRecord"):
@@ -120,3 +132,9 @@ func _route() -> void:
 		await physics_frame
 	_check(mission.victory, "se conserva la extracción de ocho segundos de BD-044")
 	await _capture("04-extraccion")
+
+func _return_from_control() -> bool:
+	return await _plan([Vector2(55.5, 32.55), Vector2(53.25, 32.55), Vector2(53.1, 30), Vector2(49, 30)])
+
+func _via_tunnel() -> bool:
+	return mode == "tunnel"

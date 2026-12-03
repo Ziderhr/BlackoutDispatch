@@ -1,5 +1,7 @@
 extends "res://scripts/vertical_slice/terminal.gd"
 
+signal preparation_changed
+
 var calibration_key := "depth.b02_calibrate"
 
 @onready var mission := get_tree().get_first_node_in_group("campaign_chapters").get_node("GameManager")
@@ -19,6 +21,7 @@ func request_interact(peer_id: int) -> void:
 	var was_staged := staged
 	super.request_interact(peer_id)
 	if staged and not was_staged:
+		preparation_changed.emit()
 		mission.played_action.emit("b02_prepare")
 	if _is_on and not was_on:
 		mission.played_action.emit("b02_confirm")

@@ -1,0 +1,19 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/bd036_props/tool_cart_diff_2k.jpg" id="1_nktjm"]
+[ext_resource type="Texture2D" path="res://assets/textures/bd036_props/tool_cart_arm_2k.jpg" id="2_tq7hg"]
+[ext_resource type="Texture2D" path="res://assets/textures/bd036_props/tool_cart_nor_gl_2k.jpg" id="3_av20j"]
+
+[resource]
+resource_name = "tool_cart"
+albedo_texture = ExtResource("1_nktjm")
+metallic = 1.0
+metallic_texture = ExtResource("2_tq7hg")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("2_tq7hg")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("3_av20j")
+ao_enabled = true
+ao_light_affect = 0.65
+ao_texture = ExtResource("2_tq7hg")

@@ -1,0 +1,23 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/bd036_props/caged_hanging_light_diff_2k.jpg" id="1_xnt3d"]
+[ext_resource type="Texture2D" path="res://assets/textures/bd036_props/caged_hanging_light_arm_2k.jpg" id="2_y62hc"]
+[ext_resource type="Texture2D" path="res://assets/textures/bd036_props/caged_hanging_light_emissive_2k.jpg" id="3_3yvhl"]
+[ext_resource type="Texture2D" path="res://assets/textures/bd036_props/caged_hanging_light_nor_gl_2k.jpg" id="4_6g1m4"]
+
+[resource]
+resource_name = "caged_hanging_light"
+albedo_texture = ExtResource("1_xnt3d")
+metallic = 1.0
+metallic_texture = ExtResource("2_y62hc")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("2_y62hc")
+roughness_texture_channel = 1
+emission_enabled = true
+emission_energy_multiplier = 2.5
+emission_texture = ExtResource("3_3yvhl")
+normal_enabled = true
+normal_texture = ExtResource("4_6g1m4")
+ao_enabled = true
+ao_light_affect = 0.65
+ao_texture = ExtResource("2_y62hc")

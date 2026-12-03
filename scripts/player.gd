@@ -71,6 +71,8 @@ var _current_interactable: Interactable = null
 var is_alive := true
 var _objective_breakers := 0
 var objective_total := 3
+var interaction_plate: Control
+var subtitle_plate: Control
 var slice_objectives := false
 var slice_extraction_key := "slice.extract"
 var _power_restored := false
@@ -203,7 +205,7 @@ func _is_ui_blocking_gameplay() -> bool:
 		return true
 	var ui := get_node_or_null("/root/Main/UI")
 	if ui:
-		for child_name in ["MainMenu", "PauseMenu", "SettingsMenu", "GameOverOverlay"]:
+		for child_name in ["MainMenu", "PauseMenu", "SettingsMenu", "GameOverOverlay", "DocumentViewer"]:
 			var ctrl := ui.get_node_or_null(child_name) as Control
 			if ctrl and ctrl.visible:
 				return true
@@ -387,6 +389,9 @@ func _update_hud() -> void:
 	crosshair.modulate.a = 1.0 if hovering else 0.55
 	crosshair.scale = Vector2(1.6, 1.6) if hovering else Vector2.ONE
 	prompt_label.text = _current_interactable.get_interaction_text() if hovering else ""
+	if is_instance_valid(interaction_plate):
+		interaction_plate.visible = hovering and is_alive and not _is_ui_blocking_gameplay()
+		crosshair.visible = interaction_plate.visible
 	var stamina_ratio := stamina / MAX_STAMINA
 	stamina_bar.visible = stamina_ratio < 0.999
 	stamina_fill.offset_right = 120.0 * stamina_ratio
@@ -420,12 +425,14 @@ func stop_round_audio() -> void:
 	transmission_timer.stop()
 	_hide_transmission()
 
-func _show_transmission(message_key: String) -> void:
+func _show_transmission(message_key: String, seconds := 0.0, duck := true) -> void:
 	_transmission_key = message_key
 	transmission_label.text = TranslationServer.translate(message_key)
 	transmission_label.visible = true
-	transmission_timer.start()
-	if is_multiplayer_authority():
+	if is_instance_valid(subtitle_plate):
+		subtitle_plate.show()
+	transmission_timer.start(seconds if seconds > 0.0 else 8.0)
+	if duck and is_multiplayer_authority():
 		var ad := get_node_or_null("/root/Main/AudioDirector") as AudioDirector
 		if ad:
 			ad.trigger_dispatch_duck(3.2)
@@ -447,3 +454,5 @@ func _refresh_localized_hud() -> void:
 
 func _hide_transmission() -> void:
 	transmission_label.visible = false
+	if is_instance_valid(subtitle_plate):
+		subtitle_plate.hide()

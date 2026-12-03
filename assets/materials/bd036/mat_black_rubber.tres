@@ -1,0 +1,19 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/bd036/mat_black_rubber_albedo.png" id="1_8re1f"]
+[ext_resource type="Texture2D" path="res://assets/textures/bd036/mat_black_rubber_orm.png" id="2_d6m8o"]
+[ext_resource type="Texture2D" path="res://assets/textures/bd036/mat_black_rubber_normal.png" id="3_1gtkp"]
+
+[resource]
+resource_name = "mat_black_rubber"
+albedo_texture = ExtResource("1_8re1f")
+metallic = 1.0
+metallic_texture = ExtResource("2_d6m8o")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("2_d6m8o")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("3_1gtkp")
+ao_enabled = true
+ao_light_affect = 0.65
+ao_texture = ExtResource("2_d6m8o")
