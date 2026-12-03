@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+
+[resource]
+resource_name = "desk_lamp_arm_01_light"
+albedo_color = Color(1.0, 0.82, 0.5, 1.0)
+metallic = 0.0
+roughness = 0.18
+emission_enabled = true
+emission_energy_multiplier = 4.8
+emission = Color(0.98, 0.62, 0.22, 1)

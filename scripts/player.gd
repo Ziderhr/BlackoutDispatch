@@ -59,6 +59,7 @@ var _ceiling_probe: SphereShape3D
 @onready var _body_collision: CollisionShape3D = $CollisionShape3D
 
 var campaign_spawn := Vector3.INF
+var locomotion_locked := false
 var show_intro := true
 var stamina := MAX_STAMINA
 var _regeneration_delay := 0.0
@@ -215,11 +216,13 @@ func _input(event: InputEvent) -> void:
 	if not is_multiplayer_authority() or not is_alive or _is_ui_blocking_gameplay():
 		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		var sens := _mouse_sensitivity
-		var invert := -1.0 if _invert_y else 1.0
-		rotate_y(-event.relative.x * sens)
-		head.rotate_x(-event.relative.y * sens * invert)
-		head.rotation.x = clamp(head.rotation.x, deg_to_rad(-85.0), deg_to_rad(85.0))
+		apply_mouse_look(event.relative)
+
+func apply_mouse_look(relative: Vector2) -> void:
+	var invert := -1.0 if _invert_y else 1.0
+	rotate_y(-relative.x * _mouse_sensitivity)
+	head.rotate_x(-relative.y * _mouse_sensitivity * invert)
+	head.rotation.x = clamp(head.rotation.x, deg_to_rad(-85.0), deg_to_rad(85.0))
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_multiplayer_authority() or not is_alive or _is_ui_blocking_gameplay():
@@ -282,6 +285,12 @@ func _physics_process(delta: float) -> void:
 		_is_sprinting = false
 		move_and_slide()
 		_update_head_bob(delta, false)
+		_update_hud()
+		return
+
+	if locomotion_locked:
+		velocity = Vector3.ZERO
+		_update_interaction()
 		_update_hud()
 		return
 

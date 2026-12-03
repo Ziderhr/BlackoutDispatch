@@ -168,3 +168,9 @@ separan colisión, anclajes y visuales para la integración audiovisual posterio
 El auxiliar, Resonancia, puertas y guardado conservan la lógica de campaña.
 La orden BD-048.1 confirma las asignaciones de teclado y conserva el
 controlador de campaña. [Entrega y pruebas](BD-048.md).
+
+## BD-051 · Integración gráfica y prólogo
+
+`vertical-slice/bd-051` monta una selección de BD-049 en Z3 y abre una
+introducción provisional que guarda en Z0 al llegar u omitir. Conserva
+la partida integrada y las funciones de BD-048. [Ejecución y entrega](BD-051.md).

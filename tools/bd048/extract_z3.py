@@ -62,7 +62,7 @@ def policy(name, minimum, maximum):
     raise ValueError(name)
 
 
-def remap_parts(obj):
+def remap_parts(obj, choose=policy):
     """Rebuild selected mesh islands while retaining face UVs across seams."""
     mesh = bmesh.new()
     mesh.from_mesh(obj.data)
@@ -83,7 +83,7 @@ def remap_parts(obj):
                     chunk.append(neighbor)
         coords = [(v.co.x, v.co.z, -v.co.y) for v in chunk]
         bounds = ([min(axis) for axis in zip(*coords)], [max(axis) for axis in zip(*coords)])
-        transform = policy(obj.name, *bounds)
+        transform = choose(obj.name, *bounds)
         if transform is None:
             drop.extend(chunk)
         elif transform != IDENTITY:

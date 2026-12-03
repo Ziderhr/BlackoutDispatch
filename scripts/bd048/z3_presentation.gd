@@ -29,7 +29,7 @@ var _tape_started := false
 
 func mount(shell: Node3D, level: Node3D) -> void:
 	position = Vector3(20, 0, -5)
-	room = MODEL.instantiate() as Node3D
+	room = _room_model().instantiate() as Node3D
 	add_child(room)
 	breaker = level.get_node("Breaker")
 	_finish_shell(shell)
@@ -43,6 +43,9 @@ func mount(shell: Node3D, level: Node3D) -> void:
 	var tape_hitbox := BoxShape3D.new()
 	tape_hitbox.size = Vector3(0.34, 0.30, 0.32)
 	record_shape.shape = tape_hitbox
+
+func _room_model() -> PackedScene:
+	return MODEL
 
 func _finish_shell(shell: Node3D) -> void:
 	var visuals := shell.get_node("Visuals")
@@ -199,8 +202,7 @@ func _process(delta: float) -> void:
 			set_process(false)
 		return
 	_tape_started = true
-	for part in ["Recorder_Reel_L", "Recorder_Reel_R"]:
-		_mesh(part).rotate_y(delta * 4.0)
+	_animate_recorder(delta)
 	# The source SRT is a single cue. These proportional splits preserve its complete text.
 	var fraction := playback / _tape.get_length()
 	var cue := 0
@@ -209,6 +211,10 @@ func _process(delta: float) -> void:
 	if cue != _last_caption:
 		_last_caption = cue
 		get_parent().present_tape_caption(cue, maxf(0.3, (CUE_ENDS[cue] - fraction) * _tape.get_length() + 0.15))
+
+func _animate_recorder(delta: float) -> void:
+	for part in ["Recorder_Reel_L", "Recorder_Reel_R"]:
+		_mesh(part).rotate_y(delta * 4.0)
 
 func _mesh(mesh_name: String) -> MeshInstance3D:
 	return room.find_child(mesh_name, true, false) as MeshInstance3D

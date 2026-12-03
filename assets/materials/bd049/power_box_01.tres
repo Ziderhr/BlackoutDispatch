@@ -1,0 +1,20 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/bd049_props/power_box_01_diff_2k.jpg" id="1_tex"]
+[ext_resource type="Texture2D" path="res://assets/textures/bd049_props/power_box_01_arm_2k.jpg" id="2_tex"]
+[ext_resource type="Texture2D" path="res://assets/textures/bd049_props/power_box_01_nor_gl_2k.jpg" id="3_tex"]
+
+[resource]
+resource_name = "power_box_01"
+albedo_color = Color(0.75, 0.78, 0.79, 1.0)
+albedo_texture = ExtResource("1_tex")
+metallic = 1.0
+metallic_texture = ExtResource("2_tex")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("2_tex")
+roughness_texture_channel = 1
+ao_enabled = true
+ao_light_affect = 0.65
+ao_texture = ExtResource("2_tex")
+normal_enabled = true
+normal_texture = ExtResource("3_tex")

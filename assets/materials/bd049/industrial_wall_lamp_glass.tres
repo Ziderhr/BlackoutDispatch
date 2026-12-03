@@ -1,0 +1,24 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/bd049_props/industrial_wall_lamp_glass_diff_2k.jpg" id="1_tex"]
+[ext_resource type="Texture2D" path="res://assets/textures/bd049_props/industrial_wall_lamp_glass_arm_2k.jpg" id="2_tex"]
+[ext_resource type="Texture2D" path="res://assets/textures/bd049_props/industrial_wall_lamp_glass_nor_gl_2k.jpg" id="3_tex"]
+
+[resource]
+resource_name = "industrial_wall_lamp_glass"
+transparency = 1
+albedo_color = Color(0.95, 0.65, 0.25, 0.82)
+albedo_texture = ExtResource("1_tex")
+metallic = 1.0
+metallic_texture = ExtResource("2_tex")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("2_tex")
+roughness_texture_channel = 1
+ao_enabled = true
+ao_light_affect = 0.65
+ao_texture = ExtResource("2_tex")
+normal_enabled = true
+normal_texture = ExtResource("3_tex")
+emission_enabled = true
+emission_energy_multiplier = 1.65
+emission = Color(0.92, 0.54, 0.16, 1)

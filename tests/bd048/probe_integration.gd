@@ -8,17 +8,15 @@ var events: Array[StringName] = []
 var cancelled := 0
 
 func _run() -> void:
-	change_scene_to_file("res://scenes/bd048/grid_integrated.tscn")
+	change_scene_to_file(_scene_path())
 	await scene_changed
-	campaign = root.get_node("IntegratedCampaign")
-	campaign.new_campaign()
-	await campaign.chapter_started
+	campaign = root.get_node(_campaign_target())
+	await _begin_round()
 	_bind_world()
 	await _settle()
 	_measure_shells()
 	_check(player.get_script().resource_path == "res://scripts/player.gd", "la campaña conserva el controlador principal")
-	_check(room.room.find_child("Console_CRT_Hero_Screen", true, false) is MeshInstance3D
-		and room.room.find_child("Elena_Tape_Recorder", true, false) is Node3D, "CRT y grabadora de BD-047 montados")
+	_check_room_model()
 	var dossier_surface := (room._mesh("Elena_Dossier_Open") as MeshInstance3D).get_active_material(0) as BaseMaterial3D
 	var window_surface := (room._mesh("Z3_ObservationWindowGlass") as MeshInstance3D).get_active_material(0) as BaseMaterial3D
 	_check(dossier_surface.resource_path.ends_with("mat_z3_dossier_page.tres") and dossier_surface.albedo_texture != null
@@ -100,12 +98,37 @@ func _run() -> void:
 		"Continuar aplica el acabado de inmediato sin repetir eventos, cinta o visor")
 	_check(world.get_node("GameManager").extraction_enabled and world.exit_is_sealed()
 		and player.position.distance_to(Vector3(0, 0.2, 0.15)) < 0.08, "formatos y puntos de control de BD-046 conservados")
+	await _after_reload()
+	if OS.get_cmdline_user_args().has("close"):
+		print("%s_INTEGRATION_RESULT failures=%d" % [_result_prefix(), failures])
+		root.propagate_notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+		return
 	world.prepare_campaign_unload()
 	await AudioDirector.wait_for_playback_release(self)
 	unload_current_scene()
 	await process_frame
-	print("BD048_INTEGRATION_RESULT failures=", failures)
+	print("%s_INTEGRATION_RESULT failures=%d" % [_result_prefix(), failures])
 	quit(1 if failures else 0)
+
+func _scene_path() -> String:
+	return "res://scenes/bd048/grid_integrated.tscn"
+
+func _campaign_target() -> String:
+	return "IntegratedCampaign"
+
+func _begin_round() -> void:
+	campaign.new_campaign()
+	await campaign.chapter_started
+
+func _result_prefix() -> String:
+	return "BD048"
+
+func _check_room_model() -> void:
+	_check(room.room.find_child("Console_CRT_Hero_Screen", true, false) is MeshInstance3D
+		and room.room.find_child("Elena_Tape_Recorder", true, false) is Node3D, "CRT y grabadora de BD-047 montados")
+
+func _after_reload() -> void:
+	pass
 
 func _bind_world() -> void:
 	world = current_scene

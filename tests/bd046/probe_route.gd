@@ -13,8 +13,7 @@ func _run() -> void:
 	var service := root.get_node(_campaign_target())
 	change_scene_to_file(_scene_path())
 	await scene_changed
-	current_scene.get_node("UI/MainMenu").single_player_btn.pressed.emit()
-	await service.chapter_started
+	await _begin_round(service)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	began = Time.get_ticks_msec()
 	level = current_scene.get_node("LevelGreybox")
@@ -33,6 +32,10 @@ func _run() -> void:
 	unload_current_scene()
 	await process_frame
 	quit(1 if failures else 0)
+
+func _begin_round(service: Node) -> void:
+	current_scene.get_node("UI/MainMenu").single_player_btn.pressed.emit()
+	await service.chapter_started
 
 func _campaign_target() -> String:
 	return "GridCampaign"

@@ -15,9 +15,12 @@ func _prepare_geometry(level: Node3D, geometry: Node3D) -> void:
 	super._prepare_geometry(level, geometry)
 	geometry.get_node("RelayExitEast").position = _world(58, 32.15)
 
+func _make_z3() -> Node3D:
+	return Z3.new()
+
 func _build_objectives(level: Node3D) -> void:
 	super._build_objectives(level)
-	_z3 = Z3.new()
+	_z3 = _make_z3()
 	_z3.name = "Z3Presentation"
 	_z3.mount($SpatialModules/Z3, level)
 	add_child(_z3)

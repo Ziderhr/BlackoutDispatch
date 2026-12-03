@@ -100,11 +100,13 @@ func reach_checkpoint(world: Node, id: String, refresh := false) -> void:
 		return
 	var state := _snapshot.duplicate(true)
 	state.checkpoint = id
-	var mission: GameManager = world.get_node("GameManager")
-	state.merge(mission.capture_checkpoint(), true)
+	state.merge(_capture_checkpoint(world), true)
 	if _save(state):
 		_snapshot = state
 		_report("campaign.checkpoint_saved")
+
+func _capture_checkpoint(world: Node) -> Dictionary:
+	return (world.get_node("GameManager") as GameManager).capture_checkpoint()
 
 func on_victory(world: Node) -> void:
 	if world != _world or _transitioning or _snapshot.is_empty():

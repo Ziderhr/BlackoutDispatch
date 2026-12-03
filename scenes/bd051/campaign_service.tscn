@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/bd051/campaign.gd" id="1_campaign"]
+
+[node name="PrologueCampaign" type="Node"]
+script = ExtResource("1_campaign")
+first_chapter = "bd051_intro"
+definitions = ["res://scenes/bd051/intro.tres", "res://scenes/bd051/grid.tres"]
+save_directory = "user://vertical_slice_bd046"

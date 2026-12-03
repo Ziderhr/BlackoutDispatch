@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/bd049_props/mounted_fluorescent_lights_emission_2k.jpg" id="1_tex"]
+
+[resource]
+resource_name = "mounted_fluorescent_lights_glass"
+albedo_color = Color(0.82, 0.92, 0.96, 1.0)
+metallic = 0.0
+roughness = 0.22
+emission_enabled = true
+emission_energy_multiplier = 6.5
+emission = Color(0.74, 0.9, 0.96, 1)
+emission_texture = ExtResource("1_tex")
