@@ -1,9 +1,23 @@
 extends "res://scripts/campaign/campaign.gd"
 
+const LOADING := preload("res://scripts/bd055/loading.gd")
 const PROLOGUE := "bd051_intro"
 const GRID := "grid_bd046"
 
 var _arrival_line_pending := false
+var _loading: CanvasLayer
+
+func _ready() -> void:
+	super._ready()
+	_loading = LOADING.new()
+	_loading.name = "LoadingScreen"
+	add_child(_loading)
+
+func _cover_loading(data: Dictionary, play: bool) -> void:
+	await _loading.cover(data, play)
+
+func _reveal_loaded() -> void:
+	await _loading.reveal()
 
 func _capture_checkpoint(world: Node) -> Dictionary:
 	if _snapshot.chapter == PROLOGUE:

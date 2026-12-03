@@ -1,5 +1,8 @@
 extends Control
 
+const ART := preload("res://ui/erebus_art.tres")
+const CARD := preload("res://scripts/bd055/checkpoint_card.gd")
+
 @onready var single_player_btn: Button = $MenuContainer/ButtonsVBox/SinglePlayerButton
 @onready var host_btn: Button = $MenuContainer/ButtonsVBox/HostButton
 @onready var join_btn: Button = $MenuContainer/ButtonsVBox/JoinButton
@@ -10,7 +13,7 @@ extends Control
 @onready var join_port: LineEdit = $MenuContainer/JoinPanel/JoinVBox/PortEdit
 @onready var join_connect: Button = $MenuContainer/JoinPanel/JoinVBox/ConnectButton
 @onready var join_back: Button = $MenuContainer/JoinPanel/JoinVBox/BackButton
-@onready var settings_menu: Control = $SettingsMenu
+@onready var settings_menu: Control = get_parent().get_node("SettingsMenu")
 @onready var menu_camera: Camera3D = $"/root/Main/MenuCamera"
 @onready var main_script: Node = $"/root/Main"
 @onready var menu_container: Control = $MenuContainer
@@ -18,6 +21,11 @@ extends Control
 
 var continue_btn: Button
 var _campaign_status: Label
+var _load_button: Button
+var _load_view: ConfirmationDialog
+var _title_yaw := 0.0
+var _title_pitch := 0.0
+var _camera_time := 0.0
 var _campaign_confirm: ConfirmationDialog
 var _connection_status: Label
 var _connection_pending := false
@@ -53,6 +61,8 @@ func _ready() -> void:
 		menu_camera.current = true
 		menu_camera.make_current()
 
+	set_camera_pose()
+	mount_title_art()
 	_translate_ui()
 	if continue_btn:
 		_focus_campaign_menu.call_deferred()
@@ -82,16 +92,34 @@ func _translate_ui(_lang_code: String = "") -> void:
 	join_panel.get_node("JoinVBox/IPLabel").text = tr.translate("menu.ip_label")
 	join_panel.get_node("JoinVBox/PortLabel").text = tr.translate("menu.port_label")
 
-	if settings_menu:
-		settings_menu.call("_translate_ui")
+	if is_instance_valid(_load_button):
+		_load_button.text = tr.translate("bd055.load")
+		_load_view.title = _load_button.text
+		_load_view.ok_button_text = tr.translate("bd055.load")
+		_load_view.cancel_button_text = tr.translate("menu.back")
 
 func _process(delta: float) -> void:
 	if not menu_camera or not menu_camera.current:
 		return
-	var time := Time.get_ticks_msec() * 0.001
-	var sway_amount := 0.15
-	menu_camera.rotation.y = sin(time * 0.3) * sway_amount * 0.5
-	menu_camera.rotation.x = cos(time * 0.2) * sway_amount * 0.3
+	if get_node("/root/SettingsManager").get_accessibility_setting("reduced_motion"):
+		menu_camera.rotation.y = _title_yaw
+		menu_camera.rotation.x = _title_pitch
+		return
+	_camera_time += delta
+	menu_camera.rotation.y = _title_yaw + sin(_camera_time * 0.28) * 0.075
+	menu_camera.rotation.x = _title_pitch + sin(_camera_time * 0.19) * 0.035
+
+func mount_title_art() -> void:
+	$Backdrop.texture = ART.menu_backdrop
+	var title := $MenuContainer/TitleContainer
+	title.get_node("Wordmark").texture = ART.title_wordmark
+	title.get_node("Wordmark").visible = ART.title_wordmark != null
+	title.get_node("TitleLine1").visible = not title.get_node("Wordmark").visible
+	title.get_node("TitleLine2").visible = not title.get_node("Wordmark").visible
+
+func set_camera_pose() -> void:
+	_title_yaw = menu_camera.rotation.y
+	_title_pitch = menu_camera.rotation.x
 
 func _setup_campaign_menu() -> void:
 	continue_btn = single_player_btn.duplicate(0) as Button
@@ -99,10 +127,21 @@ func _setup_campaign_menu() -> void:
 	buttons_vbox.add_child(continue_btn)
 	buttons_vbox.move_child(continue_btn, 0)
 	continue_btn.pressed.connect(main_script.campaign_service().resume)
+	_load_button = single_player_btn.duplicate(0) as Button
+	_load_button.name = "LoadButton"
+	buttons_vbox.add_child(_load_button)
+	buttons_vbox.move_child(_load_button, single_player_btn.get_index() + 1)
+	_load_button.pressed.connect(_open_load)
+	_load_view = ConfirmationDialog.new()
+	_load_view.theme = theme
+	_load_view.confirmed.connect(main_script.campaign_service().resume)
+	add_child(_load_view)
 	_campaign_status = Label.new()
+	_campaign_status.theme_type_variation = &"ErebusSecondary"
 	_campaign_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	buttons_vbox.add_child(_campaign_status)
 	_campaign_confirm = ConfirmationDialog.new()
+	_campaign_confirm.theme = theme
 	_campaign_confirm.confirmed.connect(main_script.campaign_service().new_campaign)
 	add_child(_campaign_confirm)
 	main_script.campaign_service().status_changed.connect(_refresh_campaign_status)
@@ -110,8 +149,22 @@ func _setup_campaign_menu() -> void:
 func _refresh_campaign_status(key: String) -> void:
 	continue_btn.disabled = not main_script.campaign_service().can_continue()
 	single_player_btn.disabled = not main_script.campaign_service().can_start_new()
-	_campaign_status.visible = not key.is_empty() and key != "campaign.checkpoint_saved"
-	_campaign_status.text = TranslationServer.translate(key) if _campaign_status.visible else ""
+	_load_button.disabled = continue_btn.disabled
+	var summary: Dictionary = main_script.campaign_service().save_summary()
+	var status: String = "" if key == "campaign.checkpoint_saved" else TranslationServer.translate(key)
+	if not summary.is_empty():
+		var checkpoint := CARD.describe(summary)
+		status = checkpoint if status.is_empty() else checkpoint + "\n" + status
+	_campaign_status.visible = not status.is_empty()
+	_campaign_status.text = status
+
+func _open_load() -> void:
+	var service: Node = main_script.campaign_service()
+	service.refresh_save()
+	if not service.can_continue():
+		return
+	_load_view.dialog_text = CARD.describe(service.save_summary())
+	_load_view.popup_centered(Vector2i(440, 0))
 
 func _on_single_player() -> void:
 	if continue_btn:
@@ -149,6 +202,8 @@ func _on_join_back() -> void:
 	_on_connection_status_changed(false, "")
 
 func handle_join_cancel() -> bool:
+	if settings_menu.is_visible_in_tree():
+		return false
 	if not join_panel.is_visible_in_tree():
 		return false
 	_on_join_back()
@@ -185,6 +240,7 @@ func _on_settings_visibility_changed() -> void:
 	if settings_menu and not settings_menu.visible and visible and not join_panel.visible:
 		menu_container.visible = true
 		buttons_vbox.visible = true
+		settings_btn.grab_focus()
 
 func _on_quit() -> void:
 	main_script.quit_game()

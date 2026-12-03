@@ -2,6 +2,7 @@ extends Node3D
 
 signal client_connection_status_changed(pending: bool, message_key: String)
 
+const UI_INPUT := preload("res://scripts/bd048/erebus_ui.gd")
 const PORT = 7777
 const DEFAULT_IP = "127.0.0.1"
 
@@ -62,7 +63,7 @@ func _ready() -> void:
 		_campaign_message_timer.timeout.connect(_campaign_message.hide)
 		add_child(_campaign_message_timer)
 		campaign_service().status_changed.connect(_display_campaign_status)
-		get_node("/root/SettingsManager").apply_world_brightness()
+		get_node("/root/SettingsManager").apply_world_brightness(self)
 	get_tree().auto_accept_quit = false
 	# Menu buttons are now handled by MainMenu UI
 	# Ensure menu camera starts active
@@ -87,7 +88,7 @@ func _quit_after_cleanup() -> void:
 	get_tree().quit()
 
 func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):
+	if UI_INPUT.cancel_pressed(event):
 		if _on_pause_toggled():
 			get_viewport().set_input_as_handled()
 
@@ -126,6 +127,9 @@ func _is_authoritative_server() -> bool:
 	return multiplayer.is_server()
 
 func _on_pause_toggled() -> bool:
+	if main_menu.visible and main_menu.settings_menu.visible:
+		main_menu.settings_menu.hide()
+		return true
 	if main_menu.handle_join_cancel():
 		return true
 	var settings_menu := get_node_or_null("UI/SettingsMenu") as Control

@@ -78,6 +78,14 @@ var slice_objectives := false
 var slice_extraction_key := "slice.extract"
 var _power_restored := false
 var _transmission_key := ""
+var sound_caption: Label
+var sound_caption_plate: PanelContainer
+var sound_caption_timer: Timer
+var _subtitle_enabled := true
+var _captions_enabled := false
+var _prompt_contrast := false
+var _interact_key := "E"
+
 var _extraction_active := false
 
 var _mouse_sensitivity := DEFAULT_MOUSE_SENSITIVITY
@@ -135,7 +143,12 @@ func _apply_settings() -> void:
 	var raw_sens := float(sm_node.get_controls_setting("mouse_sensitivity"))
 	_mouse_sensitivity = clampf(raw_sens, 0.05, 1.0) * MOUSE_SENSITIVITY_SCALE
 	_invert_y = sm_node.get_controls_setting("invert_y")
-	_head_bob_enabled = sm_node.get_controls_setting("head_bob_enabled")
+	_head_bob_enabled = sm_node.get_controls_setting("head_bob_enabled") and not sm_node.get_accessibility_setting("reduced_motion")
+	_subtitle_enabled = sm_node.get_accessibility_setting("subtitles")
+	_captions_enabled = sm_node.get_accessibility_setting("captions")
+	_prompt_contrast = sm_node.get_accessibility_setting("interaction_contrast")
+	_interact_key = sm_node.action_name("interact")
+	refresh_hud_accessibility()
 	_fov = sm_node.get_graphics_setting("fov")
 	if camera:
 		camera.fov = _fov
@@ -306,7 +319,7 @@ func _physics_process(delta: float) -> void:
 
 	if _exhausted and stamina >= STAMINA_MIN_TO_RECOVER:
 		_exhausted = false
-	var wants_sprint := Input.is_key_pressed(KEY_SHIFT)
+	var wants_sprint := Input.is_action_pressed("sprint")
 	_is_sprinting = wants_sprint and has_input and not crouched and not _exhausted and stamina > 0.0
 	if _is_sprinting:
 		stamina = maxf(0.0, stamina - STAMINA_DRAIN * delta)
@@ -395,9 +408,9 @@ func _update_hud() -> void:
 	if not hud.visible:
 		return
 	var hovering := _current_interactable != null
-	crosshair.modulate.a = 1.0 if hovering else 0.55
+	crosshair.modulate.a = 1.0 if _prompt_contrast else (0.70 if hovering else 0.55)
 	crosshair.scale = Vector2(1.6, 1.6) if hovering else Vector2.ONE
-	prompt_label.text = _current_interactable.get_interaction_text() if hovering else ""
+	prompt_label.text = _current_interactable.get_interaction_text().replace("[E]", "[%s]" % _interact_key) if hovering else ""
 	if is_instance_valid(interaction_plate):
 		interaction_plate.visible = hovering and is_alive and not _is_ui_blocking_gameplay()
 		crosshair.visible = interaction_plate.visible
@@ -433,13 +446,52 @@ func stop_round_audio() -> void:
 	_extraction_active = false
 	transmission_timer.stop()
 	_hide_transmission()
+	if is_instance_valid(sound_caption_timer):
+		sound_caption_timer.stop()
+		sound_caption_plate.hide()
+
+func refresh_hud_accessibility() -> void:
+	if not is_instance_valid(subtitle_plate):
+		return
+	var size: int = get_node("/root/SettingsManager").get_accessibility_setting("subtitle_size")
+	var opacity: float = get_node("/root/SettingsManager").get_accessibility_setting("subtitle_opacity")
+	transmission_label.add_theme_font_size_override("font_size", size)
+	_style_caption_plate(subtitle_plate, opacity)
+	var visible_line := _subtitle_enabled and not transmission_timer.is_stopped() and not _transmission_key.is_empty()
+	transmission_label.visible = visible_line
+	subtitle_plate.visible = visible_line
+	prompt_label.add_theme_font_size_override("font_size", 22 if _prompt_contrast else 17)
+	_style_caption_plate(interaction_plate, 1.0 if _prompt_contrast else 0.88)
+	if is_instance_valid(sound_caption_plate):
+		_style_caption_plate(sound_caption_plate, opacity)
+		if not _captions_enabled:
+			sound_caption_plate.hide()
+
+func _style_caption_plate(panel: PanelContainer, opacity: float) -> void:
+	var style := panel.theme.get_stylebox("panel", "PanelContainer") as StyleBoxFlat
+	var local := style.duplicate() as StyleBoxFlat
+	local.bg_color.a = opacity
+	panel.add_theme_stylebox_override("panel", local)
+
+func caption_sound(key: String, source: Vector3) -> void:
+	if not _captions_enabled or not is_instance_valid(sound_caption_plate) or not is_alive:
+		return
+	var local := camera.to_local(source)
+	var direction := "front"
+	if absf(local.x) > absf(local.z):
+		direction = "left" if local.x < 0.0 else "right"
+	elif local.z > 0.0:
+		direction = "behind"
+	sound_caption.text = "%s  ·  %s" % [tr(key), tr("bd055.direction." + direction)]
+	sound_caption_plate.show()
+	sound_caption_timer.start(2.8)
 
 func _show_transmission(message_key: String, seconds := 0.0, duck := true) -> void:
 	_transmission_key = message_key
 	transmission_label.text = TranslationServer.translate(message_key)
-	transmission_label.visible = true
+	transmission_label.visible = _subtitle_enabled
 	if is_instance_valid(subtitle_plate):
-		subtitle_plate.show()
+		subtitle_plate.visible = _subtitle_enabled
 	transmission_timer.start(seconds if seconds > 0.0 else 8.0)
 	if duck and is_multiplayer_authority():
 		var ad := get_node_or_null("/root/Main/AudioDirector") as AudioDirector
@@ -458,7 +510,7 @@ func _refresh_localized_hud() -> void:
 			objective_label.text = TranslationServer.translate("slice.progress") % [_objective_breakers, objective_total] if slice_objectives else TranslationServer.translate("hud.objective_pending") % _objective_breakers
 	if death_label:
 		death_label.text = TranslationServer.translate("hud.death")
-	if transmission_label and transmission_label.visible and not _transmission_key.is_empty():
+	if transmission_label and not _transmission_key.is_empty() and not transmission_timer.is_stopped():
 		transmission_label.text = TranslationServer.translate(_transmission_key)
 
 func _hide_transmission() -> void:

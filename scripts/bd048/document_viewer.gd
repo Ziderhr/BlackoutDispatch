@@ -2,6 +2,7 @@ extends Control
 
 signal dismissed
 const EREBUS_THEME := preload("res://ui/erebus_theme.tres")
+const ART := preload("res://ui/erebus_art.tres")
 var body: RichTextLabel
 var title: Label
 var close_button: Button
@@ -26,13 +27,21 @@ func _ready() -> void:
 	panel.add_child(margins)
 	var layout := VBoxContainer.new()
 	margins.add_child(layout)
+	if ART.document_header:
+		var header := TextureRect.new()
+		header.texture = ART.document_header
+		header.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		header.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		header.custom_minimum_size.y = 64
+		layout.add_child(header)
 	title = Label.new()
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	title.add_theme_font_size_override("font_size", 26)
+	title.theme_type_variation = &"ErebusSection"
 	layout.add_child(title)
+	layout.add_child(HSeparator.new())
 	body = RichTextLabel.new()
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body.add_theme_font_size_override("normal_font_size", 19)
+	body.focus_mode = Control.FOCUS_ALL
 	layout.add_child(body)
 	close_button = Button.new()
 	close_button.size_flags_horizontal = Control.SIZE_SHRINK_END
@@ -46,7 +55,7 @@ func open_document(document_key: String) -> void:
 	_translate()
 	body.scroll_to_line(0)
 	show()
-	close_button.grab_focus()
+	body.grab_focus()
 
 func close_document() -> void:
 	if visible:
@@ -54,7 +63,9 @@ func close_document() -> void:
 		dismissed.emit()
 
 func _translate() -> void:
-	close_button.text = tr("bd048.document_close")
+	var font_size: int = get_node("/root/SettingsManager").get_accessibility_setting("subtitle_size")
+	body.add_theme_font_size_override("normal_font_size", font_size)
+	close_button.text = tr("bd048.document_close") + "  ·  Esc"
 	if not _document_key.is_empty():
 		title.text = tr(_document_key + ".title")
 		body.text = tr(_document_key + ".body")

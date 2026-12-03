@@ -29,10 +29,18 @@ PrologueCampaign="*res://scenes/bd051/campaign_service.tscn"
 
 [display]
 
+window/size/viewport_width=1280
+window/size/viewport_height=720
+
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
 [input]
+
+sprint={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"device":-1,"physical_keycode":4194325)]
+}
 
 move_forward={
 "deadzone": 0.2,

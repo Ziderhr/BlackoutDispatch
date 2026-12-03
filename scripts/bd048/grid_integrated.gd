@@ -62,7 +62,7 @@ func _ready() -> void:
 
 func _input(event: InputEvent) -> void:
 	if is_instance_valid(_document) and _document.visible:
-		if event.is_action_pressed("ui_cancel") or event.is_action_pressed("interact"):
+		if UI_STYLE.cancel_pressed(event) or event.is_action_pressed("interact"):
 			_document.close_document()
 			get_viewport().set_input_as_handled()
 		return
@@ -83,6 +83,9 @@ func _on_power_updated(update: Dictionary) -> void:
 	if update.live:
 		var id := &"b02.resonance" if update.power_restored else &"b01.purge"
 		_cinematics.publish(id, update)
+		var avatar := players_container.get_node_or_null("1")
+		if avatar:
+			avatar.caption_sound("bd055.caption." + str(id), update.position)
 
 func toggle_exit_seal() -> void:
 	var was_sealed := exit_is_sealed()

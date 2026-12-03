@@ -1,247 +1,263 @@
 extends Control
 
-@onready var tab_container: TabContainer = $"Panel/VBoxContainer/TabContainer"
-@onready var graphics_tab: Control = $"Panel/VBoxContainer/TabContainer/GraphicsTab"
-@onready var audio_tab: Control = $"Panel/VBoxContainer/TabContainer/AudioTab"
-@onready var controls_tab: Control = $"Panel/VBoxContainer/TabContainer/ControlsTab"
-@onready var language_tab: Control = $"Panel/VBoxContainer/TabContainer/LanguageTab"
-@onready var apply_btn: Button = $"Panel/VBoxContainer/ButtonContainer/ApplyButton"
-@onready var save_btn: Button = $"Panel/VBoxContainer/ButtonContainer/SaveButton"
-@onready var back_btn: Button = $"Panel/VBoxContainer/ButtonContainer/BackButton"
+const PREFERENCES := preload("res://scripts/settings_manager.gd")
 
-var _settings_manager
-var _applying_ui := false
+@onready var _preferences: PREFERENCES = get_node("/root/SettingsManager")
+
+const SECTIONS := ["graphics", "audio", "controls", "accessibility", "bindings"]
+const PROFILE_NAMES := ["opt60", "native", "max"]
+var _draft: Dictionary
+var _fields := {}
+var _choices := {}
+var _key_buttons := {}
+var _listening := ""
+var _status: Label
+var _tabs: TabContainer
+var _language: OptionButton
+var _save: Button
+var _back: Button
 
 func _ready() -> void:
-	_settings_manager = get_node("/root/SettingsManager")
-	if _settings_manager:
-		_settings_manager.settings_changed.connect(_on_settings_changed)
-	var translations = get_node_or_null("/root/Translations")
-	if translations:
-		translations.language_changed.connect(_translate_ui)
-	_ensure_static_options()
-	_translate_ui()
-	_connect_slider_labels()
-	_populate_ui()
-	apply_btn.pressed.connect(_on_apply_pressed)
-	save_btn.pressed.connect(_on_save_pressed)
-	back_btn.pressed.connect(_on_back_pressed)
+	var shade := ColorRect.new()
+	shade.color = Color("#081015dd")
+	add_child(shade)
+	shade.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	var panel := PanelContainer.new()
+	add_child(panel)
+	panel.anchor_left = 0.10
+	panel.anchor_right = 0.90
+	panel.anchor_top = 0.08
+	panel.anchor_bottom = 0.92
+	panel.name = "Preferences"
+	var layout := VBoxContainer.new()
+	panel.add_child(layout)
+	var heading := Label.new()
+	heading.text = "settings.title"
+	heading.add_theme_font_size_override("font_size", 30)
+	layout.add_child(heading)
+	layout.add_child(HSeparator.new())
+	_tabs = TabContainer.new()
+	_tabs.size_flags_vertical = SIZE_EXPAND_FILL
+	layout.add_child(_tabs)
+	_tabs.get_tab_bar().focus_mode = FOCUS_ALL
+	_build_graphics(_tab("settings.graphics"))
+	_build_audio(_tab("settings.audio"))
+	_build_controls(_tab("settings.controls"))
+	_build_access(_tab("bd055.accessibility"))
+	_status = Label.new()
+	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_status.custom_minimum_size.y = 27.0
+	layout.add_child(_status)
+	var footer := HBoxContainer.new()
+	footer.alignment = BoxContainer.ALIGNMENT_END
+	layout.add_child(footer)
+	var reset := _button(footer, "bd055.reset", _reset_draft)
+	reset.size_flags_horizontal = SIZE_EXPAND_FILL
+	reset.size_flags_stretch_ratio = 1.0
+	_back = _button(footer, "menu.back", hide)
+	_save = _button(footer, "settings.save", _commit)
+	visibility_changed.connect(_visibility_changed)
 
-func _ensure_static_options() -> void:
-	var res_opt: OptionButton = graphics_tab.get_node("ResolutionRow/ResolutionOption")
-	if res_opt.get_item_count() == 0:
-		res_opt.add_item("1280x720")
-		res_opt.add_item("1600x900")
-		res_opt.add_item("1920x1080")
+func _tab(key: String) -> VBoxContainer:
+	var scroll := ScrollContainer.new()
+	scroll.name = "Tab%d" % _tabs.get_child_count()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	_tabs.add_child(scroll)
+	_tabs.set_tab_title(scroll.get_index(), key)
+	var margins := MarginContainer.new()
+	margins.size_flags_horizontal = SIZE_EXPAND_FILL
+	for side in ["left", "right", "top", "bottom"]:
+		margins.add_theme_constant_override("margin_" + side, 12)
+	scroll.add_child(margins)
+	var content := VBoxContainer.new()
+	content.size_flags_horizontal = SIZE_EXPAND_FILL
+	margins.add_child(content)
+	return content
 
-func _connect_slider_labels() -> void:
-	var bindings := [
-		[graphics_tab, "FOVRow/FOVSlider", "FOVRow/FOVValue", "%.0f"],
-		[graphics_tab, "BrightnessRow/BrightnessSlider", "BrightnessRow/BrightnessValue", "%.2f"],
-		[audio_tab, "MasterVolumeRow/MasterVolumeSlider", "MasterVolumeRow/MasterVolumeValue", "%.2f"],
-		[audio_tab, "SFXVolumeRow/SFXVolumeSlider", "SFXVolumeRow/SFXVolumeValue", "%.2f"],
-		[audio_tab, "AmbientVolumeRow/AmbientVolumeSlider", "AmbientVolumeRow/AmbientVolumeValue", "%.2f"],
-		[audio_tab, "VoiceVolumeRow/VoiceVolumeSlider", "VoiceVolumeRow/VoiceVolumeValue", "%.2f"],
-		[controls_tab, "MouseSensitivityRow/MouseSensitivitySlider", "MouseSensitivityRow/MouseSensitivityValue", "%.2f"],
-	]
-	for b in bindings:
-		var tab: Control = b[0]
-		var slider := tab.get_node_or_null(b[1]) as HSlider
-		var label := tab.get_node_or_null(b[2]) as Label
-		var fmt: String = b[3]
-		if slider and label:
-			slider.value_changed.connect(func(v: float) -> void: label.text = fmt % v)
+func _row(parent: VBoxContainer, key: String) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	parent.add_child(row)
+	var label := Label.new()
+	label.text = key
+	label.custom_minimum_size.x = 185.0
+	label.size_flags_horizontal = SIZE_EXPAND_FILL
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	row.add_child(label)
+	return row
 
-func _update_slider_labels() -> void:
-	graphics_tab.get_node("FOVRow/FOVValue").text = "%.0f" % graphics_tab.get_node("FOVRow/FOVSlider").value
-	graphics_tab.get_node("BrightnessRow/BrightnessValue").text = "%.2f" % graphics_tab.get_node("BrightnessRow/BrightnessSlider").value
-	audio_tab.get_node("MasterVolumeRow/MasterVolumeValue").text = "%.2f" % audio_tab.get_node("MasterVolumeRow/MasterVolumeSlider").value
-	audio_tab.get_node("SFXVolumeRow/SFXVolumeValue").text = "%.2f" % audio_tab.get_node("SFXVolumeRow/SFXVolumeSlider").value
-	audio_tab.get_node("AmbientVolumeRow/AmbientVolumeValue").text = "%.2f" % audio_tab.get_node("AmbientVolumeRow/AmbientVolumeSlider").value
-	audio_tab.get_node("VoiceVolumeRow/VoiceVolumeValue").text = "%.2f" % audio_tab.get_node("VoiceVolumeRow/VoiceVolumeSlider").value
-	controls_tab.get_node("MouseSensitivityRow/MouseSensitivityValue").text = "%.2f" % controls_tab.get_node("MouseSensitivityRow/MouseSensitivitySlider").value
+func _button(parent: Control, key: String, callback: Callable) -> Button:
+	var button := Button.new()
+	button.text = key
+	button.pressed.connect(callback)
+	parent.add_child(button)
+	return button
 
-func _on_settings_changed() -> void:
-	if _applying_ui:
+func _choose(parent: VBoxContainer, field: String, key: String, labels: Array, values: Array) -> OptionButton:
+	var row := _row(parent, key)
+	var options := OptionButton.new()
+	options.custom_minimum_size.x = 154.0
+	row.add_child(options)
+	for label in labels:
+		options.add_item(label)
+	_fields[field] = options
+	_choices[field] = values
+	return options
+
+func _check(parent: VBoxContainer, field: String, key: String) -> void:
+	var row := _row(parent, key)
+	var control := CheckButton.new()
+	control.tooltip_text = key
+	row.add_child(control)
+	_fields[field] = control
+
+func _range(parent: VBoxContainer, field: String, key: String, low: float, high: float, step: float, format: String) -> void:
+	var row := _row(parent, key)
+	var slider := HSlider.new()
+	slider.custom_minimum_size.x = 120.0
+	slider.size_flags_horizontal = SIZE_EXPAND_FILL
+	slider.min_value = low
+	slider.max_value = high
+	slider.step = step
+	slider.tooltip_text = key
+	row.add_child(slider)
+	_fields[field] = slider
+	var value := Label.new()
+	value.custom_minimum_size.x = 48.0
+	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	row.add_child(value)
+	slider.value_changed.connect(func(number: float) -> void: value.text = format % number)
+	value.text = format % slider.value
+
+func _build_graphics(tab: VBoxContainer) -> void:
+	var presets := _choose(tab, "preset", "bd055.preset", ["Opt60", "Native", "Max"], PROFILE_NAMES)
+	presets.item_selected.connect(_preset_selected)
+	_choose(tab, "window_mode", "settings.window_mode",
+		["settings.windowed", "settings.fullscreen", "settings.borderless"], [0, 1, 2])
+	var sizes := ["1280x720", "1600x900", "1920x1080", "2560x1440", "3840x2160"]
+	_choose(tab, "resolution", "settings.resolution", sizes, sizes)
+	_check(tab, "vsync", "settings.vsync")
+	_choose(tab, "fps_limit", "settings.fps_limit", ["30", "60", "120", "settings.unlimited"], [30, 60, 120, 0])
+	_choose(tab, "shadow_quality", "settings.shadow_quality", ["settings.low", "settings.medium", "settings.high"], [0, 1, 2])
+	_range(tab, "fov", "settings.fov", 60.0, 105.0, 1.0, "%.0f°")
+	_range(tab, "brightness", "settings.brightness", 0.60, 1.30, 0.05, "%.2f")
+
+func _build_audio(tab: VBoxContainer) -> void:
+	for field in PREFERENCES.AUDIO_BUSES:
+		var key: String = "bd055.voice_radio" if field == "voice_volume" else "settings." + field
+		_range(tab, field, key, 0.0, 1.0, 0.01, "%.2f")
+
+func _build_controls(tab: VBoxContainer) -> void:
+	_range(tab, "mouse_sensitivity", "settings.mouse_sensitivity", 0.05, 1.0, 0.01, "%.2f")
+	_check(tab, "invert_y", "settings.invert_y")
+	tab.add_child(HSeparator.new())
+	for action in PREFERENCES.ACTIONS:
+		var button := _button(_row(tab, "bd055.action." + action), "", _begin_binding.bind(action))
+		button.custom_minimum_size.x = 150.0
+		_key_buttons[action] = button
+
+func _build_access(tab: VBoxContainer) -> void:
+	_check(tab, "subtitles", "bd055.subtitles")
+	_choose(tab, "subtitle_size", "bd055.subtitle_size", ["19", "23", "28"], [19, 23, 28])
+	_range(tab, "subtitle_opacity", "bd055.subtitle_opacity", 0.55, 1.0, 0.05, "%.2f")
+	_check(tab, "captions", "bd055.captions")
+	_check(tab, "reduced_motion", "bd055.reduced_motion")
+	_check(tab, "head_bob_enabled", "settings.head_bob")
+	_check(tab, "interaction_contrast", "bd055.prompt_contrast")
+	_language = _choose(tab, "language", "settings.language_select",
+		["Español", "English", "Português", "Français"], PREFERENCES.LANGUAGES)
+
+func _preset_selected(index: int) -> void:
+	var profile: Array = PREFERENCES.PROFILES[PROFILE_NAMES[index]]
+	_fields.shadow_quality.select(profile[2])
+	_fields.fps_limit.select(_choices.fps_limit.find(profile[3]))
+
+func _begin_binding(action: String) -> void:
+	_listening = action
+	_status.text = tr("bd055.bind_prompt") % tr("bd055.action." + action)
+
+func _input(event: InputEvent) -> void:
+	if not visible or not event is InputEventKey or not event.pressed or event.echo:
 		return
-	_populate_ui()
-
-func _populate_ui() -> void:
-	if not _settings_manager:
+	if event.keycode == KEY_ESCAPE or event.physical_keycode == KEY_ESCAPE:
+		get_viewport().set_input_as_handled()
+		if _listening.is_empty():
+			hide()
+		else:
+			_listening = ""
+			_status.text = ""
 		return
-	# Graphics tab
-	var window_mode_opt: OptionButton = graphics_tab.get_node("WindowModeRow/WindowModeOption")
-	window_mode_opt.selected = int(_settings_manager.get_graphics_setting("window_mode"))
-
-	var resolution_opt: OptionButton = graphics_tab.get_node("ResolutionRow/ResolutionOption")
-	var res_text: String = _settings_manager.get_graphics_setting("resolution")
-	for i in range(resolution_opt.get_item_count()):
-		if resolution_opt.get_item_text(i) == res_text:
-			resolution_opt.selected = i
-			break
-
-	var vsync_check: CheckButton = graphics_tab.get_node("VSyncRow/VSyncCheck")
-	vsync_check.button_pressed = _settings_manager.get_graphics_setting("vsync")
-
-	var fps_opt: OptionButton = graphics_tab.get_node("FPSLimitRow/FPSLimitOption")
-	var fps_val: int = int(_settings_manager.get_graphics_setting("fps_limit"))
-	for i in range(fps_opt.get_item_count()):
-		if fps_opt.get_item_text(i).to_int() == fps_val:
-			fps_opt.selected = i
-			break
-
-	var shadow_opt: OptionButton = graphics_tab.get_node("ShadowQualityRow/ShadowQualityOption")
-	shadow_opt.selected = int(_settings_manager.get_graphics_setting("shadow_quality"))
-
-	var fov_slider: HSlider = graphics_tab.get_node("FOVRow/FOVSlider")
-	fov_slider.value = float(_settings_manager.get_graphics_setting("fov"))
-
-	var brightness_slider: HSlider = graphics_tab.get_node("BrightnessRow/BrightnessSlider")
-	brightness_slider.value = float(_settings_manager.get_graphics_setting("brightness"))
-
-	# Audio tab
-	var master_slider: HSlider = audio_tab.get_node("MasterVolumeRow/MasterVolumeSlider")
-	master_slider.value = float(_settings_manager.get_audio_setting("master_volume"))
-
-	var sfx_slider: HSlider = audio_tab.get_node("SFXVolumeRow/SFXVolumeSlider")
-	sfx_slider.value = float(_settings_manager.get_audio_setting("sfx_volume"))
-
-	var amb_slider: HSlider = audio_tab.get_node("AmbientVolumeRow/AmbientVolumeSlider")
-	amb_slider.value = float(_settings_manager.get_audio_setting("ambient_volume"))
-
-	var voice_slider: HSlider = audio_tab.get_node("VoiceVolumeRow/VoiceVolumeSlider")
-	voice_slider.value = float(_settings_manager.get_audio_setting("voice_volume"))
-
-	# Controls tab
-	var sens_slider: HSlider = controls_tab.get_node("MouseSensitivityRow/MouseSensitivitySlider")
-	sens_slider.value = float(_settings_manager.get_controls_setting("mouse_sensitivity"))
-
-	var invert_check: CheckButton = controls_tab.get_node("InvertYRow/InvertYCheck")
-	invert_check.button_pressed = _settings_manager.get_controls_setting("invert_y")
-
-	var head_bob_check: CheckButton = controls_tab.get_node("HeadBobRow/HeadBobCheck")
-	head_bob_check.button_pressed = _settings_manager.get_controls_setting("head_bob_enabled")
-
-	# Language tab
-	var lang_opt: OptionButton = language_tab.get_node("LanguageRow/LanguageOption")
-	var langs := ["es", "en", "pt", "fr"]
-	var lang_idx := langs.find(_settings_manager.get_language())
-	if lang_idx >= 0:
-		lang_opt.selected = lang_idx
-	_update_slider_labels()
-
-func _on_apply_pressed() -> void:
-	_apply_current_ui()
-	if _settings_manager:
-		_settings_manager.settings_changed.emit()
-
-func _on_save_pressed() -> void:
-	_apply_current_ui()
-	if _settings_manager:
-		_settings_manager.apply_and_save()
-
-func _on_back_pressed() -> void:
-	hide()
-
-func _apply_current_ui() -> void:
-	if not _settings_manager:
+	if _listening.is_empty():
 		return
-	_applying_ui = true
-	# Graphics
-	_settings_manager.set_graphics_setting("window_mode", maxi(0, graphics_tab.get_node("WindowModeRow/WindowModeOption").selected))
-	var res_opt: OptionButton = graphics_tab.get_node("ResolutionRow/ResolutionOption")
-	if res_opt.selected >= 0 and res_opt.selected < res_opt.get_item_count():
-		_settings_manager.set_graphics_setting("resolution", res_opt.get_item_text(res_opt.selected))
-	_settings_manager.set_graphics_setting("vsync", graphics_tab.get_node("VSyncRow/VSyncCheck").button_pressed)
-	var fps_opt: OptionButton = graphics_tab.get_node("FPSLimitRow/FPSLimitOption")
-	if fps_opt.selected >= 0 and fps_opt.selected < fps_opt.get_item_count():
-		_settings_manager.set_graphics_setting("fps_limit", int(fps_opt.get_item_text(fps_opt.selected)))
-	_settings_manager.set_graphics_setting("shadow_quality", maxi(0, graphics_tab.get_node("ShadowQualityRow/ShadowQualityOption").selected))
-	_settings_manager.set_graphics_setting("fov", graphics_tab.get_node("FOVRow/FOVSlider").value)
-	_settings_manager.set_graphics_setting("brightness", graphics_tab.get_node("BrightnessRow/BrightnessSlider").value)
+	get_viewport().set_input_as_handled()
+	var key: int = event.physical_keycode if event.physical_keycode else event.keycode
+	if PREFERENCES.RESERVED_KEYS.has(key):
+		_status.text = "bd055.bind_reserved"
+		return
+	var existing: Variant = _draft.bindings.find_key(key)
+	if existing != null and existing != _listening:
+		_status.text = tr("bd055.bind_conflict") % tr("bd055.action." + str(existing))
+		return
+	_draft.bindings[_listening] = key
+	_key_buttons[_listening].text = _preferences.key_name(key)
+	_listening = ""
+	_status.text = ""
 
-	# Audio
-	_settings_manager.set_audio_setting("master_volume", audio_tab.get_node("MasterVolumeRow/MasterVolumeSlider").value)
-	_settings_manager.set_audio_setting("sfx_volume", audio_tab.get_node("SFXVolumeRow/SFXVolumeSlider").value)
-	_settings_manager.set_audio_setting("ambient_volume", audio_tab.get_node("AmbientVolumeRow/AmbientVolumeSlider").value)
-	_settings_manager.set_audio_setting("voice_volume", audio_tab.get_node("VoiceVolumeRow/VoiceVolumeSlider").value)
+func _load_draft(from_defaults: bool) -> void:
+	_listening = ""
+	_draft = {}
+	for name in SECTIONS:
+		_draft[name] = PREFERENCES.DEFAULTS[name].duplicate(true) if from_defaults else _preferences.section(name)
+		for field in _draft[name]:
+			if name == "bindings":
+				_key_buttons[field].text = _preferences.key_name(_draft[name][field])
+			else:
+				_write_field(field, _draft[name][field])
+	_write_field("language", "es" if from_defaults else _preferences.get_language())
 
-	# Controls
-	_settings_manager.set_controls_setting("mouse_sensitivity", controls_tab.get_node("MouseSensitivityRow/MouseSensitivitySlider").value)
-	_settings_manager.set_controls_setting("invert_y", controls_tab.get_node("InvertYRow/InvertYCheck").button_pressed)
-	_settings_manager.set_controls_setting("head_bob_enabled", controls_tab.get_node("HeadBobRow/HeadBobCheck").button_pressed)
+func _write_field(field: String, value: Variant) -> void:
+	var control: Control = _fields[field]
+	if control is Range:
+		control.value = float(value)
+	elif control is BaseButton and not control is OptionButton:
+		control.set_pressed_no_signal(value)
+	else:
+		var index: int = _choices[field].find(value)
+		if index < 0 and field == "resolution":
+			_choices[field] = _choices[field].duplicate()
+			_choices[field].append(value)
+			control.add_item(value)
+			index = _choices[field].size() - 1
+		control.select(maxi(0, index))
 
-	# Language
-	var lang_opt: OptionButton = language_tab.get_node("LanguageRow/LanguageOption")
-	var langs := ["es", "en", "pt", "fr"]
-	if lang_opt.selected >= 0 and lang_opt.selected < langs.size():
-		_settings_manager.set_language(langs[lang_opt.selected])
-	_applying_ui = false
-	_populate_ui()
+func _reset_draft() -> void:
+	_load_draft(true)
+	_status.text = "bd055.reset_pending"
+
+func _commit() -> void:
+	_listening = ""
+	for name in SECTIONS:
+		if name == "bindings":
+			continue
+		for field in _draft[name]:
+			var control: Control = _fields[field]
+			var old: Variant = _draft[name][field]
+			if control is OptionButton:
+				_draft[name][field] = _choices[field][control.selected]
+			elif control is Range:
+				_draft[name][field] = int(control.value) if old is int else control.value
+			elif control is BaseButton:
+				_draft[name][field] = control.button_pressed
+	_preferences.apply_preferences(_draft, PREFERENCES.LANGUAGES[_language.selected])
+	_status.text = "bd055.settings_saved" if _preferences.apply_and_save() == OK else "bd055.settings_error"
 
 func show_menu() -> void:
-	show()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	_populate_ui()
+	_load_draft(false)
+	show()
+	_status.text = ""
+	_tabs.get_tab_bar().grab_focus()
 
-func _translate_ui(_lang_code: String = "") -> void:
-	var tr := TranslationServer
-	var title_lbl := get_node_or_null("Panel/VBoxContainer/Title") as Label
-	if title_lbl:
-		title_lbl.text = tr.translate("settings.title").to_upper()
-	# Tab titles
-	tab_container.set_tab_title(0, tr.translate("settings.graphics"))
-	tab_container.set_tab_title(1, tr.translate("settings.audio"))
-	tab_container.set_tab_title(2, tr.translate("settings.controls"))
-	tab_container.set_tab_title(3, tr.translate("settings.language"))
-	# Graphics labels
-	graphics_tab.get_node("WindowModeRow/WindowModeLabel").text = tr.translate("settings.window_mode")
-	graphics_tab.get_node("ResolutionRow/ResolutionLabel").text = tr.translate("settings.resolution")
-	graphics_tab.get_node("VSyncRow/VSyncLabel").text = tr.translate("settings.vsync")
-	graphics_tab.get_node("FPSLimitRow/FPSLimitLabel").text = tr.translate("settings.fps_limit")
-	graphics_tab.get_node("ShadowQualityRow/ShadowQualityLabel").text = tr.translate("settings.shadow_quality")
-	graphics_tab.get_node("FOVRow/FOVLabel").text = tr.translate("settings.fov")
-	graphics_tab.get_node("BrightnessRow/BrightnessLabel").text = tr.translate("settings.brightness")
-	# Audio labels
-	audio_tab.get_node("MasterVolumeRow/MasterVolumeLabel").text = tr.translate("settings.master_volume")
-	audio_tab.get_node("SFXVolumeRow/SFXVolumeLabel").text = tr.translate("settings.sfx_volume")
-	audio_tab.get_node("AmbientVolumeRow/AmbientVolumeLabel").text = tr.translate("settings.ambient_volume")
-	audio_tab.get_node("VoiceVolumeRow/VoiceVolumeLabel").text = tr.translate("settings.voice_volume")
-	# Controls labels
-	controls_tab.get_node("MouseSensitivityRow/MouseSensitivityLabel").text = tr.translate("settings.mouse_sensitivity")
-	controls_tab.get_node("InvertYRow/InvertYLabel").text = tr.translate("settings.invert_y")
-	controls_tab.get_node("HeadBobRow/HeadBobLabel").text = tr.translate("settings.head_bob")
-	# Language labels
-	language_tab.get_node("LanguageRow/LanguageLabel").text = tr.translate("settings.language_select")
-	# Buttons
-	apply_btn.text = tr.translate("settings.apply")
-	save_btn.text = tr.translate("settings.save")
-	back_btn.text = tr.translate("menu.back")
-	# Window mode items
-	var wmo: OptionButton = graphics_tab.get_node("WindowModeRow/WindowModeOption")
-	wmo.clear()
-	wmo.add_item(tr.translate("settings.windowed"))
-	wmo.add_item(tr.translate("settings.fullscreen"))
-	wmo.add_item(tr.translate("settings.borderless"))
-	# Resolution items stay numeric
-	# FPS limit items
-	var fopt: OptionButton = graphics_tab.get_node("FPSLimitRow/FPSLimitOption")
-	fopt.clear()
-	fopt.add_item("60")
-	fopt.add_item("120")
-	fopt.add_item(tr.translate("settings.unlimited"))
-	# Shadow quality
-	var sopt: OptionButton = graphics_tab.get_node("ShadowQualityRow/ShadowQualityOption")
-	sopt.clear()
-	sopt.add_item(tr.translate("settings.low"))
-	sopt.add_item(tr.translate("settings.medium"))
-	sopt.add_item(tr.translate("settings.high"))
-	# Language option
-	var lopt: OptionButton = language_tab.get_node("LanguageRow/LanguageOption")
-	lopt.clear()
-	lopt.add_item("Español")
-	lopt.add_item("English")
-	lopt.add_item("Português")
-	lopt.add_item("Français")
-	if not _applying_ui and _settings_manager:
-		_populate_ui()
+func _visibility_changed() -> void:
+	if not visible:
+		_listening = ""

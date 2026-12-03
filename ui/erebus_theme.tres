@@ -42,6 +42,19 @@ bg_color = Color(0.055, 0.071, 0.082, 0.55)
 border_width_left = 1
 border_color = Color(0.20, 0.24, 0.26, 0.54)
 
+[sub_resource type="StyleBoxFlat" id="focus_outline"]
+draw_center = false
+border_width_left = 2
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.851, 0.541, 0.169, 1)
+
+[sub_resource type="StyleBoxFlat" id="rail"]
+bg_color = Color(0.16, 0.21, 0.24, 1)
+content_margin_top = 4.0
+content_margin_bottom = 4.0
+
 [resource]
 default_font_size = 16
 Button/colors/font_color = Color(0.9, 0.933, 0.949, 1)
@@ -49,7 +62,7 @@ Button/colors/font_disabled_color = Color(0.57, 0.62, 0.64, 1)
 Button/colors/font_hover_color = Color(1, 0.81, 0.54, 1)
 Button/colors/font_focus_color = Color(1, 0.81, 0.54, 1)
 Button/styles/normal = SubResource("panel")
-Button/styles/focus = SubResource("focus")
+Button/styles/focus = SubResource("focus_outline")
 Button/styles/hover = SubResource("focus")
 Button/styles/pressed = SubResource("active")
 Button/styles/disabled = SubResource("panel_disabled")
@@ -61,3 +74,24 @@ ProgressBar/styles/fill = SubResource("active")
 RichTextLabel/colors/default_color = Color(0.9, 0.933, 0.949, 1)
 RichTextLabel/constants/line_separation = 5
 VBoxContainer/constants/separation = 12
+ErebusTitle/base_type = &"Label"
+ErebusTitle/font_sizes/font_size = 58
+ErebusSection/base_type = &"Label"
+ErebusSection/font_sizes/font_size = 26
+ErebusSecondary/base_type = &"Label"
+ErebusSecondary/colors/font_color = Color(0.624, 0.694, 0.737, 1)
+ErebusSecondary/font_sizes/font_size = 15
+OptionButton/styles/normal = SubResource("panel")
+OptionButton/styles/hover = SubResource("focus")
+OptionButton/styles/pressed = SubResource("active")
+OptionButton/styles/focus = SubResource("focus_outline")
+TabContainer/styles/panel = SubResource("panel")
+TabContainer/styles/tab_selected = SubResource("active")
+TabContainer/styles/tab_unselected = SubResource("panel")
+TabContainer/styles/tab_hovered = SubResource("focus")
+TabContainer/styles/tab_focus = SubResource("focus_outline")
+TabContainer/colors/font_selected_color = Color(1, 0.81, 0.54, 1)
+TabContainer/colors/font_unselected_color = Color(0.624, 0.694, 0.737, 1)
+HSlider/styles/slider = SubResource("rail")
+HSlider/styles/grabber_area = SubResource("active")
+HSlider/styles/grabber_area_highlight = SubResource("focus")

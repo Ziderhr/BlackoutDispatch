@@ -181,3 +181,10 @@ la partida integrada y las funciones de BD-048. [Ejecución y entrega](BD-051.md
 las pistas de movimiento y el banco sonoro del prólogo. Conserva la misión
 integrada y recupera los guardados previos.
 [Contratos para Antigravity, ejecución y validación](BD-052.md).
+
+## BD-055 · Interfaz y experiencia de usuario
+
+`vertical-slice/bd-055` aplica el Theme Erebus a la entrada de campaña,
+ajustes, pausa, mapa, expedientes y carga. Conserva el sistema de guardado
+y prepara texturas opcionales para BD-054.
+[Guía de evaluación e integración](BD-055.md).

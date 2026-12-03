@@ -6,6 +6,9 @@
 [ext_resource type="Script" path="res://scripts/bd052/audio.gd" id="audio"]
 [ext_resource type="Script" path="res://scripts/bd052/narrative.gd" id="narrative"]
 
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="pause"]
+[ext_resource type="PackedScene" path="res://scenes/ui/settings_menu.tscn" id="settings"]
+
 [node name="Intro" type="Node3D"]
 script = ExtResource("intro")
 
@@ -47,3 +50,10 @@ bus = &"Voice"
 
 [node name="UI" type="CanvasLayer" parent="."]
 layer = 2
+
+
+[node name="PauseMenu" parent="UI" instance=ExtResource("pause")]
+z_index = 10
+
+[node name="SettingsMenu" parent="UI" instance=ExtResource("settings")]
+z_index = 11

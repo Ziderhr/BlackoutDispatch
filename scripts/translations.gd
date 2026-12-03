@@ -6,6 +6,7 @@ signal language_changed(lang_code: String)
 
 func _ready() -> void:
 	_register_translations()
+	preload("res://scripts/bd055/ui_text.gd").register_locales()
 	var settings_manager := get_node_or_null("/root/SettingsManager")
 	if settings_manager:
 		settings_manager.language_changed.connect(_on_language_changed)

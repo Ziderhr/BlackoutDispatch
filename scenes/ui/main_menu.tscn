@@ -1,7 +1,18 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/main_menu.gd" id="1_menu"]
-[ext_resource type="PackedScene" path="res://scenes/ui/settings_menu.tscn" id="2_settings"]
+
+[ext_resource type="Theme" path="res://ui/erebus_theme.tres" id="3_theme"]
+
+[sub_resource type="Gradient" id="menu_shade"]
+offsets = PackedFloat32Array(0, 0.35, 0.72, 1)
+colors = PackedColorArray(0.025, 0.038, 0.05, 1, 0.035, 0.052, 0.066, 0.92, 0.045, 0.065, 0.08, 0.20, 0.05, 0.07, 0.085, 0.05)
+
+[sub_resource type="GradientTexture2D" id="vignette"]
+gradient = SubResource("menu_shade")
+width = 640
+height = 4
+fill_to = Vector2(1, 0)
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_btn"]
 content_margin_top = 8
@@ -31,103 +42,79 @@ border_color = Color(0.3, 0.28, 0.25, 1)
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+theme = ExtResource("3_theme")
 script = ExtResource("1_menu")
 
-[node name="Vignette" type="ColorRect" parent="."]
+[node name="Backdrop" type="TextureRect" parent="."]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0, 0, 0, 0.35)
-mouse_filter = 0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Vignette" type="TextureRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = SubResource("vignette")
+expand_mode = 1
 
 [node name="MenuContainer" type="Control" parent="."]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 40.0
-offset_right = -40.0
-offset_top = 40.0
-offset_bottom = -40.0
+offset_left = 48.0
+offset_right = -48.0
+offset_top = 48.0
+offset_bottom = -48.0
 
 [node name="TitleContainer" type="VBoxContainer" parent="MenuContainer"]
-anchors_preset = 9
-anchor_left = 0.0
-anchor_right = 0.0
-anchor_top = 0.0
-anchor_bottom = 0.0
-offset_left = 0.0
-offset_right = 500.0
-offset_top = 0.0
-offset_bottom = 120.0
+anchor_right = 0.6
+theme_override_constants/separation = 0
+
+[node name="Publisher" type="Label" parent="MenuContainer/TitleContainer"]
+theme_override_colors/font_color = Color(0.65, 0.73, 0.78, 1)
+theme_override_font_sizes/font_size = 15
+text = "EREBUS GRID SYSTEMS"
 
 [node name="TitleLine1" type="Label" parent="MenuContainer/TitleContainer"]
-theme_override_font_sizes/font_size = 56
-theme_override_colors/font_color = Color(0.85, 0.8, 0.72, 1)
+theme_type_variation = &"ErebusTitle"
 text = "BLACKOUT"
-horizontal_alignment = 0
 
 [node name="TitleLine2" type="Label" parent="MenuContainer/TitleContainer"]
-theme_override_font_sizes/font_size = 56
-theme_override_colors/font_color = Color(0.85, 0.8, 0.72, 1)
+theme_type_variation = &"ErebusTitle"
 text = "DISPATCH"
-horizontal_alignment = 0
+
+[node name="Wordmark" type="TextureRect" parent="MenuContainer/TitleContainer"]
+visible = false
+custom_minimum_size = Vector2(340, 142)
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
 
 [node name="ButtonsVBox" type="VBoxContainer" parent="MenuContainer"]
-anchors_preset = 1
-anchor_left = 0.0
-anchor_right = 0.0
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 0.0
-offset_right = 300.0
-offset_top = -320.0
-offset_bottom = -20.0
-custom_constants/v_separation = 16
+offset_right = 340.0
+offset_top = -375.0
+theme_override_constants/separation = 8
 
 [node name="SinglePlayerButton" type="Button" parent="MenuContainer/ButtonsVBox"]
-theme_override_styles/normal = SubResource("StyleBoxEmpty_btn")
-theme_override_styles/hover = SubResource("StyleBoxEmpty_btn")
-theme_override_colors/font_color = Color(0.65, 0.6, 0.55, 1)
-theme_override_colors/font_hover_color = Color(1, 0.85, 0.65, 1)
-theme_override_font_sizes/font_size = 22
-text = "Un jugador"
-horizontal_alignment = 0
+alignment = 0
 
 [node name="HostButton" type="Button" parent="MenuContainer/ButtonsVBox"]
-theme_override_styles/normal = SubResource("StyleBoxEmpty_btn")
-theme_override_styles/hover = SubResource("StyleBoxEmpty_btn")
-theme_override_colors/font_color = Color(0.65, 0.6, 0.55, 1)
-theme_override_colors/font_hover_color = Color(1, 0.85, 0.65, 1)
-theme_override_font_sizes/font_size = 22
-text = "Crear partida"
-horizontal_alignment = 0
+alignment = 0
 
 [node name="JoinButton" type="Button" parent="MenuContainer/ButtonsVBox"]
-theme_override_styles/normal = SubResource("StyleBoxEmpty_btn")
-theme_override_styles/hover = SubResource("StyleBoxEmpty_btn")
-theme_override_colors/font_color = Color(0.65, 0.6, 0.55, 1)
-theme_override_colors/font_hover_color = Color(1, 0.85, 0.65, 1)
-theme_override_font_sizes/font_size = 22
-text = "Unirse a partida"
-horizontal_alignment = 0
+alignment = 0
 
 [node name="SettingsButton" type="Button" parent="MenuContainer/ButtonsVBox"]
-theme_override_styles/normal = SubResource("StyleBoxEmpty_btn")
-theme_override_styles/hover = SubResource("StyleBoxEmpty_btn")
-theme_override_colors/font_color = Color(0.65, 0.6, 0.55, 1)
-theme_override_colors/font_hover_color = Color(1, 0.85, 0.65, 1)
-theme_override_font_sizes/font_size = 22
-text = "Ajustes"
-horizontal_alignment = 0
+alignment = 0
 
 [node name="QuitButton" type="Button" parent="MenuContainer/ButtonsVBox"]
-theme_override_styles/normal = SubResource("StyleBoxEmpty_btn")
-theme_override_styles/hover = SubResource("StyleBoxEmpty_btn")
-theme_override_colors/font_color = Color(0.65, 0.6, 0.55, 1)
-theme_override_colors/font_hover_color = Color(1, 0.85, 0.65, 1)
-theme_override_font_sizes/font_size = 22
-text = "Salir"
-horizontal_alignment = 0
+alignment = 0
 
 [node name="JoinPanel" type="Panel" parent="MenuContainer"]
 anchors_preset = 8
@@ -187,6 +174,3 @@ text = "Conectar"
 theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
 theme_override_font_sizes/font_size = 16
 text = "Volver"
-
-[node name="SettingsMenu" parent="." instance=ExtResource("2_settings")]
-visible = false

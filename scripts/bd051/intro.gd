@@ -11,6 +11,7 @@ var phase := Phase.APPROACH
 var equipment := {"flashlight": false, "diagnostics": false}
 var access_granted := false
 var _skip_elapsed := 0.0
+var _skip_until_released := false
 var _completing := false
 var _active := false
 var _player: CharacterBody3D
@@ -31,6 +32,7 @@ var _under_cover := false
 
 func _ready() -> void:
 	get_tree().auto_accept_quit = false
+	get_node("/root/SettingsManager").apply_world_brightness(self)
 	_build_interface()
 	_bind_controls()
 	_narrative.audio = _audio
@@ -123,17 +125,17 @@ func activate(action: StringName) -> void:
 		&"flashlight", &"diagnostics":
 			equipment[str(action)] = true
 			_audio.effect(StringName("gear." + str(action)), _controls[action].global_position)
-			_campaign().reach_checkpoint(self, "gear", true)
+			campaign_service().reach_checkpoint(self, "gear", true)
 		&"exit": _leave_cabin()
 		&"reader":
 			access_granted = true
-			_audio.effect(&"reception.gate", $Layout/Exterior/Gate.global_position, true)
-			_campaign().reach_checkpoint(self, "exterior", true)
+			_door_cue(&"reception.gate", $Layout/Exterior/Gate.global_position)
+			campaign_service().reach_checkpoint(self, "exterior", true)
 		&"lift":
 			var point := _player.global_position
 			if absf(point.x) > 0.83 or point.z > -17.48 or point.z < -19.02:
 				return
-			_campaign().reach_checkpoint(self, "lift")
+			campaign_service().reach_checkpoint(self, "lift")
 			_play_descent(true)
 	_update_presentation(true)
 
@@ -145,26 +147,30 @@ func _leave_cabin() -> void:
 	_player.rotation.y = 0.0
 	_player.head.rotation.x = 0.0
 	_player.locomotion_locked = false
-	_audio.effect(&"truck.door", _player.global_position, true)
-	_campaign().reach_checkpoint(self, "exterior")
+	_door_cue(&"truck.door", $Layout/Exterior/Disembark.global_position + Vector3.RIGHT)
+	campaign_service().reach_checkpoint(self, "exterior")
 
 func _play_descent(emit_foley: bool) -> void:
 	phase = Phase.DESCENT
 	_layout.get_node("ShaftMotion").position = Vector3.ZERO
 	if emit_foley:
-		_audio.effect(&"lift.depart", $Layout/Lift/RearGate.global_position, true)
+		_door_cue(&"lift.depart", $Layout/Lift/RearGate.global_position)
 	_timeline.play(&"descent")
+
+func _door_cue(cue: StringName, position: Vector3) -> void:
+	_audio.effect(cue, position, true)
+	_player.caption_sound("bd055.caption." + str(cue), position)
 
 func _animation_finished(animation: StringName) -> void:
 	if not _active or _completing:
 		return
 	if animation == &"approach":
 		phase = Phase.GEAR
-		_campaign().reach_checkpoint(self, "gear")
+		campaign_service().reach_checkpoint(self, "gear")
 	elif animation == &"descent":
 		phase = Phase.LANDING
 		_title.hide()
-		_audio.effect(&"lift.arrive", $Layout/Lift/FrontGate.global_position, true)
+		_door_cue(&"lift.arrive", $Layout/Lift/FrontGate.global_position)
 	_update_presentation(true)
 
 func _update_presentation(animate := false) -> void:
@@ -219,9 +225,12 @@ func _update_instructions() -> void:
 func _process(delta: float) -> void:
 	if not _active or _completing:
 		return
-	var skipping := Input.is_action_pressed("intro_skip") or Input.is_physical_key_pressed(KEY_SPACE) or Input.is_key_pressed(KEY_ESCAPE)
-	_skip_elapsed = _skip_elapsed + delta if skipping else 0.0
-	_skip_label.text = tr("bd051.skip") if _skip_elapsed == 0.0 else "%s  %d%%" % [tr("bd051.skip"), mini(100, int(_skip_elapsed / SKIP_HOLD * 100))]
+	var skip_key_held := Input.is_physical_key_pressed(KEY_SPACE) or Input.is_key_pressed(KEY_ESCAPE)
+	var skipping := Input.is_action_pressed("intro_skip") or skip_key_held
+	if not skip_key_held:
+		_skip_until_released = false
+	_skip_elapsed = _skip_elapsed + delta if skipping and not _skip_until_released else 0.0
+	_skip_label.text = tr("bd055.skip") if _skip_elapsed == 0.0 else "%s  %d%%" % [tr("bd055.skip"), mini(100, int(_skip_elapsed / SKIP_HOLD * 100))]
 	if _skip_elapsed >= SKIP_HOLD:
 		_complete(true)
 	# The flashlight remains unavailable before its pickup, including after reload.
@@ -231,9 +240,14 @@ func _process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if not _active or _completing or not event is InputEventKey:
 		return
-	if event.pressed and not event.echo and event.keycode == KEY_F10:
+	if event.pressed and not event.echo and (event.physical_keycode == KEY_P or event.keycode == KEY_P):
 		get_viewport().set_input_as_handled()
-		_campaign().return_from_intro(self)
+		_skip_until_released = true
+		_skip_elapsed = 0.0
+		$UI/PauseMenu.show_pause()
+	elif event.pressed and not event.echo and event.keycode == KEY_F10:
+		get_viewport().set_input_as_handled()
+		return_from_intro_menu()
 	elif event.is_action("intro_skip"):
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("toggle_flashlight") and not equipment.flashlight:
@@ -247,10 +261,10 @@ func _complete(skipped: bool) -> void:
 	if _completing or not _active:
 		return
 	_completing = true
-	if not _campaign().finish_prologue(self, skipped):
+	if not campaign_service().finish_prologue(self, skipped):
 		_completing = false
 		_skip_elapsed = 0.0
-		_instructions.text = tr(_campaign().message_key)
+		_instructions.text = tr(campaign_service().message_key)
 
 func capture_checkpoint() -> Dictionary:
 	return {"equipment": equipment.duplicate(), "access_granted": access_granted}
@@ -271,5 +285,8 @@ func _close_window() -> void:
 	await AudioDirector.wait_for_playback_release(get_tree())
 	get_tree().quit()
 
-func _campaign() -> Node:
+func return_from_intro_menu() -> void:
+	campaign_service().return_from_intro(self)
+
+func campaign_service() -> Node:
 	return get_node("/root/PrologueCampaign")

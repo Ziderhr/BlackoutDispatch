@@ -62,6 +62,12 @@ func _release_world(world: Node) -> void:
 		_world = null
 		_snapshot = {}
 
+func save_summary() -> Dictionary:
+	if _slot.error != OK:
+		return {}
+	var data: Dictionary = _slot.data
+	return {"chapter": data.chapter, "checkpoint": data.checkpoint, "finished": data.finished}
+
 func can_continue() -> bool:
 	return _slot.error == OK and not _slot.data.finished
 
@@ -149,6 +155,12 @@ func _save(data: Dictionary, replace_corrupt := false) -> bool:
 func _return_to_title() -> void:
 	_load_chapter(_catalog[first_chapter].entry_state(), false, false)
 
+func _cover_loading(_data: Dictionary, _play: bool) -> void:
+	pass
+
+func _reveal_loaded() -> void:
+	pass
+
 func _load_chapter(data: Dictionary, show_intro: bool, play := true) -> void:
 	_transitioning = true
 	var definition := _catalog[data.chapter]
@@ -156,13 +168,16 @@ func _load_chapter(data: Dictionary, show_intro: bool, play := true) -> void:
 	var previous := tree.current_scene
 	if is_instance_valid(previous) and previous.has_method("prepare_campaign_unload"):
 		previous.prepare_campaign_unload()
+	await _cover_loading(data, play)
+	if is_instance_valid(previous) and previous.has_method("prepare_campaign_unload"):
 		await AudioDirector.wait_for_playback_release(tree)
 	var err := tree.change_scene_to_packed(definition.scene)
 	if err != OK:
-		_transitioning = false
 		_report("campaign.load_failed")
-		if is_instance_valid(previous):
+		if is_instance_valid(previous) and previous.has_method("show_campaign_menu"):
 			previous.show_campaign_menu()
+		await _reveal_loaded()
+		_transitioning = false
 		if _quitting:
 			tree.quit()
 		return
@@ -178,6 +193,10 @@ func _load_chapter(data: Dictionary, show_intro: bool, play := true) -> void:
 		_world.start_campaign_round(_snapshot, definition.checkpoints[_snapshot.checkpoint], show_intro)
 	else:
 		_snapshot = {}
+	await _reveal_loaded()
+	if _quitting:
+		tree.quit()
+		return
 	_transitioning = false
 	if play:
 		chapter_started.emit(_snapshot.chapter, _snapshot.checkpoint)
