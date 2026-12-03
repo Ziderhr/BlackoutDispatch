@@ -1,16 +1,49 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/bd051/intro.gd" id="1_intro"]
-[ext_resource type="PackedScene" path="res://scenes/bd051/intro_layout.tscn" id="2_layout"]
+[ext_resource type="Script" path="res://scripts/bd051/intro.gd" id="intro"]
+[ext_resource type="PackedScene" path="res://scenes/bd051/intro_layout.tscn" id="layout"]
+[ext_resource type="AnimationLibrary" path="res://scenes/bd052/timeline.tres" id="timeline"]
+[ext_resource type="Script" path="res://scripts/bd052/audio.gd" id="audio"]
+[ext_resource type="Script" path="res://scripts/bd052/narrative.gd" id="narrative"]
 
 [node name="Intro" type="Node3D"]
-script = ExtResource("1_intro")
+script = ExtResource("intro")
 
-[node name="Layout" parent="." instance=ExtResource("2_layout")]
+[node name="Layout" parent="." instance=ExtResource("layout")]
 
 [node name="Players" type="Node3D" parent="."]
 
 [node name="Timeline" type="AnimationPlayer" parent="."]
+libraries = {&"": ExtResource("timeline")}
+
+[node name="Narrative" type="Node" parent="."]
+script = ExtResource("narrative")
+
+[node name="Sound" type="Node3D" parent="."]
+script = ExtResource("audio")
+
+[node name="Ambience" type="AudioStreamPlayer" parent="Sound"]
+bus = &"Ambient_Layer"
+volume_db = -12.0
+
+[node name="Vehicle" type="AudioStreamPlayer" parent="Sound"]
+bus = &"Props_World"
+volume_db = -12.0
+
+[node name="Motor" type="AudioStreamPlayer3D" parent="Sound"]
+bus = &"Props_World"
+max_distance = 12.0
+
+[node name="Door" type="AudioStreamPlayer3D" parent="Sound"]
+bus = &"DoorSFX"
+max_distance = 15.0
+
+[node name="Foley" type="AudioStreamPlayer3D" parent="Sound"]
+bus = &"Props_World"
+max_distance = 8.0
+
+[node name="Dialogue" type="AudioStreamPlayer" parent="Sound"]
+bus = &"Voice"
 
 [node name="UI" type="CanvasLayer" parent="."]
 layer = 2

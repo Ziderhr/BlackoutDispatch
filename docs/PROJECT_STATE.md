@@ -174,3 +174,10 @@ controlador de campaña. [Entrega y pruebas](BD-048.md).
 `vertical-slice/bd-051` monta una selección de BD-049 en Z3 y abre una
 introducción provisional que guarda en Z0 al llegar u omitir. Conserva
 la partida integrada y las funciones de BD-048. [Ejecución y entrega](BD-051.md).
+
+## BD-052 · Montaje cinematográfico y estabilidad
+
+`vertical-slice/bd-052` separa los módulos visuales, la colisión, el avatar,
+las pistas de movimiento y el banco sonoro del prólogo. Conserva la misión
+integrada y recupera los guardados previos.
+[Contratos para Antigravity, ejecución y validación](BD-052.md).

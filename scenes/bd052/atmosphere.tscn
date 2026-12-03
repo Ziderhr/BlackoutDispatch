@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[sub_resource type="Environment" id="night"]
+background_mode = 1
+background_color = Color(0.034, 0.047, 0.065, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.49, 0.58, 0.70, 1)
+ambient_light_energy = 0.45
+fog_enabled = true
+fog_light_color = Color(0.15, 0.19, 0.24, 1)
+fog_density = 0.014
+
+[node name="Atmosphere" type="Node3D"]
+
+[node name="ExteriorFX" type="Node3D" parent="."]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("night")
+
+[node name="ApronLamp0" type="OmniLight3D" parent="."]
+position = Vector3(-2.9, 2.8, -4)
+light_color = Color(0.6, 0.72, 0.89, 1)
+light_energy = 2.2
+omni_range = 6.0
+
+[node name="ApronLamp1" type="OmniLight3D" parent="."]
+position = Vector3(-2.9, 2.8, -9)
+light_color = Color(0.6, 0.72, 0.89, 1)
+light_energy = 2.2
+omni_range = 6.0
+
+[node name="ApronLamp2" type="OmniLight3D" parent="."]
+position = Vector3(-2.9, 2.8, -15)
+light_color = Color(0.6, 0.72, 0.89, 1)
+light_energy = 2.2
+omni_range = 6.0
+
+[node name="CageLight" type="OmniLight3D" parent="."]
+position = Vector3(0, 2.45, -18.2)
+light_color = Color(0.91, 0.58, 0.33, 1)
+light_energy = 1.12
+omni_range = 4.0
+
+[node name="LandingLight" type="OmniLight3D" parent="."]
+position = Vector3(0, 2.45, -22)
+light_color = Color(0.45, 0.67, 0.66, 1)
+light_energy = 1.2
+omni_range = 4.5

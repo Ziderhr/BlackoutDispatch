@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="steel"]
+albedo_color = Color(0.135, 0.17, 0.19, 1)
+roughness = 0.68
+
+[sub_resource type="StandardMaterial3D" id="concrete"]
+albedo_color = Color(0.24, 0.27, 0.28, 1)
+roughness = 0.68
+
+[sub_resource type="BoxMesh" id="box_58"]
+size = Vector3(11, 0.42, 43)
+material = SubResource("concrete")
+
+[sub_resource type="BoxMesh" id="box_63"]
+size = Vector3(0.22, 2, 20)
+material = SubResource("steel")
+
+[sub_resource type="BoxMesh" id="box_68"]
+size = Vector3(0.22, 2, 20)
+material = SubResource("steel")
+
+[node name="Visuals" type="Node3D"]
+
+[node name="Road" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.22, -5.6)
+mesh = SubResource("box_58")
+
+[node name="BoundaryWest" type="MeshInstance3D" parent="."]
+position = Vector3(-4.4, 1, -7)
+mesh = SubResource("box_63")
+
+[node name="BoundaryEast" type="MeshInstance3D" parent="."]
+position = Vector3(4.4, 1, -7)
+mesh = SubResource("box_68")

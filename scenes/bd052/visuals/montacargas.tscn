@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="steel"]
+albedo_color = Color(0.135, 0.17, 0.19, 1)
+roughness = 0.68
+
+[sub_resource type="StandardMaterial3D" id="trim"]
+albedo_color = Color(0.25, 0.19, 0.15, 1)
+roughness = 0.68
+
+[sub_resource type="BoxMesh" id="box_96"]
+size = Vector3(2.58, 0.1, 2.52)
+material = SubResource("steel")
+
+[sub_resource type="BoxMesh" id="box_101"]
+size = Vector3(0.12, 2.6, 2.52)
+material = SubResource("steel")
+
+[sub_resource type="BoxMesh" id="box_106"]
+size = Vector3(0.12, 2.6, 2.52)
+material = SubResource("steel")
+
+[sub_resource type="BoxMesh" id="box_121"]
+size = Vector3(2.5, 0.08, 2.49)
+material = SubResource("trim")
+
+[node name="Visuals" type="Node3D"]
+
+[node name="CageRoof" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.64, -18.19)
+mesh = SubResource("box_96")
+
+[node name="CageLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-1.31, 1.3, -18.19)
+mesh = SubResource("box_101")
+
+[node name="CageRight" type="MeshInstance3D" parent="."]
+position = Vector3(1.31, 1.3, -18.19)
+mesh = SubResource("box_106")
+
+[node name="Deck" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.04, -18.19)
+mesh = SubResource("box_121")

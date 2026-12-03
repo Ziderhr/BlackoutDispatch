@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="steel"]
+albedo_color = Color(0.135, 0.17, 0.19, 1)
+roughness = 0.68
+
+[sub_resource type="StandardMaterial3D" id="concrete"]
+albedo_color = Color(0.24, 0.27, 0.28, 1)
+roughness = 0.68
+
+[sub_resource type="BoxMesh" id="box_154"]
+size = Vector3(0.25, 3, 4.23)
+material = SubResource("concrete")
+
+[sub_resource type="BoxMesh" id="box_159"]
+size = Vector3(0.25, 3, 4.23)
+material = SubResource("concrete")
+
+[sub_resource type="BoxMesh" id="box_164"]
+size = Vector3(2.8, 0.16, 4.23)
+material = SubResource("concrete")
+
+[sub_resource type="BoxMesh" id="box_169"]
+size = Vector3(2.5, 2.8, 0.18)
+material = SubResource("steel")
+
+[node name="Visuals" type="Node3D"]
+
+[node name="BulkheadWest" type="MeshInstance3D" parent="."]
+position = Vector3(-1.35, 1.5, -21.6)
+mesh = SubResource("box_154")
+
+[node name="BulkheadEast" type="MeshInstance3D" parent="."]
+position = Vector3(1.35, 1.5, -21.6)
+mesh = SubResource("box_159")
+
+[node name="Ceiling" type="MeshInstance3D" parent="."]
+position = Vector3(0, 3.05, -21.6)
+mesh = SubResource("box_164")
+
+[node name="SealClosed" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.4, -24.1)
+mesh = SubResource("box_169")

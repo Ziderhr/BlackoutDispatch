@@ -6,3 +6,11 @@
 [node name="Main" instance=ExtResource("1_base")]
 script = ExtResource("2_grid")
 campaign_service_name = "PrologueCampaign"
+
+[node name="ArrivalTimer" type="Timer" parent="."]
+one_shot = true
+
+[node name="ArrivalVoice" type="AudioStreamPlayer" parent="."]
+bus = &"Voice"
+
+[connection signal="timeout" from="ArrivalTimer" to="." method="_on_arrival_timeout"]

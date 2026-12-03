@@ -1,0 +1,12 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/bd052/sound_bank.gd" id="bank"]
+[ext_resource type="AudioStream" path="res://assets/audio/bd024/ambience/AMB_Grid_Base_Dark.ogg" id="bed"]
+[ext_resource type="AudioStream" path="res://assets/audio/bd024/props/SFX_Door_Metal_Open.wav" id="open"]
+[ext_resource type="AudioStream" path="res://assets/audio/bd024/props/SFX_Door_Metal_Close.wav" id="close"]
+[ext_resource type="AudioStream" path="res://assets/audio/switch_click.wav" id="click"]
+
+[resource]
+script = ExtResource("bank")
+ambience = Dictionary[StringName, AudioStream]({&"base": ExtResource("bed")})
+effects = Dictionary[StringName, AudioStream]({&"gear.flashlight": ExtResource("click"), &"gear.diagnostics": ExtResource("click"), &"truck.door": ExtResource("close"), &"reception.gate": ExtResource("open"), &"lift.depart": ExtResource("close"), &"lift.arrive": ExtResource("open")})

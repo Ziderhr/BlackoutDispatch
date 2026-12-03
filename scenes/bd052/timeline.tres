@@ -1,0 +1,40 @@
+[gd_resource type="AnimationLibrary" format=3]
+
+[sub_resource type="Animation" id="approach"]
+resource_name = "approach"
+length = 40.0
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Layout/Approach/Follow:progress_ratio")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {"times": PackedFloat32Array(0, 35, 40), "transitions": PackedFloat32Array(1, 0.5, 1), "values": [0.0, 0.94, 1.0], "update": 0}
+tracks/1/type = "method"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Narrative")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {"times": PackedFloat32Array(2, 10, 23, 32), "transitions": PackedFloat32Array(1, 1, 1, 1), "values": [{"args": [&"dispatch.check_in"], "method": &"cue"}, {"args": [&"daniel.audit"], "method": &"cue"}, {"args": [&"dispatch.assignment"], "method": &"cue"}, {"args": [&"daniel.aside"], "method": &"cue"}]}
+
+[sub_resource type="Animation" id="descent"]
+resource_name = "descent"
+length = 50.0
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Layout/ShaftMotion:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {"times": PackedFloat32Array(0, 4, 46, 50), "transitions": PackedFloat32Array(2, 1, 0.5, 1), "values": [Vector3(0, 0, 0), Vector3(0, 1.087, 0), Vector3(0, 23.913, 0), Vector3(0, 25, 0)], "update": 0}
+tracks/1/type = "method"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Narrative")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {"times": PackedFloat32Array(24, 30), "transitions": PackedFloat32Array(1, 1), "values": [{"args": [&"title.in"], "method": &"cue"}, {"args": [&"title.out"], "method": &"cue"}]}
+
+[resource]
+_data = {&"approach": SubResource("approach"), &"descent": SubResource("descent")}
