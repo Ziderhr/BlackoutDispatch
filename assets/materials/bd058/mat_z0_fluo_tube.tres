@@ -5,6 +5,7 @@ resource_name = "mat_z0_fluo_tube"
 albedo_color = Color(0.280, 0.320, 0.340, 1.000)
 metallic = 0.050
 roughness = 0.220
+metallic_specular = 0.500
 emission_enabled = true
 emission = Color(0.760, 0.900, 0.940, 1.0)
 emission_energy_multiplier = 0.00

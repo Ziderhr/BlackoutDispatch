@@ -5,3 +5,4 @@ resource_name = "mat_z0_door_glass"
 albedo_color = Color(0.040, 0.060, 0.070, 0.850)
 metallic = 0.150
 roughness = 0.120
+metallic_specular = 0.500

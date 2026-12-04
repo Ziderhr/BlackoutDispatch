@@ -5,6 +5,7 @@ resource_name = "mat_z0_emergency_glass"
 albedo_color = Color(0.850, 0.540, 0.170, 1.000)
 metallic = 0.100
 roughness = 0.180
+metallic_specular = 0.500
 emission_enabled = true
 emission = Color(0.880, 0.540, 0.160, 1.0)
 emission_energy_multiplier = 2.20

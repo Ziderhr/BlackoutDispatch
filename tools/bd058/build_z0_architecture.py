@@ -24,7 +24,7 @@ import bmesh
 import bpy
 from mathutils import Euler, Matrix, Vector
 
-REPO_ROOT = Path("/home/ziderhr/Proyectos/BlackoutDispatch.BD-058")
+REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "tools/pipeline"))
 
 from blender_export_glb import export_godot_glb, reset_empty_scene
@@ -583,7 +583,7 @@ def build_z0() -> None:
     _create_sign_panel("Z0_Sign_ErebusMain", col, mats["mat_sign_z0_erebus_main"], mats["mat_z0_steel_dark"], (6.00, 2.74, -8.72), 2.15, 0.48, 0.0)
     _create_sign_panel("Z0_Sign_HazardHV", col, mats["mat_sign_z0_hazard_hv"], mats["mat_z0_steel_dark"], (4.35, 1.62, -8.96), 0.56, 0.36, 0.0)
     _create_sign_panel("Z0_Sign_SectorZ1", col, mats["mat_sign_z0_sector_z1"], mats["mat_z0_steel_dark"], (6.00, 3.16, -0.16), 1.56, 0.40, 180.0)
-    _create_sign_panel("Z0_Sign_SectorZ5NE", col, mats["mat_sign_z0_sector_z5ne"], mats["mat_z0_steel_dark"], (11.84, 3.16, -4.00), 1.56, 0.40, -90.0)
+    _create_sign_panel("Z0_Sign_SectorZ5NE", col, mats["mat_sign_z0_sector_z5ne"], mats["mat_z0_steel_dark"], (11.83, 3.07, -4.00), 1.42, 0.30, -90.0)
     _create_sign_panel("Z0_Sign_FieldMap", col, mats["mat_sign_z0_field_map"], mats["mat_z0_steel_dark"], (10.40, 1.76, -8.96), 0.96, 0.24, 0.0)
 
     # Marcos de acero para puertas funcionales Sur (MainEntranceDoor) y Este (TunnelReceptionDoor)
@@ -596,9 +596,9 @@ def build_z0() -> None:
     _add_beveled_box(bm_steel, (12.00, 1.42, -4.88), (0.34, 2.84, 0.16), bevel=0.008)
     _add_beveled_box(bm_steel, (12.00, 2.86, -4.00), (0.36, 0.14, 1.92), bevel=0.008)
 
-    # Bastidor industrial muro alrededor de FieldMap (10.4, 1.25, -8.9) dejando el plano interactivo libre al frente
+    # Bastidor industrial muro alrededor de FieldMap (10.4, 1.25, -8.9) y conducto lateral despejando el rótulo
     _add_beveled_box(bm_steel, (10.40, 1.25, -8.97), (0.94, 0.72, 0.05), bevel=0.006)
-    _add_swept_tube(bm_galv, [(10.40, 1.62, -8.95), (10.40, 3.12, -8.95)], 0.015, segs=10)
+    _add_swept_tube(bm_galv, [(10.96, 1.25, -8.95), (10.96, 3.12, -8.95)], 0.015, segs=10)
 
     # =========================================================================
     # 4. BANDEJAS PORTACABLES, DUCTOS HVAC Y TUBERÍAS VERDES CON BRIDAS/VÁLVULAS
@@ -613,12 +613,12 @@ def build_z0() -> None:
             _add_swept_tube(bm_galv, [(tx - 0.15, 3.07, rz), (tx - 0.15, 3.60, rz)], 0.008, segs=8)
             _add_swept_tube(bm_galv, [(tx + 0.15, 3.07, rz), (tx + 0.15, 3.60, rz)], 0.008, segs=8)
 
-    # Bandeja derivación hacia puerta Este Z5-NE
-    _add_beveled_box(bm_galv, (9.35, 3.04, -3.55), (4.10, 0.05, 0.30), bevel=0.004)
+    # Bandeja derivación Este desplazada a Z=-2.45 (encima de pilastra/caja E1, sin cruzar la visual de Z0_Sign_SectorZ5NE)
+    _add_beveled_box(bm_galv, (9.50, 3.04, -2.45), (4.40, 0.05, 0.30), bevel=0.004)
     # Haces curvos reales de cables eléctricos en bandejas y bajantes hacia controles de puerta
     _add_swept_tube(bm_cab, [(4.75, 3.08, -8.45), (4.75, 3.08, -5.0), (4.82, 3.08, -2.0), (4.82, 3.08, -0.45)], 0.032, segs=12)
     _add_swept_tube(bm_cab, [(4.86, 3.08, -8.45), (4.86, 3.08, -5.5), (4.90, 3.08, -1.8), (4.90, 3.08, -0.45)], 0.025, segs=12)
-    _add_swept_tube(bm_cab, [(7.15, 3.08, -8.45), (7.15, 3.08, -3.55), (9.40, 3.08, -3.55), (11.50, 3.08, -3.55)], 0.030, segs=12)
+    _add_swept_tube(bm_cab, [(7.15, 3.08, -8.45), (7.15, 3.08, -2.45), (9.40, 3.08, -2.45), (11.65, 3.08, -2.45)], 0.030, segs=12)
     _add_swept_tube(bm_cab, [(7.25, 3.08, -8.45), (7.25, 3.08, -0.45), (6.93, 2.55, -0.14), (6.93, 1.30, -0.14)], 0.018, segs=10)
 
     # Ducto HVAC galvanizado E-W en techo (Z = -6.0, Y = 3.22)

@@ -365,7 +365,10 @@ func _run_audit_and_benchmark() -> void:
 	await _capture_view(cap_dir, "after_03_powered_portales_sur_este.png", Vector3(-2.6, 0.0, -23.0), -142.0, -2.0, false, true, false, "BD-058 DESPUÉS | Z0 Puertas Blindadas + Fluorescentes (Energía Restablecida)")
 
 	# 4. Plano de Campo (`FieldMap`), Estantería y Válvula
-	await _capture_view(cap_dir, "after_04_plano_campo_muro_norte.png", Vector3(3.15, 0.0, -22.2), -24.0, -6.0, false, false, true, "BD-058 DESPUÉS | Plano de Campo Z0 + Bastidor Metálico + Válvula Alta Tensión")
+	await _capture_view(cap_dir, "after_04_plano_campo_muro_norte.png", Vector3(3.15, 0.0, -22.2), -24.0, -6.0, false, false, true, "BD-058.1 DESPUÉS | Plano de Campo Z0 + Conducto Despejado")
+
+	# 4b. Lectura directa de rótulo Z5-NE desde cámara real del jugador
+	await _capture_view(cap_dir, "after_06_z5ne_rotulo_legible.png", Vector3(1.8, 0.0, -20.0), -90.0, 12.0, false, true, false, "BD-058.1 DESPUÉS | Rótulo Z5-NE Libre de Viga y Bandeja")
 
 	# Verificar apertura real de MainEntranceDoor en cámara de jugador
 	_main_door._apply_state(true, 0)

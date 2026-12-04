@@ -11,10 +11,11 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
-REPO_ROOT = Path("/home/ziderhr/Proyectos/BlackoutDispatch.BD-058")
+REPO_ROOT = Path(__file__).resolve().parents[2]
 TEX_DIR = REPO_ROOT / "assets/textures/bd058"
 TEX_SIGN_DIR = TEX_DIR / "branding"
 MAT_DIR = REPO_ROOT / "assets/materials/bd058"
+CONCRETE_034_ORM = REPO_ROOT / "assets/textures/bd049/mat_concrete_034_orm.png"
 
 
 def _pack_orm(ao: np.ndarray, rough: np.ndarray, metal: np.ndarray) -> Image.Image:
@@ -116,6 +117,7 @@ def _write_tres(
     albedo_tint: tuple[float, float, float, float] = (1.0, 1.0, 1.0, 1.0),
     metallic: float = 0.0,
     roughness: float = 1.0,
+    metallic_specular: float = 0.50,
     normal_scale: float = 1.0,
     ao_affect: float = 0.65,
     uv_scale: tuple[float, float, float] = (1.0, 1.0, 1.0),
@@ -148,6 +150,7 @@ def _write_tres(
         'albedo_texture = ExtResource("1_alb")',
         f"metallic = {metallic:.3f}",
         f"roughness = {roughness:.3f}",
+        f"metallic_specular = {metallic_specular:.3f}",
     ]
     if orm_id:
         lines.extend([
@@ -187,6 +190,7 @@ def _write_flat_tres(
     albedo: tuple[float, float, float, float],
     metallic: float = 0.2,
     roughness: float = 0.65,
+    metallic_specular: float = 0.50,
     emission: tuple[float, float, float] | None = None,
     emission_energy: float = 0.0,
 ) -> None:
@@ -199,6 +203,7 @@ def _write_flat_tres(
         f"albedo_color = Color({albedo[0]:.3f}, {albedo[1]:.3f}, {albedo[2]:.3f}, {albedo[3]:.3f})",
         f"metallic = {metallic:.3f}",
         f"roughness = {roughness:.3f}",
+        f"metallic_specular = {metallic_specular:.3f}",
     ]
     if emission is not None:
         lines.extend([
@@ -209,11 +214,23 @@ def _write_flat_tres(
     (MAT_DIR / f"{name}.tres").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def build_dry_concrete_orm() -> None:
+    """Deriva ORM mate para hormigón seco (G en [0.87..0.98]) reservando reflejos intensos a charcos."""
+    TEX_DIR.mkdir(parents=True, exist_ok=True)
+    src = np.array(Image.open(CONCRETE_034_ORM).convert("RGB"), dtype=np.float32) / 255.0
+    g_min, g_max = float(src[..., 1].min()), float(src[..., 1].max())
+    norm_g = (src[..., 1] - g_min) / max(g_max - g_min, 1e-5)
+    src[..., 1] = 0.87 + norm_g * 0.11
+    src[..., 2] = 0.0
+    Image.fromarray(np.clip(src * 255.0, 0.0, 255.0).astype(np.uint8), "RGB").save(TEX_DIR / "mat_z0_concrete_dry_orm.png")
+
+
 def write_all_materials() -> None:
-    # Hormigón muros/pilastras/techo/suelo usando Concrete034 CC0 verificado con escalado limpio (triplanar local)
+    build_dry_concrete_orm()
+    # Hormigón muros/pilastras/techo/suelo mate; reflejos intensos reservados a mat_z0_wet_puddle
     c_alb = "res://assets/textures/bd049/mat_concrete_034_albedo.png"
     c_nor = "res://assets/textures/bd049/mat_concrete_034_normal.png"
-    c_orm = "res://assets/textures/bd049/mat_concrete_034_orm.png"
+    c_orm = "res://assets/textures/bd058/mat_z0_concrete_dry_orm.png"
     m_alb = "res://assets/textures/bd049/mat_metal_038_albedo.png"
     m_nor = "res://assets/textures/bd049/mat_metal_038_normal.png"
     m_orm = "res://assets/textures/bd049/mat_metal_038_orm.png"
@@ -221,10 +238,10 @@ def write_all_materials() -> None:
     d_nor = "res://assets/textures/bd049/mat_diamond_plate_008c_normal.png"
     d_orm = "res://assets/textures/bd049/mat_diamond_plate_008c_orm.png"
 
-    _write_tres("mat_z0_concrete_wall", c_alb, c_nor, c_orm, albedo_tint=(0.56, 0.60, 0.62, 1.0), metallic=0.0, roughness=0.95, normal_scale=0.58, uv_scale=(0.55, 0.55, 0.55), triplanar=True)
-    _write_tres("mat_z0_concrete_dado", c_alb, c_nor, c_orm, albedo_tint=(0.38, 0.42, 0.44, 1.0), metallic=0.0, roughness=0.78, normal_scale=0.55, uv_scale=(0.60, 0.60, 0.60), triplanar=True)
-    _write_tres("mat_z0_concrete_floor", c_alb, c_nor, c_orm, albedo_tint=(0.44, 0.48, 0.50, 1.0), metallic=0.0, roughness=0.62, normal_scale=0.52, uv_scale=(0.55, 0.55, 0.55), triplanar=True)
-    _write_tres("mat_z0_concrete_ceiling", c_alb, c_nor, c_orm, albedo_tint=(0.38, 0.41, 0.43, 1.0), metallic=0.0, roughness=0.92, normal_scale=0.48, uv_scale=(0.45, 0.45, 0.45), triplanar=True)
+    _write_tres("mat_z0_concrete_wall", c_alb, c_nor, c_orm, albedo_tint=(0.54, 0.58, 0.60, 1.0), metallic=0.0, roughness=1.00, metallic_specular=0.14, normal_scale=0.58, uv_scale=(0.55, 0.55, 0.55), triplanar=True)
+    _write_tres("mat_z0_concrete_dado", c_alb, c_nor, c_orm, albedo_tint=(0.36, 0.40, 0.42, 1.0), metallic=0.0, roughness=0.96, metallic_specular=0.18, normal_scale=0.55, uv_scale=(0.60, 0.60, 0.60), triplanar=True)
+    _write_tres("mat_z0_concrete_floor", c_alb, c_nor, c_orm, albedo_tint=(0.42, 0.46, 0.48, 1.0), metallic=0.0, roughness=0.97, metallic_specular=0.18, normal_scale=0.50, uv_scale=(0.55, 0.55, 0.55), triplanar=True)
+    _write_tres("mat_z0_concrete_ceiling", c_alb, c_nor, c_orm, albedo_tint=(0.36, 0.39, 0.41, 1.0), metallic=0.0, roughness=1.00, metallic_specular=0.12, normal_scale=0.48, uv_scale=(0.45, 0.45, 0.45), triplanar=True)
     _write_tres("mat_z0_steel_dark", m_alb, m_nor, m_orm, albedo_tint=(0.72, 0.78, 0.76, 1.0), metallic=0.88, roughness=0.76, normal_scale=0.85, uv_scale=(0.65, 0.65, 0.65), triplanar=True)
     _write_tres("mat_z0_steel_beam", m_alb, m_nor, m_orm, albedo_tint=(0.54, 0.60, 0.62, 1.0), metallic=0.85, roughness=0.72, normal_scale=0.80, uv_scale=(0.70, 0.70, 0.70), triplanar=True)
     _write_tres("mat_z0_galvanized", m_alb, m_nor, m_orm, albedo_tint=(0.76, 0.80, 0.82, 1.0), metallic=1.0, roughness=0.66, normal_scale=0.85, uv_scale=(0.8, 0.8, 0.8), triplanar=True)
@@ -249,7 +266,7 @@ def write_all_materials() -> None:
         "res://assets/textures/bd058/mat_z0_wet_puddle_albedo.png",
         "res://assets/textures/bd058/mat_z0_wet_puddle_normal.png",
         "res://assets/textures/bd058/mat_z0_wet_puddle_orm.png",
-        metallic=0.0, roughness=0.14, normal_scale=0.5, transparency_alpha=True,
+        metallic=0.0, roughness=0.08, metallic_specular=0.88, normal_scale=0.45, transparency_alpha=True,
     )
 
     for sname in ("sign_z0_erebus_main", "sign_z0_sector_z1", "sign_z0_sector_z5ne", "sign_z0_field_map", "sign_z0_hazard_hv"):

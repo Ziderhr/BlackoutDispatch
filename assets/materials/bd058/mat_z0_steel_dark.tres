@@ -10,6 +10,7 @@ albedo_color = Color(0.720, 0.780, 0.760, 1.000)
 albedo_texture = ExtResource("1_alb")
 metallic = 0.880
 roughness = 0.760
+metallic_specular = 0.500
 metallic_texture = ExtResource("3_orm")
 metallic_texture_channel = 2
 roughness_texture = ExtResource("3_orm")
