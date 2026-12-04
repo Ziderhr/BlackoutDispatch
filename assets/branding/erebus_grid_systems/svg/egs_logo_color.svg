@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="2048" height="512">
+
+  <g transform="translate(26,26) scale(1.24)">
+    <polygon points="48,14 152,14 186,48 186,152 152,186 48,186 14,152 14,48" fill="#0E1317" />
+    <!-- Marco estructural exterior biselado -->
+    <polygon points="46,10 154,10 190,46 190,154 154,190 46,190 10,154 10,46"
+             fill="none" stroke="#E8EEF2" stroke-width="11" stroke-linejoin="miter"/>
+    <!-- Escuadras de esquina / bridas -->
+    <polygon points="52,22 148,22 178,52 178,148 148,178 52,178 22,148 22,52"
+             fill="none" stroke="#E8EEF2" stroke-width="3.5" opacity="0.65"/>
+    <!-- Tres barras colectoras verticales descendiendo al subsuelo -->
+    <rect x="52" y="34" width="16" height="62" fill="#E8EEF2"/>
+    <rect x="92" y="34" width="16" height="44" fill="#D98A2B"/>
+    <rect x="132" y="34" width="16" height="62" fill="#E8EEF2"/>
+    <!-- Nodo colector horizontal y corte de cámara (-25m) -->
+    <polygon points="40,104 92,104 92,120 54,120 54,146 146,146 146,120 108,120 108,104 160,104 160,162 40,162"
+             fill="#E8EEF2"/>
+    <!-- Núcleo energético partido / brecha de alta tensión en ámbar -->
+    <polygon points="84,88 116,88 106,116 122,116 94,144 98,118 82,118" fill="#D98A2B"/>
+    <!-- Remaches técnicos -->
+    <circle cx="34" cy="52" r="3.5" fill="#E8EEF2"/>
+    <circle cx="166" cy="52" r="3.5" fill="#E8EEF2"/>
+    <circle cx="34" cy="148" r="3.5" fill="#E8EEF2"/>
+    <circle cx="166" cy="148" r="3.5" fill="#E8EEF2"/>
+  </g>
+
+  <rect x="294" y="42" width="6" height="216" fill="#D98A2B"/>
+  <text x="330" y="138" font-family="Noto Sans, Liberation Sans, sans-serif" font-weight="800"
+        font-size="112" letter-spacing="14" fill="#E8EEF2">EREBUS</text>
+  <text x="334" y="198" font-family="JetBrainsMono Nerd Font, Noto Sans, monospace" font-weight="700"
+        font-size="40" letter-spacing="10" fill="#D98A2B">GRID SYSTEMS</text>
+  <text x="336" y="244" font-family="JetBrainsMono Nerd Font, monospace" font-weight="600"
+        font-size="22" letter-spacing="5" fill="#7E949E">INFRAESTRUCTURA SUBTERRÁNEA · SECTOR ENERGÉTICO</text>
+</svg>

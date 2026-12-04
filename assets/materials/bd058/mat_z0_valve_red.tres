@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "mat_z0_valve_red"
+albedo_color = Color(0.520, 0.140, 0.100, 1.000)
+metallic = 0.350
+roughness = 0.520

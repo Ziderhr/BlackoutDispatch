@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/bd058/branding/prop_id_badge_albedo.png" id="1_alb"]
+
+[resource]
+resource_name = "mat_z0_prop_id_badge"
+albedo_color = Color(1.000, 1.000, 1.000, 1.000)
+albedo_texture = ExtResource("1_alb")
+metallic = 0.080
+roughness = 0.250

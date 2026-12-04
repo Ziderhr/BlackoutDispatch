@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://samples/bd058_z0_architecture/z0_playable.gd" id="1_z0play"]
+
+[node name="Z0Playable" type="Node3D"]
+script = ExtResource("1_z0play")

@@ -1,0 +1,13 @@
+{
+	"adapter": "NVIDIA GeForce RTX 4060 Laptop GPU",
+	"avg_fps": 270.9,
+	"avg_frame_ms": 3.69,
+	"frames": 240,
+	"frames_over_50ms": 0,
+	"max_frame_ms": 5.99,
+	"one_percent_low_fps": 179.4,
+	"p95_frame_ms": 5.08,
+	"peak_vram_mib": 878.7,
+	"renderer": "forward_plus",
+	"resolution": "1920x1080"
+}

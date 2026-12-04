@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "mat_z0_rubber_cable"
+albedo_color = Color(0.090, 0.100, 0.110, 1.000)
+metallic = 0.050
+roughness = 0.720
