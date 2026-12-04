@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/bd053/sign_erebus_surface_albedo.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/bd053/sign_erebus_surface_emission.png" id="2"]
+
+[resource]
+resource_name = "sign_erebus_surface"
+albedo_texture = ExtResource("1")
+metallic = 0.25
+roughness = 0.42
+emission_enabled = true
+emission_texture = ExtResource("2")
+emission_energy_multiplier = 0.45

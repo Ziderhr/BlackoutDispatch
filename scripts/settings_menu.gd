@@ -1,5 +1,6 @@
 extends Control
 
+const AUDIO_PREVIEW := preload("res://scripts/bd055/audio_preview.gd")
 const PREFERENCES := preload("res://scripts/settings_manager.gd")
 
 @onready var _preferences: PREFERENCES = get_node("/root/SettingsManager")
@@ -146,6 +147,9 @@ func _build_audio(tab: VBoxContainer) -> void:
 	for field in PREFERENCES.AUDIO_BUSES:
 		var key: String = "bd055.voice_radio" if field == "voice_volume" else "settings." + field
 		_range(tab, field, key, 0.0, 1.0, 0.01, "%.2f")
+	var preview := AUDIO_PREVIEW.new()
+	preview.name = "AudioPreview"
+	tab.add_child(preview)
 
 func _build_controls(tab: VBoxContainer) -> void:
 	_range(tab, "mouse_sensitivity", "settings.mouse_sensitivity", 0.05, 1.0, 0.01, "%.2f")

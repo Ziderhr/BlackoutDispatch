@@ -1,0 +1,23 @@
+[
+  {
+    "id": "Asphalt031",
+    "prefix": "mat_asphalt_031",
+    "license": "CC0 1.0",
+    "url": "https://ambientcg.com/get?file=Asphalt031_2K-PNG.zip",
+    "sha256": "d60e01d42c37b5c61af9fc605f0a7c9425f7a366680efc23bf6ffd215bbf7d55"
+  },
+  {
+    "id": "Fabric026",
+    "prefix": "mat_fabric_026",
+    "license": "CC0 1.0",
+    "url": "https://ambientcg.com/get?file=Fabric026_2K-PNG.zip",
+    "sha256": "f03c47305f1fabebcc0b39f0d8457ba6cfcfebd0f22d1cc8f9ab657aa0347e8e"
+  },
+  {
+    "id": "CorrugatedSteel005",
+    "prefix": "mat_corrugated_005",
+    "license": "CC0 1.0",
+    "url": "https://ambientcg.com/get?file=CorrugatedSteel005_2K-PNG.zip",
+    "sha256": "070e255ccb17fe8470c067e7ed49c2ed0a8a6eb4f5760b4a6d977a0711d33a20"
+  }
+]

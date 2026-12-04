@@ -5,7 +5,7 @@ extends EditorScenePostImport
 ##   evitando duplicar texturas en cada GLB importado.
 ## - Configura LOOP_LINEAR en animaciones ciclicas canonicas.
 
-const SHARED_MAT_DIRS := ["res://assets/materials/bd036/", "res://assets/materials/bd047/", "res://assets/materials/bd049/"]
+const SHARED_MAT_DIRS := ["res://assets/materials/bd036/", "res://assets/materials/bd047/", "res://assets/materials/bd049/", "res://assets/materials/bd053/"]
 const CYCLIC_ANIMS := ["Idle", "Walk", "Investigate", "Chase", "Retreat"]
 
 var _mat_cache: Dictionary = {}

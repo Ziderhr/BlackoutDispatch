@@ -211,7 +211,9 @@ func _update_environment() -> void:
 		Phase.LANDING:
 			location = &"landing"
 	_cabin.get_node("Weather").visible = location == &"cabin"
-	$Layout/Atmosphere/ExteriorFX.visible = location in [&"cabin", &"exterior"]
+	var rain_visible := location in [&"cabin", &"exterior"]
+	$Layout/Atmosphere/ExteriorFX.visible = rain_visible
+	$Layout/Atmosphere/ExteriorFX/RainParticles.emitting = rain_visible
 	_audio.set_context(location, motion, _motor.global_position)
 
 func _update_instructions() -> void:

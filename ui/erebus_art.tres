@@ -2,5 +2,9 @@
 
 [ext_resource type="Script" path="res://scripts/bd055/art.gd" id="1_art"]
 
+[ext_resource type="Texture2D" path="res://assets/ui/bd056/erebus_superficie.jpg" id="2_gemini"]
+
 [resource]
 script = ExtResource("1_art")
+menu_backdrop = ExtResource("2_gemini")
+loading_backdrop = ExtResource("2_gemini")

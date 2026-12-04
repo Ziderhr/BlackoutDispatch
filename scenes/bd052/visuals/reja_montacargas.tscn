@@ -1,67 +1,7 @@
-[gd_scene format=3]
+[gd_scene load_steps=2 format=3]
 
-[sub_resource type="StandardMaterial3D" id="steel"]
-albedo_color = Color(0.135, 0.17, 0.19, 1)
-roughness = 0.68
-
-[sub_resource type="BoxMesh" id="CageBar"]
-material = SubResource("steel")
-size = Vector3(0.075, 2.50, 0.10)
-
-[sub_resource type="BoxMesh" id="CageCrossbeam"]
-material = SubResource("steel")
-size = Vector3(2.50, 0.11, 0.10)
+[ext_resource type="PackedScene" path="res://assets/models/bd053/reja_montacargas.glb" id="1_reja"]
 
 [node name="Visuals" type="Node3D"]
 
-[node name="Bar0" type="MeshInstance3D" parent="."]
-position = Vector3(-1.2100, 0, 0)
-mesh = SubResource("CageBar")
-
-[node name="Bar1" type="MeshInstance3D" parent="."]
-position = Vector3(-0.9075, 0, 0)
-mesh = SubResource("CageBar")
-
-[node name="Bar2" type="MeshInstance3D" parent="."]
-position = Vector3(-0.6050, 0, 0)
-mesh = SubResource("CageBar")
-
-[node name="Bar3" type="MeshInstance3D" parent="."]
-position = Vector3(-0.3025, 0, 0)
-mesh = SubResource("CageBar")
-
-[node name="Bar4" type="MeshInstance3D" parent="."]
-position = Vector3(0.0000, 0, 0)
-mesh = SubResource("CageBar")
-
-[node name="Bar5" type="MeshInstance3D" parent="."]
-position = Vector3(0.3025, 0, 0)
-mesh = SubResource("CageBar")
-
-[node name="Bar6" type="MeshInstance3D" parent="."]
-position = Vector3(0.6050, 0, 0)
-mesh = SubResource("CageBar")
-
-[node name="Bar7" type="MeshInstance3D" parent="."]
-position = Vector3(0.9075, 0, 0)
-mesh = SubResource("CageBar")
-
-[node name="Bar8" type="MeshInstance3D" parent="."]
-position = Vector3(1.2100, 0, 0)
-mesh = SubResource("CageBar")
-
-[node name="Beam0" type="MeshInstance3D" parent="."]
-position = Vector3(0, -1.19, 0)
-mesh = SubResource("CageCrossbeam")
-
-[node name="Beam1" type="MeshInstance3D" parent="."]
-position = Vector3(0, -0.64, 0)
-mesh = SubResource("CageCrossbeam")
-
-[node name="Beam2" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.58, 0)
-mesh = SubResource("CageCrossbeam")
-
-[node name="Beam3" type="MeshInstance3D" parent="."]
-position = Vector3(0, 1.19, 0)
-mesh = SubResource("CageCrossbeam")
+[node name="Mesh" parent="." instance=ExtResource("1_reja")]

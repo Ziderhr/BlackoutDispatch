@@ -1,15 +1,7 @@
-[gd_scene format=3]
+[gd_scene load_steps=2 format=3]
 
-[sub_resource type="StandardMaterial3D" id="material"]
-albedo_color = Color(0.65, 0.46, 0.22, 1)
-emission_enabled = true
-emission = Color(0.260, 0.184, 0.088, 1)
-
-[sub_resource type="BoxMesh" id="mesh"]
-material = SubResource("material")
-size = Vector3(0.246, 0.273, 0.164)
+[ext_resource type="PackedScene" path="res://assets/models/bd053/lector.glb" id="1_lc"]
 
 [node name="Visuals" type="Node3D"]
 
-[node name="Proxy" type="MeshInstance3D" parent="."]
-mesh = SubResource("mesh")
+[node name="Mesh" parent="." instance=ExtResource("1_lc")]

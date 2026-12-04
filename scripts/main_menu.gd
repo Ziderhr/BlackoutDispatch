@@ -99,7 +99,7 @@ func _translate_ui(_lang_code: String = "") -> void:
 		_load_view.cancel_button_text = tr.translate("menu.back")
 
 func _process(delta: float) -> void:
-	if not menu_camera or not menu_camera.current:
+	if not menu_camera or not menu_camera.current or ART.menu_backdrop:
 		return
 	if get_node("/root/SettingsManager").get_accessibility_setting("reduced_motion"):
 		menu_camera.rotation.y = _title_yaw

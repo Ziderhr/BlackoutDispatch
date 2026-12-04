@@ -188,3 +188,10 @@ integrada y recupera los guardados previos.
 ajustes, pausa, mapa, expedientes y carga. Conserva el sistema de guardado
 y prepara texturas opcionales para BD-054.
 [Guía de evaluación e integración](BD-055.md).
+
+## BD-056 · Vertical Slice audiovisual
+
+`vertical-slice/bd-056` integra las mallas y la atmósfera BD-053 en el
+prólogo de campaña, el montaje visual del menú y una escucha aislada de
+BD-050.8. Conserva interfaz, checkpoints y flujo de The Grid.
+[Evaluación, procedencia y benchmark](BD-056.md).

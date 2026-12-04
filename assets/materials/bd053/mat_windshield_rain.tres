@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/bd053_windshield_rain.gdshader" id="1"]
+
+[resource]
+resource_name = "mat_windshield_rain"
+render_priority = 2
+shader = ExtResource("1")
+shader_parameter/rain_intensity = 1.15
+shader_parameter/wiper_speed = 1.65
+shader_parameter/glass_tint = Color(0.14, 0.22, 0.26, 0.22)

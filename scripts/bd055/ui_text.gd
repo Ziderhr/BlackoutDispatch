@@ -62,10 +62,26 @@ const MESSAGES := {
 	"checkpoint.grid_bd046.powered": ["Extracción", "Extraction", "Extração", "Extraction"],
 }
 
+const INTEGRATION := {
+	"audio.heading": ["Escucha experimental", "Experimental audition", "Escuta experimental", "Écoute expérimentale"],
+	"audio.description": ["Compara las muestras BD-050.8. La campaña conserva su mezcla.", "Compare BD-050.8 samples. The campaign uses its existing mix.", "Compare as amostras BD-050.8. A campanha mantém sua mixagem.", "Comparez les extraits BD-050.8. La campagne garde son mixage."],
+	"audio.cue": ["Muestra", "Sample", "Amostra", "Extrait"],
+	"audio.edition": ["Versión", "Version", "Versão", "Version"],
+	"audio.original": ["Original", "Original", "Original", "Original"],
+	"audio.play": ["Escuchar", "Play", "Ouvir", "Écouter"],
+	"audio.stop": ["Detener", "Stop", "Parar", "Arrêter"],
+	"audio.open": ["Apertura de puerta", "Door opening", "Abertura da porta", "Ouverture de porte"],
+	"audio.close": ["Cierre de puerta", "Door closing", "Fechamento da porta", "Fermeture de porte"],
+	"audio.purge": ["Purga B-01", "B-01 purge", "Purga B-01", "Purge B-01"],
+	"audio.ambience": ["Ambiente industrial", "Industrial ambience", "Ambiente industrial", "Ambiance industrielle"],
+}
+
 static func register_locales() -> void:
 	for index in PREFERENCES.LANGUAGES.size():
 		var translation := Translation.new()
 		translation.locale = PREFERENCES.LANGUAGES[index]
 		for key in MESSAGES:
 			translation.add_message("bd055." + key, MESSAGES[key][index])
+		for key in INTEGRATION:
+			translation.add_message("bd056." + key, INTEGRATION[key][index])
 		TranslationServer.add_translation(translation)

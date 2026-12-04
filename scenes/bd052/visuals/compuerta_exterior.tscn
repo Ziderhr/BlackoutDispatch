@@ -1,14 +1,7 @@
-[gd_scene format=3]
+[gd_scene load_steps=2 format=3]
 
-[sub_resource type="StandardMaterial3D" id="steel"]
-albedo_color = Color(0.135, 0.17, 0.19, 1)
-roughness = 0.68
-
-[sub_resource type="BoxMesh" id="box_88"]
-size = Vector3(2.25, 2.8, 0.16)
-material = SubResource("steel")
+[ext_resource type="PackedScene" path="res://assets/models/bd053/compuerta_exterior.glb" id="1_gate"]
 
 [node name="Visuals" type="Node3D"]
 
-[node name="Leaf" type="MeshInstance3D" parent="."]
-mesh = SubResource("box_88")
+[node name="Mesh" parent="." instance=ExtResource("1_gate")]

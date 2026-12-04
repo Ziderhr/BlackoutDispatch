@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/bd053/mat_diag_screen_albedo.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/bd053/mat_diag_screen_emission.png" id="2"]
+
+[resource]
+resource_name = "mat_diag_screen"
+albedo_texture = ExtResource("1")
+metallic = 0.05
+roughness = 0.18
+emission_enabled = true
+emission_texture = ExtResource("2")
+emission_energy_multiplier = 1.15

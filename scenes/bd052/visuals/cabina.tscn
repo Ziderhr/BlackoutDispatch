@@ -1,92 +1,29 @@
-[gd_scene format=3]
+[gd_scene load_steps=2 format=3]
 
-[sub_resource type="StandardMaterial3D" id="steel"]
-albedo_color = Color(0.135, 0.17, 0.19, 1)
-roughness = 0.68
-
-[sub_resource type="StandardMaterial3D" id="trim"]
-albedo_color = Color(0.25, 0.19, 0.15, 1)
-roughness = 0.68
-
-[sub_resource type="StandardMaterial3D" id="glass"]
-albedo_color = Color(0.31, 0.47, 0.51, 0.24)
-roughness = 0.68
-transparency = 1
-
-[sub_resource type="StandardMaterial3D" id="rubber"]
-albedo_color = Color(0.07, 0.08, 0.09, 1)
-roughness = 0.68
-
-[sub_resource type="BoxMesh" id="box_31"]
-size = Vector3(2.24, 0.22, 3)
-material = SubResource("steel")
-
-[sub_resource type="BoxMesh" id="box_34"]
-size = Vector3(2.16, 0.28, 0.42)
-material = SubResource("trim")
-
-[sub_resource type="BoxMesh" id="box_37"]
-size = Vector3(0.75, 0.14, 1.18)
-material = SubResource("rubber")
-
-[sub_resource type="BoxMesh" id="box_40"]
-size = Vector3(2.24, 0.1, 3)
-material = SubResource("steel")
-
-[sub_resource type="BoxMesh" id="box_43"]
-size = Vector3(2.08, 0.81, 0.035)
-material = SubResource("glass")
-
-[sub_resource type="BoxMesh" id="box_46"]
-size = Vector3(0.34, 0.34, 0.08)
-material = SubResource("rubber")
-
-[sub_resource type="BoxMesh" id="box_49"]
-size = Vector3(0.08, 1.18, 1.65)
-material = SubResource("steel")
-
-[sub_resource type="BoxMesh" id="box_52"]
-size = Vector3(2.24, 2.08, 0.08)
-material = SubResource("steel")
-
-[sub_resource type="BoxMesh" id="box_55"]
-size = Vector3(0.08, 1.24, 1.65)
-material = SubResource("steel")
+[ext_resource type="PackedScene" path="res://assets/models/bd053/cabina.glb" id="1_cabina"]
 
 [node name="Visuals" type="Node3D"]
 
-[node name="CabinFloor" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.12, 0.2)
-mesh = SubResource("box_31")
+[node name="Mesh" parent="." instance=ExtResource("1_cabina")]
 
-[node name="Dashboard" type="MeshInstance3D" parent="."]
-position = Vector3(0, 1.17, -0.9)
-mesh = SubResource("box_34")
+[node name="HeadlightLeft" type="SpotLight3D" parent="."]
+position = Vector3(-0.82, 0.94, -2.28)
+light_color = Color(0.95, 0.92, 0.84, 1)
+light_energy = 6.2
+spot_range = 34.0
+spot_angle = 36.0
+spot_angle_attenuation = 0.72
 
-[node name="PassengerShelf" type="MeshInstance3D" parent="."]
-position = Vector3(0.56, 1.12, 0.31)
-mesh = SubResource("box_37")
+[node name="HeadlightRight" type="SpotLight3D" parent="."]
+position = Vector3(0.82, 0.94, -2.28)
+light_color = Color(0.95, 0.92, 0.84, 1)
+light_energy = 6.2
+spot_range = 34.0
+spot_angle = 36.0
+spot_angle_attenuation = 0.72
 
-[node name="Roof" type="MeshInstance3D" parent="."]
-position = Vector3(0, 2.17, 0.2)
-mesh = SubResource("box_40")
-
-[node name="Windshield" type="MeshInstance3D" parent="."]
-position = Vector3(0, 1.75, -1.08)
-mesh = SubResource("box_43")
-
-[node name="SteeringWheel" type="MeshInstance3D" parent="."]
-position = Vector3(-0.52, 1.45, -0.61)
-mesh = SubResource("box_46")
-
-[node name="DriverDoor" type="MeshInstance3D" parent="."]
-position = Vector3(-1.1, 0.64, 0.44)
-mesh = SubResource("box_49")
-
-[node name="RearWall" type="MeshInstance3D" parent="."]
-position = Vector3(0, 1.04, 1.64)
-mesh = SubResource("box_52")
-
-[node name="PassengerDoor" type="MeshInstance3D" parent="."]
-position = Vector3(1.09, 0.66, 0.37)
-mesh = SubResource("box_55")
+[node name="CabinDomeLight" type="OmniLight3D" parent="."]
+position = Vector3(0.0, 2.02, 0.25)
+light_color = Color(0.76, 0.72, 0.68, 1)
+light_energy = 0.78
+omni_range = 2.8

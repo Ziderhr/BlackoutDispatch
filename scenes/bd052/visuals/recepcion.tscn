@@ -1,43 +1,19 @@
-[gd_scene format=3]
+[gd_scene load_steps=2 format=3]
 
-[sub_resource type="StandardMaterial3D" id="trim"]
-albedo_color = Color(0.25, 0.19, 0.15, 1)
-roughness = 0.68
-
-[sub_resource type="StandardMaterial3D" id="concrete"]
-albedo_color = Color(0.24, 0.27, 0.28, 1)
-roughness = 0.68
-
-[sub_resource type="BoxMesh" id="box_73"]
-size = Vector3(3.2, 3, 0.35)
-material = SubResource("concrete")
-
-[sub_resource type="BoxMesh" id="box_78"]
-size = Vector3(3.2, 3, 0.35)
-material = SubResource("concrete")
-
-[sub_resource type="BoxMesh" id="box_83"]
-size = Vector3(8.5, 0.55, 0.35)
-material = SubResource("concrete")
-
-[sub_resource type="BoxMesh" id="box_93"]
-size = Vector3(0.2, 1.11, 0.2)
-material = SubResource("trim")
+[ext_resource type="PackedScene" path="res://assets/models/bd053/recepcion.glb" id="1_rec"]
 
 [node name="Visuals" type="Node3D"]
 
-[node name="BunkerWest" type="MeshInstance3D" parent="."]
-position = Vector3(-2.75, 1.5, -16.1)
-mesh = SubResource("box_73")
+[node name="Mesh" parent="." instance=ExtResource("1_rec")]
 
-[node name="BunkerEast" type="MeshInstance3D" parent="."]
-position = Vector3(2.75, 1.5, -16.1)
-mesh = SubResource("box_78")
+[node name="CanopyLight" type="OmniLight3D" parent="."]
+position = Vector3(0.0, 2.98, -15.35)
+light_color = Color(0.85, 0.92, 0.98, 1)
+light_energy = 2.1
+omni_range = 6.2
 
-[node name="BunkerLintel" type="MeshInstance3D" parent="."]
-position = Vector3(0, 3.07, -16.1)
-mesh = SubResource("box_83")
-
-[node name="ReaderPost" type="MeshInstance3D" parent="."]
-position = Vector3(1.31, 0.56, -15.9)
-mesh = SubResource("box_93")
+[node name="ReaderKeyLight" type="OmniLight3D" parent="."]
+position = Vector3(1.31, 1.38, -15.52)
+light_color = Color(0.45, 0.92, 0.60, 1)
+light_energy = 0.45
+omni_range = 1.6

@@ -1,15 +1,7 @@
-[gd_scene format=3]
+[gd_scene load_steps=2 format=3]
 
-[sub_resource type="StandardMaterial3D" id="material"]
-albedo_color = Color(0.39, 0.57, 0.57, 1)
-emission_enabled = true
-emission = Color(0.156, 0.228, 0.228, 1)
-
-[sub_resource type="BoxMesh" id="mesh"]
-material = SubResource("material")
-size = Vector3(0.227, 0.3, 0.255)
+[ext_resource type="PackedScene" path="res://assets/models/bd053/tablero.glb" id="1_tb"]
 
 [node name="Visuals" type="Node3D"]
 
-[node name="Proxy" type="MeshInstance3D" parent="."]
-mesh = SubResource("mesh")
+[node name="Mesh" parent="." instance=ExtResource("1_tb")]
