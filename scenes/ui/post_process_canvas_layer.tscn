@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="RDShaderFile" path="res://assets/shaders/sh_film_grain.glsl" id="1_sh_film_grain"]
+[ext_resource type="RDShaderFile" path="res://assets/shaders/sh_color_grading.glsl" id="2_sh_color_grading"]
+
+[sub_resource type="ShaderMaterial" id="shader_material_film_grain"]
+shader = ExtResource("1_sh_film_grain")
+
+[sub_resource type="ShaderMaterial" id="shader_material_color_grading"]
+shader = ExtResource("2_sh_color_grading")
+
+[node name="PostProcessCanvasLayer" type="CanvasLayer"]
+z_index = 1000
+visible = true
+gui_enabled = true
+
+[node name="FilmGrain" type="CanvasItem"]
+shader_material = SubResource("shader_material_film_grain")
+z_index = 0
+visible = true
+gui_enabled = true
+
+[node name="ColorGrading" type="CanvasItem"]
+shader_material = SubResource("shader_material_color_grading")
+z_index = 1
+visible = true
+gui_enabled = true

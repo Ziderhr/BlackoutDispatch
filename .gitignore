@@ -1,3 +1,9 @@
 .godot/
 *.translation
 export_presets.cfg
+
+# Godot UID files (generated)
+*.uid
+
+# Python cache
+__pycache__/
