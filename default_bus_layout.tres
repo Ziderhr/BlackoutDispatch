@@ -1,23 +1,9 @@
-[gd_resource type="AudioBusLayout" load_steps=5 format=3]
+[gd_resource type="AudioBusLayout" format=3 uid="uid://c00kimdw6xhqd"]
 
 [sub_resource type="AudioEffectHardLimiter" id="AudioEffectHardLimiter_master"]
 resource_name = "MasterLimiter"
 ceiling_db = -2.2
 release = 0.08
-
-[sub_resource type="AudioEffectReverb" id="AudioEffectReverb_doors"]
-resource_name = "DoorReverb"
-room_size = 0.44
-damping = 0.64
-spread = 0.48
-hipass = 0.18
-dry = 1.0
-wet = 0.16
-
-[sub_resource type="AudioEffectLowPassFilter" id="AudioEffectLowPassFilter_radio"]
-resource_name = "RadioLPF"
-cutoff_hz = 2800.0
-resonance = 0.45
 
 [sub_resource type="AudioEffectReverb" id="AudioEffectReverb_room"]
 resource_name = "RoomReverb"
@@ -27,6 +13,19 @@ spread = 0.62
 hipass = 0.22
 dry = 0.0
 wet = 1.0
+
+[sub_resource type="AudioEffectReverb" id="AudioEffectReverb_doors"]
+resource_name = "DoorReverb"
+room_size = 0.44
+damping = 0.64
+spread = 0.48
+hipass = 0.18
+wet = 0.16
+
+[sub_resource type="AudioEffectLowPassFilter" id="AudioEffectLowPassFilter_radio"]
+resource_name = "RadioLPF"
+cutoff_hz = 2800.0
+resonance = 0.45
 
 [resource]
 bus/0/effect/0/effect = SubResource("AudioEffectHardLimiter_master")

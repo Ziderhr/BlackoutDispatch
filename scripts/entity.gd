@@ -92,6 +92,8 @@ var _retreat_opacity := 1.0
 @onready var _overload_audio: AudioStreamPlayer3D = get_node_or_null("RelayAudio/OverloadPlayer3D") as AudioStreamPlayer3D
 @onready var _alert_audio: AudioStreamPlayer3D = get_node_or_null("RelayAudio/AlertPlayer3D") as AudioStreamPlayer3D
 @onready var _step_audio: AudioStreamPlayer3D = get_node_or_null("RelayAudio/FootstepPlayer3D") as AudioStreamPlayer3D
+@onready var _standard_eye_material: StandardMaterial3D = _left_eye.mesh.surface_get_material(0) as StandardMaterial3D
+@onready var _pulsate_material: ShaderMaterial = preload("res://assets/shaders/shader_material_relay_pulsate.tres")
 
 var _audio_rng := RandomNumberGenerator.new()
 var _audio_prev_pos: Vector3 = Vector3.ZERO
@@ -527,9 +529,38 @@ func _update_visual_feedback(delta: float) -> void:
 		else:
 			_aura_light.light_energy = lerpf(_aura_light.light_energy, target_energy, clampf(delta * 6.0, 0.0, 1.0))
 		_aura_light.light_color = _aura_light.light_color.lerp(target_color, clampf(delta * 6.0, 0.0, 1.0))
-	if _left_eye and _left_eye.mesh and _left_eye.mesh.surface_get_material(0) is StandardMaterial3D:
-		var mat := _left_eye.mesh.surface_get_material(0) as StandardMaterial3D
-		mat.emission_energy_multiplier = lerpf(mat.emission_energy_multiplier, target_emission, clampf(delta * 8.0, 0.0, 1.0))
+
+	# Switch between StandardMaterial3D (normal) and ShaderMaterial (pulsating chase/attack)
+	if _left_eye and _left_eye.mesh:
+		var is_chase_attack := _state == STATE_CHASE or _state == STATE_ATTACK
+		var current_mat := _left_eye.mesh.surface_get_material(0)
+
+		if is_chase_attack and current_mat is StandardMaterial3D:
+			# Switch to pulsating shader material
+			var pulsate_mat = _pulsate_material.duplicate() as ShaderMaterial
+			pulsate_mat.set_shader_parameter("pulsation_speed", 3.0)
+			pulsate_mat.set_shader_parameter("pulsation_amplitude", 2.0)
+			pulsate_mat.set_shader_parameter("base_emission_color", Color(1.0, 0.02, 0.0))
+			pulsate_mat.set_shader_parameter("base_emission_energy", 6.0)
+			_left_eye.mesh.surface_set_material(0, pulsate_mat)
+		elif not is_chase_attack and current_mat is ShaderMaterial:
+			# Switch back to standard material
+			var std_mat = _standard_eye_material.duplicate() as StandardMaterial3D
+			std_mat.emission_energy_multiplier = target_emission
+			_left_eye.mesh.surface_set_material(0, std_mat)
+
+		# Update current material properties
+		current_mat = _left_eye.mesh.surface_get_material(0)
+		if current_mat is StandardMaterial3D:
+			var mat := current_mat as StandardMaterial3D
+			mat.emission_energy_multiplier = lerpf(mat.emission_energy_multiplier, target_emission, clampf(delta * 8.0, 0.0, 1.0))
+		elif current_mat is ShaderMaterial:
+			var mat := current_mat as ShaderMaterial
+			mat.set_shader_parameter("pulsation_speed", 3.0)
+			mat.set_shader_parameter("pulsation_amplitude", 2.0)
+			mat.set_shader_parameter("base_emission_color", Color(1.0, 0.02, 0.0))
+			mat.set_shader_parameter("base_emission_energy", 6.0)
+
 	var tilt := 0.0
 	if _state == STATE_INVESTIGATE or _state == STATE_SEARCH:
 		tilt = sin(_state_elapsed * 2.2) * 0.18

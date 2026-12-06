@@ -5,6 +5,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/bd024/relay/SFX_Relay_CableDrag_Loop.ogg" id="3_drag"]
 [ext_resource type="AudioStream" path="res://assets/audio/bd024/relay/SFX_Relay_Chase_Overload.ogg" id="4_overload"]
 [ext_resource type="AudioStream" path="res://assets/audio/bd024/relay/SFX_Relay_Alert_Click_V3_A.wav" id="5_alert"]
+[ext_resource type="ShaderMaterial" path="res://assets/shaders/shader_material_relay_pulsate.tres" id="6_pulsate_mat"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape_ent"]
 radius = 0.35
@@ -49,6 +50,7 @@ albedo_color = Color(1, 0, 0, 1)
 emission_enabled = true
 emission = Color(1, 0, 0, 1)
 emission_energy_multiplier = 6.0
+shading_quality = 2
 
 [sub_resource type="BoxMesh" id="BoxMesh_eye"]
 material = SubResource("StandardMaterial3D_eye")

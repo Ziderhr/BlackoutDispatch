@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://bgiq8pt2g4kwa"
+path="res://.godot/imported/sh_color_grading.glsl-a8e635735dddebf023edf34cd6d59a2f.res"
+
+[deps]
+
+source_file="res://assets/shaders/sh_color_grading.glsl"
+dest_files=["res://.godot/imported/sh_color_grading.glsl-a8e635735dddebf023edf34cd6d59a2f.res"]
+
+[params]
+

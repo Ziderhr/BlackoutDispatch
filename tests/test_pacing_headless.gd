@@ -14,14 +14,18 @@ func _check(condition: bool, description: String) -> void:
 		push_error("FAIL: " + description)
 
 func _run() -> void:
-	var main := load("res://scenes/main.tscn").instantiate() as Node3D
+	var main_scene := load("res://scenes/main.tscn")
+	var main := main_scene.instantiate() as Node3D
 	root.add_child(main)
+	await process_frame
+	await main.ready
 	var manager := main.get_node("GameManager") as GameManager
 	var director := main.get_node("PacingDirector") as PacingDirector
 	var entity := main.get_node("Entity") as Entity
 	var collision := entity.get_node("CollisionShape3D") as CollisionShape3D
 
 	main._spawn_player(1)
+	await process_frame
 	manager.start_round()
 	var player := main.get_node("Players/1") as CharacterBody3D
 	for audio in main.find_children("*", "", true, false):
